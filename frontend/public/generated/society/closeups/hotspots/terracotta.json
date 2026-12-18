@@ -1,0 +1,15 @@
+{
+ "image": "/generated/society/closeups/terracotta.jpg",
+ "mode": "rooms",
+ "hotspots": [
+  {
+   "id": "v1",
+   "label": "Villa 1",
+   "x": 17,
+   "y": 20,
+   "w": 69,
+   "h": 58,
+   "room": "living"
+  }
+ ]
+}

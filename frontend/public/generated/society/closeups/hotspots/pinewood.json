@@ -1,0 +1,39 @@
+{
+ "image": "/generated/society/closeups/pinewood.jpg",
+ "mode": "floors",
+ "grid": {
+  "top": 15.5,
+  "bottom": 79,
+  "floors": 8,
+  "units": [
+   {
+    "unit": "A",
+    "x": 23.5,
+    "w": 21.5,
+    "beds": 3,
+    "sqft": 1600,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "B",
+    "x": 45,
+    "w": 10.5,
+    "beds": 1,
+    "sqft": 700,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "C",
+    "x": 55.5,
+    "w": 21,
+    "beds": 3,
+    "sqft": 1600,
+    "priceFactor": 1,
+    "room": "living"
+   }
+  ]
+ },
+ "hotspots": []
+}

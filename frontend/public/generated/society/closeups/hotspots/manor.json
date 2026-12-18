@@ -1,0 +1,15 @@
+{
+ "image": "/generated/society/closeups/manor.jpg",
+ "mode": "rooms",
+ "hotspots": [
+  {
+   "id": "v1",
+   "label": "The Manor",
+   "x": 19,
+   "y": 18,
+   "w": 62,
+   "h": 60,
+   "room": "living"
+  }
+ ]
+}

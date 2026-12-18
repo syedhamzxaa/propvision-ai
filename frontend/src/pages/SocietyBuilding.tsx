@@ -7,7 +7,7 @@ import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import { formatPKR } from '../lib/api'
 import { bedsLabel, fetchBuilding, STATUS_STYLE, type Unit } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
-import { AI_LABEL, expandHotspots, fetchHotspots, type Hotspot, type HotspotFile } from '../lib/visuals'
+import { AI_LABEL, expandHotspots, fetchHotspotFile, fetchHotspots, type Hotspot, type HotspotFile } from '../lib/visuals'
 
 /** Building view: its front image with floor/window hotspots (where traced) and every unit by floor. */
 export default function SocietyBuilding() {
@@ -20,8 +20,13 @@ export default function SocietyBuilding() {
 
   useEffect(() => {
     setFile(null)
-    if (b?.listing_id) fetchHotspots(b.listing_id).then(setFile).catch(() => setFile(null))
-  }, [b?.listing_id])
+    if (!b) return
+    // The building's own close-up (matched to the aerial) first; a linked listing's front image otherwise.
+    fetchHotspotFile(`/generated/society/closeups/hotspots/${encodeURIComponent(b.id)}.json`)
+      .then((f) => f ?? (b.listing_id ? fetchHotspots(b.listing_id) : null))
+      .then(setFile)
+      .catch(() => setFile(null))
+  }, [b])
 
   const unitsById = useMemo(() => new Map((b?.units ?? []).map((u) => [u.id, u])), [b])
   // Hotspot ids are "f<floor>-<letter>"; unit ids are "nv-<building>-<floor><letter>".

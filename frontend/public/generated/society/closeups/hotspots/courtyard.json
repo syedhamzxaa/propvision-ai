@@ -1,0 +1,66 @@
+{
+ "image": "/generated/society/closeups/courtyard.jpg",
+ "mode": "floors",
+ "grid": {
+  "top": 25,
+  "bottom": 72,
+  "floors": 5,
+  "units": [
+   {
+    "unit": "A",
+    "x": 7,
+    "w": 9.5,
+    "beds": 2,
+    "sqft": 1250,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "B",
+    "x": 16.5,
+    "w": 9.5,
+    "beds": 2,
+    "sqft": 1250,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "C",
+    "x": 26,
+    "w": 10,
+    "beds": 3,
+    "sqft": 1700,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "D",
+    "x": 64,
+    "w": 9.7,
+    "beds": 3,
+    "sqft": 1700,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "E",
+    "x": 73.7,
+    "w": 9.7,
+    "beds": 2,
+    "sqft": 1250,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "F",
+    "x": 83.4,
+    "w": 9.6,
+    "beds": 2,
+    "sqft": 1250,
+    "priceFactor": 1,
+    "room": "living"
+   }
+  ]
+ },
+ "hotspots": []
+}

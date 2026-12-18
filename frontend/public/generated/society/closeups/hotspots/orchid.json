@@ -1,0 +1,39 @@
+{
+ "image": "/generated/society/closeups/orchid.jpg",
+ "mode": "floors",
+ "grid": {
+  "top": 17,
+  "bottom": 65,
+  "floors": 6,
+  "units": [
+   {
+    "unit": "A",
+    "x": 9,
+    "w": 27,
+    "beds": 2,
+    "sqft": 900,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "B",
+    "x": 36,
+    "w": 28,
+    "beds": 1,
+    "sqft": 520,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "C",
+    "x": 64,
+    "w": 27,
+    "beds": 1,
+    "sqft": 620,
+    "priceFactor": 1,
+    "room": "living"
+   }
+  ]
+ },
+ "hotspots": []
+}

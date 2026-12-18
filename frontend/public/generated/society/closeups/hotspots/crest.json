@@ -1,0 +1,48 @@
+{
+ "image": "/generated/society/closeups/crest.jpg",
+ "mode": "floors",
+ "grid": {
+  "top": 9.5,
+  "bottom": 70,
+  "floors": 13,
+  "units": [
+   {
+    "unit": "A",
+    "x": 36.7,
+    "w": 7.8,
+    "beds": 3,
+    "sqft": 1850,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "B",
+    "x": 44.5,
+    "w": 5.5,
+    "beds": 2,
+    "sqft": 1300,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "C",
+    "x": 50,
+    "w": 5.5,
+    "beds": 2,
+    "sqft": 1300,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "D",
+    "x": 55.5,
+    "w": 7.8,
+    "beds": 3,
+    "sqft": 1850,
+    "priceFactor": 1,
+    "room": "living"
+   }
+  ]
+ },
+ "hotspots": []
+}

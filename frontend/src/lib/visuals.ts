@@ -102,8 +102,12 @@ export interface Hotspot extends RawHotspot {
   featured?: boolean
 }
 
-export async function fetchHotspots(id: string): Promise<HotspotFile | null> {
-  const res = await fetch(`/generated/hotspots/${encodeURIComponent(id)}.json`)
+export function fetchHotspots(id: string): Promise<HotspotFile | null> {
+  return fetchHotspotFile(`/generated/hotspots/${encodeURIComponent(id)}.json`)
+}
+
+export async function fetchHotspotFile(url: string): Promise<HotspotFile | null> {
+  const res = await fetch(url)
   if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return null
   return res.json()
 }
