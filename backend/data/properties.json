@@ -29,7 +29,8 @@
         "licence": "CC BY-SA 3.0",
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:First_Mega_Mall_of_Islamabad_-_Centaurus.JPG"
-      }
+      },
+      "kind": "area"
     }
   },
   {
@@ -52,14 +53,15 @@
     "description": "A modern two-bedroom flat close to MM Alam Road dining and shopping, with backup power and covered parking. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
     "area_photo": {
-      "src": "/images/area/p2-lahore-metro.jpg",
-      "caption": "Lahore Orange Line metro — city transport",
+      "src": "/images/area/p2-apartments-bahria-lahore.jpg",
+      "caption": "Apartment buildings in Bahria Town, Lahore",
+      "kind": "building",
       "credit": {
-        "title": "Lahore Metro 07",
-        "author": "Shahzaib Damn Cruze",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lahore_Metro_07.jpg"
+        "title": "Near Talwar Chowk, Bahria Town, Lahore (1)",
+        "author": "AlidPedian",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(1).jpg"
       }
     }
   },
@@ -84,14 +86,15 @@
     "description": "A contemporary family house with a double-height lounge, a landscaped lawn and a separate servant quarter. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
     "area_photo": {
-      "src": "/images/area/p3-lahore-ring-road.jpg",
-      "caption": "Lahore Ring Road — main route to DHA",
+      "src": "/images/area/p3-houses-bahria-lahore.jpg",
+      "caption": "Modern houses in Bahria Town, Lahore",
+      "kind": "building",
       "credit": {
-        "title": "Lahore Ring Road (L-20)",
-        "author": "Osman198",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lahore_Ring_Road_(L-20).jpg"
+        "title": "Jasmine Block, Bahria Town, Lahore",
+        "author": "AlidPedian",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jasmine_Block,_Bahria_Town,_Lahore.jpg"
       }
     }
   },
@@ -116,14 +119,15 @@
     "description": "A spacious home on a quiet street with a large drawing room, a family lounge and a rooftop terrace. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
     "area_photo": {
-      "src": "/images/area/p4-hayatabad-phase3.jpg",
-      "caption": "Phase 3 Chowk, Hayatabad",
+      "src": "/images/area/p4-houses-iris-block-lahore.jpg",
+      "caption": "Family houses in Iris Block, Bahria Town, Lahore",
+      "kind": "building",
       "credit": {
-        "title": "Phase 3 Chowk",
-        "author": "Drsaeed90",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phase_3_Chowk.jpg"
+        "title": "Houses in Iris Block, Bahria Town, Lahore, Pakistan",
+        "author": "AlidPedian",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Houses_in_Iris_Block,_Bahria_Town,_Lahore,_Pakistan.jpg"
       }
     }
   },
@@ -147,14 +151,15 @@
     "description": "A family apartment near schools and parks, with a fitted kitchen, a utility room and lift access. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
     "area_photo": {
-      "src": "/images/area/p5-margalla-hills.jpg",
-      "caption": "Margalla Hills, Islamabad — nearby nature",
+      "src": "/images/area/p5-towers-jinnah-avenue-karachi.jpg",
+      "caption": "Apartment towers on Jinnah Avenue, Bahria Town Karachi",
+      "kind": "building",
       "credit": {
-        "title": "Margalla Hills Islamabad 03",
-        "author": "Haanya",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Margalla_Hills_Islamabad_03.jpg"
+        "title": "Buildings on Jinnah Avenue Bahria Town Karachi",
+        "author": "King Eliot",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buildings_on_Jinnah_Avenue_Bahria_Town_Karachi.jpg"
       }
     }
   },
@@ -186,7 +191,8 @@
         "licence": "CC BY-SA 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bahria_Town_Rawalpindi_3.jpg"
-      }
+      },
+      "kind": "building"
     }
   },
   {
@@ -208,14 +214,15 @@
     "description": "An affordable two-bedroom flat close to the Expo Centre and main bus routes. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
     "area_photo": {
-      "src": "/images/area/p7-emporium-mall.jpg",
-      "caption": "Emporium Mall, Johar Town — nearby landmark",
+      "src": "/images/area/p7-apartments-talwar-chowk-lahore.jpg",
+      "caption": "Apartment blocks near Talwar Chowk, Bahria Town, Lahore",
+      "kind": "building",
       "credit": {
-        "title": "Emporium Mall",
-        "author": "Tahir mq",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Emporium_Mall.jpg"
+        "title": "Near Talwar Chowk, Bahria Town, Lahore (2)",
+        "author": "AlidPedian",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(2).jpg"
       }
     }
   },
@@ -248,7 +255,8 @@
         "licence": "CC BY 2.5",
         "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bab-e-Khyber.jpg"
-      }
+      },
+      "kind": "area"
     }
   }
 ]

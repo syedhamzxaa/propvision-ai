@@ -147,7 +147,7 @@ export default function PropertyDetail() {
           <div className="absolute top-5 left-5"><SampleBadge className="px-3 py-1 text-xs" /></div>
           {p.area_photo && (
             <p className="absolute top-5 right-5 max-w-[60%] rounded-lg bg-black/60 px-3 py-1.5 text-right text-[11px] leading-snug text-zinc-300 backdrop-blur">
-              Real area photo: {p.area_photo.caption}. Not the listed building.
+              {p.area_photo.kind === 'building' ? 'Representative photo of a similar real building' : 'Real area photo'}: {p.area_photo.caption}. Not the listed property.
               <br />
               <a href={p.area_photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.title}</a>
               {' '}by {p.area_photo.credit.author},{' '}

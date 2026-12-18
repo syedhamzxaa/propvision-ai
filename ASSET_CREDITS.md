@@ -45,22 +45,23 @@ Also from Poly Haven, **CC0 1.0**, tonemapped JPGs resized to 4096×2048.
 | `p8/veranda.jpg` | Sapphire Grove Villa — Veranda | [Veranda](https://polyhaven.com/a/veranda) | Greg Zaal |
 | `p8/lapa.jpg` | Sapphire Grove Villa — Garden Gazebo | [Lapa](https://polyhaven.com/a/lapa) | Greg Zaal |
 
-## Area photos (`frontend/public/images/area/`)
+## Listing photos (`frontend/public/images/area/`)
 
-Real photos of landmarks and streets near each sample listing, from [Wikimedia Commons](https://commons.wikimedia.org).
-They show the **neighbourhood**, not the listed (fictional) building, and the site says so next to every photo.
-Each was resized to at most 1600 px wide; no other changes. Under CC BY-SA, these resized copies are shared under the same licence as the original.
+Real photos from [Wikimedia Commons](https://commons.wikimedia.org). Each one shows either a **similar real building**
+(representative photo) or a **landmark near the listing's area**. None of them shows the listed property, which is
+fictional, and the site says so next to every photo. Each was resized to at most 1600 px wide with no other changes.
+Copies of CC BY-SA photos are shared under the same licence.
 
 | File | Listing | Shown as | Original | Author | Licence |
 |---|---|---|---|---|---|
-| `p1-centaurus.jpg` | Margalla Crest Residences (p1) | The Centaurus, Jinnah Avenue — nearby landmark | [First Mega Mall of Islamabad - Centaurus](https://commons.wikimedia.org/wiki/File:First_Mega_Mall_of_Islamabad_-_Centaurus.JPG) | Obaid747 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| `p2-lahore-metro.jpg` | Gulberg Skyline Towers (p2) | Lahore Orange Line metro — city transport | [Lahore Metro 07](https://commons.wikimedia.org/wiki/File:Lahore_Metro_07.jpg) | Shahzaib Damn Cruze | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `p3-lahore-ring-road.jpg` | Cedar Court Villas (p3) | Lahore Ring Road — main route to DHA | [Lahore Ring Road (L-20)](https://commons.wikimedia.org/wiki/File:Lahore_Ring_Road_(L-20).jpg) | Osman198 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `p4-hayatabad-phase3.jpg` | Khyber Gardens (p4) | Phase 3 Chowk, Hayatabad | [Phase 3 Chowk](https://commons.wikimedia.org/wiki/File:Phase_3_Chowk.jpg) | Drsaeed90 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `p5-margalla-hills.jpg` | Pinewood Heights (p5) | Margalla Hills, Islamabad — nearby nature | [Margalla Hills Islamabad 03](https://commons.wikimedia.org/wiki/File:Margalla_Hills_Islamabad_03.jpg) | Haanya | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| `p6-bahria-town.jpg` | Orchid Square (p6) | Bahria Town neighbourhood | [Bahria Town Rawalpindi 3](https://commons.wikimedia.org/wiki/File:Bahria_Town_Rawalpindi_3.jpg) | King Eliot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `p7-emporium-mall.jpg` | Lotus Residency (p7) | Emporium Mall, Johar Town — nearby landmark | [Emporium Mall](https://commons.wikimedia.org/wiki/File:Emporium_Mall.jpg) | Tahir mq | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `p8-bab-e-khyber.jpg` | Sapphire Grove Villa (p8) | Bab-e-Khyber on Jamrud Road, near University Town | [Bab-e-Khyber](https://commons.wikimedia.org/wiki/File:Bab-e-Khyber.jpg) | Muhammad Imran Saeed | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
+| `p1-centaurus.jpg` | Margalla Crest Residences (p1) | Area / landmark: The Centaurus, Jinnah Avenue — nearby landmark | [First Mega Mall of Islamabad - Centaurus](https://commons.wikimedia.org/wiki/File:First_Mega_Mall_of_Islamabad_-_Centaurus.JPG) | Obaid747 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `p2-apartments-bahria-lahore.jpg` | Gulberg Skyline Towers (p2) | Representative building: Apartment buildings in Bahria Town, Lahore | [Near Talwar Chowk, Bahria Town, Lahore (1)](https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(1).jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `p3-houses-bahria-lahore.jpg` | Cedar Court Villas (p3) | Representative building: Modern houses in Bahria Town, Lahore | [Jasmine Block, Bahria Town, Lahore](https://commons.wikimedia.org/wiki/File:Jasmine_Block,_Bahria_Town,_Lahore.jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `p4-houses-iris-block-lahore.jpg` | Khyber Gardens (p4) | Representative building: Family houses in Iris Block, Bahria Town, Lahore | [Houses in Iris Block, Bahria Town, Lahore, Pakistan](https://commons.wikimedia.org/wiki/File:Houses_in_Iris_Block,_Bahria_Town,_Lahore,_Pakistan.jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `p5-towers-jinnah-avenue-karachi.jpg` | Pinewood Heights (p5) | Representative building: Apartment towers on Jinnah Avenue, Bahria Town Karachi | [Buildings on Jinnah Avenue Bahria Town Karachi](https://commons.wikimedia.org/wiki/File:Buildings_on_Jinnah_Avenue_Bahria_Town_Karachi.jpg) | King Eliot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `p6-bahria-town.jpg` | Orchid Square (p6) | Representative building: Bahria Town neighbourhood | [Bahria Town Rawalpindi 3](https://commons.wikimedia.org/wiki/File:Bahria_Town_Rawalpindi_3.jpg) | King Eliot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `p7-apartments-talwar-chowk-lahore.jpg` | Lotus Residency (p7) | Representative building: Apartment blocks near Talwar Chowk, Bahria Town, Lahore | [Near Talwar Chowk, Bahria Town, Lahore (2)](https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(2).jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `p8-bab-e-khyber.jpg` | Sapphire Grove Villa (p8) | Area / landmark: Bab-e-Khyber on Jamrud Road, near University Town | [Bab-e-Khyber](https://commons.wikimedia.org/wiki/File:Bab-e-Khyber.jpg) | Muhammad Imran Saeed | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
 
 ## Software
 

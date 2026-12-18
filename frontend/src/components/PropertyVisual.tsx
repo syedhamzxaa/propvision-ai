@@ -23,7 +23,7 @@ export default function PropertyVisual({ property, className = '' }: { property:
       <div className={`relative overflow-hidden bg-panel ${className}`}>
         <img src={photo.src} alt={photo.caption} loading="lazy" className="h-full w-full object-cover" />
         <span className="absolute bottom-3 left-3 max-w-[70%] truncate rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] text-zinc-200 backdrop-blur" title={photo.caption}>
-          Area photo · {photo.caption.split(' — ')[0]}
+          {photo.kind === 'building' ? 'Representative photo' : 'Area photo'} · {photo.caption.split(' — ')[0]}
         </span>
       </div>
     )

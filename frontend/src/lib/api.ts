@@ -20,6 +20,8 @@ export interface Property {
 export interface AreaPhoto {
   src: string
   caption: string
+  /** 'building' = a real, similar building elsewhere; 'area' = a landmark or street nearby. */
+  kind?: 'building' | 'area'
   credit: { title: string; author: string; licence: string; licenceUrl?: string; sourceUrl: string }
 }
 
