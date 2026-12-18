@@ -49,3 +49,24 @@ export function formatPKR(value: number): string {
 export function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
+
+export interface ChatTurn {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface AskResult {
+  answer: string
+  /** 'claude' = live AI answer; 'offline' = rule-based answer from the listing data. */
+  source: 'claude' | 'offline'
+}
+
+export async function askAboutProperty(id: string, question: string, history: ChatTurn[]): Promise<AskResult> {
+  const res = await fetch(`${API_BASE}/api/properties/${encodeURIComponent(id)}/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, history: history.slice(-12) }),
+  })
+  if (!res.ok) throw new Error(`The assistant is unavailable (HTTP ${res.status})`)
+  return res.json()
+}

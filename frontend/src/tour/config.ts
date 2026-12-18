@@ -31,12 +31,41 @@ export type TourSource =
   | ({ kind: 'glb'; url: string } & Transform)
   | ({ kind: 'splat'; url: string } & Transform)
 
+export interface PanoHotspot {
+  /** Target panorama id. */
+  to: string
+  /** Direction of the hotspot in this panorama, degrees (0 = image centre, positive = right). */
+  yaw: number
+  /** Degrees below the horizon (floor hotspots ~ -25). */
+  pitch?: number
+}
+
+export interface PanoNode {
+  id: string
+  name: string
+  /** Equirectangular image URL (2:1), or 'dev:<label>' for a generated test panorama. */
+  image: string
+  credit?: Credit
+  /** Initial view direction when arriving, degrees. */
+  yaw?: number
+  hotspots: PanoHotspot[]
+}
+
+/** Room-to-room tour made of real 360° photos (Matterport-style). */
+export interface PhotoTour {
+  label: string
+  start: string
+  nodes: PanoNode[]
+}
+
 export interface TourConfig {
   plan: FloorPlan
   source: TourSource
   /** Short label shown in the tour UI. */
   label: string
   credit?: Credit
+  /** When present, the tour opens in 360° photo mode with the walkable model as a toggle. */
+  photoTour?: PhotoTour
 }
 
 export const DEFAULT_TOUR: TourConfig = {
@@ -48,8 +77,9 @@ export const DEFAULT_TOUR: TourConfig = {
 interface TourFile {
   label?: string
   credit?: Credit
-  source: TourSource
+  source?: TourSource
   plan?: Partial<FloorPlan>
+  photoTour?: PhotoTour
 }
 
 /** Loads public/tours/<id>.json if present; otherwise the procedural SAMPLE apartment. */
@@ -59,8 +89,10 @@ export async function loadTourConfig(propertyId: string): Promise<TourConfig> {
     // The dev server answers unknown paths with index.html, so check the content type too.
     if (!res.ok || !res.headers.get('content-type')?.includes('json')) return DEFAULT_TOUR
     const file = (await res.json()) as TourFile
-    if (!file.source || file.source.kind === 'procedural') return DEFAULT_TOUR
+    const photoTour = file.photoTour?.nodes?.length ? file.photoTour : undefined
+    if (!file.source || file.source.kind === 'procedural') return { ...DEFAULT_TOUR, photoTour }
     return {
+      photoTour,
       source: file.source,
       label: file.label ?? 'Real 3D scan of a sample interior — not the listed property',
       credit: file.credit,

@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  BedDouble, Box, ChevronDown, ChevronUp, Expand, Info, Keyboard, Map, Maximize, Minimize, MousePointer2, X,
+  BedDouble, Box, Camera, ChevronDown, ChevronUp, Expand, Footprints, Info, Keyboard, Map, Maximize, Minimize, MousePointer2, X,
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { SampleBadge } from '../components/ui'
 import { fetchProperty, formatPKR } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
 import type { Property } from '../lib/api'
-import { loadTourConfig, type TourConfig } from '../tour/config'
+import { loadTourConfig, type PanoNode, type TourConfig } from '../tour/config'
 import { allColliders, buildWalls } from '../tour/geometry'
 import Minimap from '../tour/Minimap'
 import type { PlayerState } from '../tour/Player'
 import TourScene from '../tour/TourScene'
+import PhotoTour from '../tour/PhotoTour'
 
 type Phase = 'loading' | 'intro' | 'playing' | 'paused' | 'error'
 
@@ -45,6 +46,8 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
   const [phase, setPhase] = useState<Phase>('loading')
   const [errorMsg, setErrorMsg] = useState('')
   const ready = useRef({ canvas: false, scene: false })
+  const [mode, setMode] = useState<'photo' | 'walk'>(config.photoTour ? 'photo' : 'walk')
+  const [pano, setPano] = useState<PanoNode | null>(null)
   const [room, setRoom] = useState('')
   const [fullscreen, setFullscreen] = useState(false)
   const [infoOpen, setInfoOpen] = useState(true)
@@ -101,9 +104,24 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const onPhotoLoaded = useCallback(() => {
+    ready.current = { canvas: true, scene: true }
+    maybeReady()
+  }, [maybeReady])
+
+  function switchMode(next: 'photo' | 'walk') {
+    if (document.pointerLockElement) document.exitPointerLock()
+    ready.current = { canvas: false, scene: false }
+    canvasEl.current = null
+    setRoom('')
+    setPhase('loading')
+    setMode(next)
+  }
+
   async function start() {
     const canvas = canvasEl.current
     setPhase('playing')
+    if (mode === 'photo') return
     try {
       await canvas?.requestPointerLock()
     } catch {
@@ -120,24 +138,30 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
     }
   }
 
+  const label = mode === 'photo' && config.photoTour ? config.photoTour.label : config.label
+  const roomName = mode === 'photo' ? pano?.name ?? '' : room
   const btn = 'inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/55 px-3.5 py-2 text-sm text-white backdrop-blur transition hover:bg-black/75'
 
   return (
     <div ref={container} className="fixed inset-0 z-[60] bg-ink select-none">
-      <TourScene
-        config={config}
-        walls={walls}
-        colliders={colliders}
-        active={phase === 'playing'}
-        state={state}
-        onRoom={setRoom}
-        onCanvas={onCanvas}
-        onLoaded={onLoaded}
-        onError={onError}
-      />
+      {mode === 'photo' && config.photoTour ? (
+        <PhotoTour tour={config.photoTour} active={phase === 'playing'} onNode={setPano} onLoaded={onPhotoLoaded} onError={onError} />
+      ) : (
+        <TourScene
+          config={config}
+          walls={walls}
+          colliders={colliders}
+          active={phase === 'playing'}
+          state={state}
+          onRoom={setRoom}
+          onCanvas={onCanvas}
+          onLoaded={onLoaded}
+          onError={onError}
+        />
+      )}
 
       {/* Crosshair */}
-      {phase === 'playing' && (
+      {phase === 'playing' && mode === 'walk' && (
         <div className="pointer-events-none absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80 shadow" />
       )}
 
@@ -147,28 +171,36 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
           <Link to={`/property/${id}`} className={btn}>
             <X size={16} /> Exit Tour
           </Link>
-          <span className="max-w-[46vw] truncate rounded-xl border border-amber-400/40 bg-black/55 px-3 py-2 text-xs font-semibold tracking-wide text-amber-300 backdrop-blur" title={config.label}>
-            {config.label}
+          <span className="max-w-[46vw] truncate rounded-xl border border-amber-400/40 bg-black/55 px-3 py-2 text-xs font-semibold tracking-wide text-amber-300 backdrop-blur" title={label}>
+            {label}
           </span>
         </div>
         <AnimatePresence mode="wait">
-          {room && (
+          {roomName && (
             <motion.div
-              key={room}
+              key={roomName}
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               className="rounded-xl border border-white/10 bg-black/55 px-4 py-2 text-sm font-medium text-white backdrop-blur"
               aria-live="polite"
             >
-              {room}
+              {roomName}
             </motion.div>
           )}
         </AnimatePresence>
-        <button onClick={toggleFullscreen} className={`${btn} pointer-events-auto`} aria-label="Toggle fullscreen">
+        <div className="pointer-events-auto flex gap-2">
+        {config.photoTour && (
+          <button onClick={() => switchMode(mode === 'photo' ? 'walk' : 'photo')} className={btn}>
+            {mode === 'photo' ? <Footprints size={16} /> : <Camera size={16} />}
+            <span className="hidden sm:inline">{mode === 'photo' ? 'Floor plan walk' : '360° photos'}</span>
+          </button>
+        )}
+        <button onClick={toggleFullscreen} className={btn} aria-label="Toggle fullscreen">
           {fullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
           <span className="hidden sm:inline">{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</span>
         </button>
+        </div>
       </div>
 
       {/* Property info panel */}
@@ -194,17 +226,19 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
               <p className="text-zinc-400">Loading listing…</p>
             )}
             <p className="text-xs leading-relaxed text-zinc-500">
-              {config.source.kind === 'procedural'
-                ? 'This walkthrough is a SAMPLE 3-bedroom layout for demonstration. It is not a replica of this or any real property.'
-                : 'This walkthrough is a real 3D scan of a sample interior. It is not the listed property.'}
+              {mode === 'photo'
+                ? 'Real reference photography (CC0) of a sample interior. It is not this property.'
+                : config.source.kind === 'procedural'
+                  ? 'This walkthrough is a SAMPLE 3-bedroom layout for demonstration. It is not a replica of this or any real property.'
+                  : 'This walkthrough is a real 3D scan of a sample interior. It is not the listed property.'}
             </p>
-            {config.credit && <CreditLine credit={config.credit} />}
+            {mode === 'photo' ? pano?.credit && <CreditLine credit={pano.credit} prefix="Photo" /> : config.credit && <CreditLine credit={config.credit} />}
           </div>
         )}
       </div>
 
       {/* Minimap */}
-      <div className="absolute right-4 bottom-4 rounded-2xl border border-white/10 bg-black/60 backdrop-blur">
+      {mode === 'walk' && <div className="absolute right-4 bottom-4 rounded-2xl border border-white/10 bg-black/60 backdrop-blur">
         <button onClick={() => setMapOpen((o) => !o)} className="flex w-full items-center justify-between gap-6 px-4 py-2.5 text-sm text-white">
           <span className="flex items-center gap-2"><Map size={15} className="text-gold" /> Floor plan</span>
           {mapOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
@@ -214,7 +248,7 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
             <Minimap plan={config.plan} walls={walls.colliders} state={state} room={room} />
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Loading / intro / paused overlays */}
       <AnimatePresence>
@@ -242,17 +276,25 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
               <div className="w-full max-w-md rounded-3xl border border-line bg-panel p-7 text-center shadow-2xl">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gold/10 text-gold"><Box size={26} /></span>
                 <h1 className="mt-4 text-2xl font-semibold text-white">
-                  {phase === 'paused' ? 'Tour paused' : '3D Walkthrough'}
+                  {phase === 'paused' ? 'Tour paused' : mode === 'photo' ? '360° Photo Tour' : '3D Walkthrough'}
                 </h1>
                 <p className="mt-1 text-sm text-zinc-400">{property ? property.name : 'Sample apartment'}</p>
                 <div className="mt-5 grid grid-cols-2 gap-3 text-left text-xs text-zinc-300">
                   <div className="rounded-xl border border-line bg-ink p-3">
                     <Keyboard size={16} className="mb-2 text-gold" />
-                    <b className="text-white">W A S D</b> or <b className="text-white">arrows</b> to walk. Hold <b className="text-white">Shift</b> to walk faster.
+                    {mode === 'photo' ? (
+                      <><b className="text-white">Click a floor ring</b> or press <b className="text-white">W / ↑</b> to move to the next room. <b className="text-white">S / ↓</b> goes back.</>
+                    ) : (
+                      <><b className="text-white">W A S D</b> or <b className="text-white">arrows</b> to walk. Hold <b className="text-white">Shift</b> to walk faster.</>
+                    )}
                   </div>
                   <div className="rounded-xl border border-line bg-ink p-3">
                     <MousePointer2 size={16} className="mb-2 text-gold" />
-                    <b className="text-white">Move the mouse</b> to look around. Press <b className="text-white">Esc</b> to pause.
+                    {mode === 'photo' ? (
+                      <><b className="text-white">Drag</b> or <b className="text-white">A / D</b> to look around. Scroll to zoom.</>
+                    ) : (
+                      <><b className="text-white">Move the mouse</b> to look around. Press <b className="text-white">Esc</b> to pause.</>
+                    )}
                   </div>
                 </div>
                 <button
@@ -264,7 +306,7 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
                 <Link to={`/property/${id}`} className="mt-3 inline-block text-sm text-zinc-400 hover:text-white">
                   Back to property
                 </Link>
-                <p className="mt-4 text-[11px] text-zinc-500">{config.label}</p>
+                <p className="mt-4 text-[11px] text-zinc-500">{label}</p>
               </div>
             )}
           </motion.div>
@@ -274,10 +316,10 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
   )
 }
 
-function CreditLine({ credit }: { credit: NonNullable<TourConfig['credit']> }) {
+function CreditLine({ credit, prefix = 'Scan' }: { credit: NonNullable<TourConfig['credit']>; prefix?: string }) {
   return (
     <p className="text-[11px] leading-relaxed text-zinc-500">
-      Scan: <a href={credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-zinc-300">{credit.title}</a>{' '}
+      {prefix}: <a href={credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-zinc-300">{credit.title}</a>{' '}
       by {credit.author},{' '}
       {credit.licenceUrl ? (
         <a href={credit.licenceUrl} target="_blank" rel="noreferrer" className="underline hover:text-zinc-300">{credit.licence}</a>
