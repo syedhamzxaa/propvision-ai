@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 
 const LINKS = [
   { to: '/', label: 'Home' },
+  { to: '/society', label: 'Noor Vista' },
   { to: '/listings', label: 'Listings' },
   { to: '/#tours', label: '3D Tours' },
   { to: '/#ai', label: 'AI Features' },
@@ -25,7 +26,8 @@ export function Logo() {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
-  const home = useLocation().pathname === '/'
+  const path = useLocation().pathname
+  const home = path === '/' || path === '/society' || path.startsWith('/society/unit/')
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)

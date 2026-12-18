@@ -20,7 +20,8 @@ export interface Visuals {
 
 const g = (f: string) => `/generated/${f}.jpg`
 
-function standardRooms(id: string, names: Partial<Record<string, string>> = {}): Room[] {
+/** Full-size AI-generated interior sets (public/generated/interiors/<set>/<room>.jpg). */
+function setRooms(set: string, names: Partial<Record<string, string>> = {}): Room[] {
   const base: [string, string][] = [
     ['living', 'Living room'],
     ['kitchen', 'Kitchen'],
@@ -28,7 +29,7 @@ function standardRooms(id: string, names: Partial<Record<string, string>> = {}):
     ['bath', 'Bathroom'],
     ['lounge', 'Family lounge'],
   ]
-  return base.map(([room, name]) => ({ id: room, name: names[room] ?? name, src: g(`${id}-${room}`) }))
+  return base.map(([room, name]) => ({ id: room, name: names[room] ?? name, src: `/generated/interiors/${set}/${room}.jpg` }))
 }
 
 export const VISUALS: Record<string, Visuals> = {
@@ -40,19 +41,19 @@ export const VISUALS: Record<string, Visuals> = {
       { id: 'view', name: 'Lounge · Margalla view', src: g('p1-living-hills') },
       { id: 'kitchen', name: 'Kitchen', src: g('p1-kitchen') },
       { id: 'bedroom', name: 'Master bedroom', src: g('p1-suite') },
-      { id: 'bedroom2', name: 'Second bedroom', src: g('p1-master') },
+      { id: 'bedroom2', name: 'Second bedroom', src: '/generated/interiors/hills/bedroom.jpg' },
       { id: 'bath', name: 'Ensuite bathroom', src: g('p1-bath') },
       { id: 'spa', name: 'Spa bathroom', src: g('p1-spa') },
-      { id: 'lounge', name: 'Family lounge', src: g('p1-lounge') },
+      { id: 'lounge', name: 'Family lounge', src: '/generated/interiors/hills/lounge.jpg' },
     ],
   },
-  p2: { building: g('b2'), rooms: standardRooms('p2', { lounge: 'TV lounge' }) },
-  p3: { building: g('b3'), rooms: standardRooms('p3') },
-  p4: { building: g('b4'), rooms: standardRooms('p4', { living: 'Drawing room' }) },
-  p5: { building: g('b5'), rooms: standardRooms('p5') },
-  p6: { building: g('b6'), rooms: standardRooms('p6', { bedroom: 'Studio bedroom' }) },
-  p7: { building: g('b7'), rooms: standardRooms('p7') },
-  p8: { building: g('b8'), rooms: standardRooms('p8') },
+  p2: { building: g('b2'), rooms: setRooms('city', { lounge: 'TV lounge' }) },
+  p3: { building: g('b3'), rooms: setRooms('garden') },
+  p4: { building: g('b4'), rooms: setRooms('arches', { living: 'Drawing room' }) },
+  p5: { building: g('b5'), rooms: setRooms('pine') },
+  p6: { building: g('b6'), rooms: setRooms('lavender', { bedroom: 'Studio bedroom' }) },
+  p7: { building: g('b7'), rooms: setRooms('blush') },
+  p8: { building: g('b8'), rooms: setRooms('navy') },
 }
 
 export function visualsFor(id: string): Visuals | undefined {

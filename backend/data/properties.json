@@ -3,7 +3,7 @@
     "id": "p1",
     "name": "Margalla Crest Residences",
     "city": "Islamabad",
-    "location": "Jinnah Avenue, Blue Area",
+    "location": "Noor Vista Enclave, near Faisal Mosque",
     "type": "apartment",
     "bedrooms": 3,
     "bathrooms": 3,
@@ -31,6 +31,15 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:First_Mega_Mall_of_Islamabad_-_Centaurus.JPG"
       },
       "kind": "area"
+    },
+    "society_unit": {
+      "society_id": "noor-vista",
+      "society": "Noor Vista Enclave (fictional sample society)",
+      "building_id": "crest",
+      "building": "Margalla Crest Residences",
+      "floor": 9,
+      "unit": "A",
+      "unit_id": "nv-crest-9A"
     }
   },
   {
@@ -135,7 +144,7 @@
     "id": "p5",
     "name": "Pinewood Heights",
     "city": "Islamabad",
-    "location": "E-11/2",
+    "location": "Noor Vista Enclave, near Faisal Mosque",
     "type": "apartment",
     "bedrooms": 3,
     "bathrooms": 2,
@@ -161,13 +170,22 @@
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buildings_on_Jinnah_Avenue_Bahria_Town_Karachi.jpg"
       }
+    },
+    "society_unit": {
+      "society_id": "noor-vista",
+      "society": "Noor Vista Enclave (fictional sample society)",
+      "building_id": "pinewood",
+      "building": "Pinewood Heights",
+      "floor": 4,
+      "unit": "A",
+      "unit_id": "nv-pinewood-4A"
     }
   },
   {
     "id": "p6",
     "name": "Orchid Square",
     "city": "Islamabad",
-    "location": "Bahria Town Phase 4",
+    "location": "Noor Vista Enclave, near Faisal Mosque",
     "type": "apartment",
     "bedrooms": 1,
     "bathrooms": 1,
@@ -193,6 +211,15 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bahria_Town_Rawalpindi_3.jpg"
       },
       "kind": "building"
+    },
+    "society_unit": {
+      "society_id": "noor-vista",
+      "society": "Noor Vista Enclave (fictional sample society)",
+      "building_id": "orchid",
+      "building": "Orchid Square",
+      "floor": 3,
+      "unit": "B",
+      "unit_id": "nv-orchid-3B"
     }
   },
   {

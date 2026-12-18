@@ -7,6 +7,9 @@ import Home from './pages/Home'
 import Listings from './pages/Listings'
 import PropertyDetail from './pages/PropertyDetail'
 import NotFound from './pages/NotFound'
+import SocietyPage from './pages/SocietyPage'
+import SocietyBuilding from './pages/SocietyBuilding'
+import SocietyUnit from './pages/SocietyUnit'
 
 // The 3D tour (three.js + react-three-fiber) is code-split so other pages stay light.
 const Tour = lazy(() => import('./pages/Tour'))
@@ -44,6 +47,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/listings" element={<Listings />} />
+            <Route path="/society" element={<SocietyPage />} />
+            <Route path="/society/unit/:unitId" element={<SocietyUnit />} />
+            <Route path="/society/:buildingId" element={<SocietyBuilding />} />
             <Route path="/property/:id" element={<PropertyDetail />} />
             <Route path="/tour/:id" element={<Tour />} />
             <Route path="*" element={<NotFound />} />

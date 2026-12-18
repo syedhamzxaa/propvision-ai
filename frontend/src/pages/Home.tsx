@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import {
-  ArrowRight, Box, Building2, Calculator, ChevronDown, Compass, MessageSquareText, MousePointerClick,
+  ArrowRight, Box, Building2, Calculator, Compass, MessageSquareText, MousePointerClick,
   ScanSearch, ShieldCheck, Sparkles,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -8,10 +8,11 @@ import PropertyCard from '../components/PropertyCard'
 import SearchBar from '../components/SearchBar'
 import { ButtonLink, ErrorBox, SectionHeading, Spinner } from '../components/ui'
 import { fetchProperties } from '../lib/api'
+import { useState } from 'react'
 import { useAsync } from '../lib/useAsync'
+import SocietyExplorer from '../society/SocietyExplorer'
 import { AI_LABEL } from '../lib/visuals'
 
-const HERO = '/generated/p1-tower.jpg'
 const STRIP = ['p1-living', 'p1-kitchen', 'p1-suite', 'p1-bath', 'p1-living-hills', 'p1-spa'].map((f) => `/generated/${f}.jpg`)
 
 const fade = {
@@ -36,83 +37,62 @@ const STEPS = [
 ]
 
 export default function Home() {
+  const [hovered, setHovered] = useState<string | null>(null)
   const { data, error, loading } = useAsync(() => fetchProperties(), [])
   const featured = (data ?? []).slice().sort((a, b) => Number(b.has_3d_tour) - Number(a.has_3d_tour)).slice(0, 6)
   const tourId = data?.find((p) => p.has_3d_tour)?.id
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative -mt-16 flex h-[100svh] min-h-[640px] items-end overflow-hidden bg-black">
-        <img
-          src={HERO}
-          alt={`Margalla Crest Residences — ${AI_LABEL}`}
-          className="animate-kenburns absolute inset-0 h-full w-full object-cover object-[50%_40%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-black/35 to-black/60" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent" />
-        <div className="relative mx-auto w-full max-w-7xl px-5 pb-20 sm:pb-24">
+      {/* HERO: the interactive society */}
+      <SocietyExplorer hovered={hovered} setHovered={setHovered} allowWheel={false} idleSway autoCycle showViews={false} className="-mt-16 h-[100svh] min-h-[640px]">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/10 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-7xl px-5 pb-16 sm:pb-20">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             className="text-[11px] font-semibold tracking-[0.4em] text-gold uppercase"
           >
-            PropVision AI · Pakistan
+            Noor Vista Enclave · near Faisal Mosque, Islamabad
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display mt-5 max-w-4xl text-5xl leading-[0.95] text-white sm:text-7xl lg:text-8xl"
+            className="font-display mt-4 max-w-3xl text-5xl leading-[0.95] text-white drop-shadow-lg sm:text-7xl"
           >
-            Step inside <br className="hidden sm:block" />
-            <span className="italic text-gold">before</span> you visit.
+            Step inside <span className="italic text-gold">before</span> you visit.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5, duration: 0.8 }}
-            className="mt-6 max-w-xl text-base text-zinc-300 sm:text-lg"
+            className="mt-5 max-w-xl text-base text-zinc-200 drop-shadow sm:text-lg"
           >
-            Hover a building, pick a window, walk into the home. Interactive buildings, 360° tours and an honest AI
-            assistant for Pakistani real estate.
+            Hover a building in the society, click to fly in, pick a floor and walk into the home.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7, duration: 0.8 }}
-            className="mt-10 flex w-full"
+            className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3"
           >
-            <SearchBar />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.9 }}
-            className="mt-6 flex flex-wrap items-center gap-3 text-sm"
-          >
-            {['Islamabad', 'Lahore', 'Peshawar'].map((c) => (
-              <Link key={c} to={`/listings?city=${c}`} className="rounded-full border border-white/20 bg-black/30 px-4 py-1.5 text-zinc-300 backdrop-blur transition hover:border-gold/60 hover:text-white">
-                {c}
-              </Link>
-            ))}
-            <Link to="/property/p1" className="ml-auto hidden items-center gap-2 text-zinc-300 transition hover:text-gold sm:inline-flex">
-              Explore Margalla Crest <ArrowRight size={15} />
+            <Link to="/society" className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
+              Explore the society <ArrowRight size={16} />
+            </Link>
+            <Link to="/listings" className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
+              All listings
             </Link>
           </motion.div>
+          <p className="mt-6 text-[11px] text-zinc-400">Fictional sample society · {AI_LABEL} · drag to look around</p>
         </div>
-        <span className="absolute right-5 bottom-5 rounded-full bg-black/50 px-3 py-1 text-[10px] text-zinc-400 backdrop-blur">
-          {AI_LABEL} · sample listing
-        </span>
-        <motion.span
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-zinc-400 md:block"
-          aria-hidden
-        >
-          <ChevronDown size={22} />
-        </motion.span>
+      </SocietyExplorer>
+
+      {/* SEARCH */}
+      <section className="relative z-10 mx-auto -mt-8 max-w-7xl px-5">
+        <SearchBar />
       </section>
 
       {/* FEATURED */}

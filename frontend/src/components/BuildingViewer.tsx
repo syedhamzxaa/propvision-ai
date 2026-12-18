@@ -9,11 +9,11 @@ import InteriorGallery from './InteriorGallery'
 const round1 = (n: number) => Math.round(n * 10) / 10
 
 /** Fit a box of the given aspect ratio inside the container. */
-function useFit(ratio: number) {
-  const ref = useRef<HTMLDivElement>(null)
+export function useFit(ratio: number) {
+  // Callback ref, so the measurement starts whenever the element mounts (even after a loading state).
+  const [el, ref] = useState<HTMLDivElement | null>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   useLayoutEffect(() => {
-    const el = ref.current
     if (!el) return
     const update = () => {
       const { width, height } = el.getBoundingClientRect()
@@ -24,7 +24,7 @@ function useFit(ratio: number) {
     const ro = new ResizeObserver(update)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [ratio])
+  }, [el, ratio])
   return { ref, size }
 }
 

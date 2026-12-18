@@ -13,6 +13,8 @@ export interface Property {
   images: string[]
   description: string
   is_sample: boolean
+  /** Set when this listing is a unit in the Noor Vista sample society. */
+  society_unit?: { society_id: string; building_id: string; building: string; floor: number; unit: string; unit_id: string }
   /** Real photo of the surrounding area (not the property itself). */
   area_photo?: AreaPhoto
 }

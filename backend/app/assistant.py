@@ -27,6 +27,7 @@ Rules:
 - This is a SAMPLE listing for demonstration, not a real property or offer. Mention that if the user asks about buying, booking or contacting the owner.
 - Prices are in Pakistani rupees (PKR). 1 crore = 10,000,000 and 1 lakh = 100,000. Show both the crore/lakh figure and the plain number when useful. Calculate price per sqft when asked.
 - Don't give legal, financial or investment advice; keep to facts and simple arithmetic.
+- If the JSON has a "society" or "society_unit" field, the home is part of Noor Vista Enclave, a FICTIONAL sample society near Faisal Mosque, Islamabad. You may describe the society's amenities, nearby places, building, floor, unit, view and availability from that data, and say the society is fictional when relevant.
 - Reply in the user's language (English or Urdu/Roman Urdu).
 - Keep answers short: 2 to 5 sentences or a short list. Plain text, no markdown headings."""
 
@@ -64,7 +65,16 @@ def offline_answer(p: dict, question: str) -> str:
     if has("size", "area", "sqft", "square", "marla", "kanal", "big"):
         marla = p["area_sqft"] / 272.25
         return f"The covered area is {p['area_sqft']:,} sqft (roughly {marla:.1f} marla)."
-    if has("where", "location", "address", "area", "near", "city"):
+    if has("where", "location", "address", "area", "near", "city", "society", "amenit", "park"):
+        soc = p.get("society")
+        if soc:
+            spot = f" It is unit {p.get('unit')} on floor {p['floor']} of {soc['building']}." if p.get("floor") else f" It is in {soc['building']}."
+            return (f"It's in {soc['name']}, a FICTIONAL sample society near Faisal Mosque, Islamabad.{spot} "
+                    f"Society amenities: {', '.join(soc['amenities'][:6])}. Nearby: {', '.join(soc['nearby'][:3])}.")
+        if p.get("society_unit"):
+            su = p["society_unit"]
+            return (f"It's unit {su['floor']}{su['unit']} of {su['building']} in Noor Vista Enclave, a FICTIONAL sample "
+                    "society near Faisal Mosque, Islamabad, with a central park and lake, gated security and a clubhouse.")
         return f"It's in {p['location']}, {p['city']}. I don't have details about nearby places beyond that."
     if has("tour", "3d", "visit", "see"):
         return ("Press 'Start 3D Tour' to walk room to room through real 360° photos. "

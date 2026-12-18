@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeft, Bath, BedDouble, Building2, Check, Compass, Footprints, Images, Info, Layers, Maximize, Tag } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+import AskAI from '../components/AskAI'
+import InteriorGallery from '../components/InteriorGallery'
+import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
+import { formatPKR } from '../lib/api'
+import { bedsLabel, fetchUnit, interiorRooms } from '../lib/society'
+import { useAsync } from '../lib/useAsync'
+import { AI_LABEL } from '../lib/visuals'
+import { fetchSceneViews } from '../society/SocietyExplorer'
+
+const STATUS_BADGE = {
+  available: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/40',
+  reserved: 'bg-amber-400/15 text-amber-200 border-amber-400/40',
+  sold: 'bg-zinc-700/50 text-zinc-400 border-zinc-600',
+}
+
+/** Where the building sits in the society: the aerial with its outline. */
+function SocietyLocator({ buildingId }: { buildingId: string }) {
+  const { data: views } = useAsync(() => fetchSceneViews(), [])
+  const meta = views?.[0]
+  const b = meta?.buildings.find((x) => x.id === buildingId)
+  return (
+    <Link to="/society" className="group relative block overflow-hidden rounded-2xl border border-line">
+      <img src="/generated/society/aerial.jpg" alt={`Noor Vista Enclave — ${AI_LABEL}`} className="aspect-[16/9] w-full object-cover opacity-80 transition group-hover:opacity-100" />
+      {b && (
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          {b.polygons.map((poly, i) => (
+            <polygon key={i} points={poly.map((p) => p.join(',')).join(' ')} fill="rgba(217,178,111,0.25)" stroke="#f3d9a4" strokeWidth={1.5} vectorEffect="non-scaling-stroke" className="animate-pulse" />
+          ))}
+        </svg>
+      )}
+      <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] text-zinc-300 backdrop-blur">In the society · open map</span>
+    </Link>
+  )
+}
+
+export default function SocietyUnit() {
+  const { unitId = '' } = useParams()
+  const { data: u, error, loading } = useAsync(() => fetchUnit(unitId), [unitId])
+  const [gallery, setGallery] = useState<string | null>(null)
+
+  if (loading) return <Spinner label="Loading residence…" />
+  if (error || !u) return <div className="mx-auto max-w-3xl px-5 py-16"><ErrorBox message={error ?? 'Unit not found'} /></div>
+
+  const rooms = interiorRooms(u.interior)
+  const title = u.floor ? `Residence ${u.floor}${u.unit}` : `Villa ${u.unit.slice(1)}`
+  const specs = [
+    { icon: BedDouble, label: 'Bedrooms', value: bedsLabel(u.bedrooms) },
+    { icon: Bath, label: 'Bathrooms', value: u.bathrooms },
+    { icon: Maximize, label: 'Covered area', value: `${u.area_sqft.toLocaleString()} sqft` },
+    { icon: Layers, label: u.floor ? 'Floor' : 'Storeys', value: u.floor ?? u.floors },
+    { icon: Compass, label: 'View', value: u.view },
+    { icon: Tag, label: 'Price / sqft', value: `PKR ${Math.round(u.price_pkr / u.area_sqft).toLocaleString()}` },
+  ]
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
+      {/* hero */}
+      <section className="relative -mt-16 h-[88svh] min-h-[560px] overflow-hidden bg-black">
+        <img src={rooms[0].src} alt={`${rooms[0].name} — ${AI_LABEL}`} className="animate-kenburns absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-black/30 to-black/60" />
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-14">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
+            <Link to="/society" className="hover:text-gold">Noor Vista Enclave</Link> /
+            <Link to={`/society/${u.building_id}`} className="hover:text-gold">{u.building.name}</Link> /
+            <span className="text-white">{title}</span>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <SampleBadge />
+            <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${STATUS_BADGE[u.status]}`}>{u.status}</span>
+          </div>
+          <h1 className="font-display mt-3 text-5xl text-white sm:text-7xl">{title}</h1>
+          <p className="mt-2 text-zinc-300">{u.building.name} · {bedsLabel(u.bedrooms)} · {u.area_sqft.toLocaleString()} sqft · {u.view} view</p>
+          <p className="mt-4 text-3xl font-semibold text-gold">{formatPKR(u.price_pkr)}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to={`/tour/${u.tour_id}`} className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
+              <Footprints size={16} /> Walk inside in 360° (WASD)
+            </Link>
+            <button onClick={() => setGallery('living')} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
+              <Images size={16} /> View interiors
+            </button>
+            <Link to={`/society/${u.building_id}`} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm text-zinc-300 transition hover:text-white">
+              <ArrowLeft size={15} /> {u.building.name}
+            </Link>
+          </div>
+          <p className="mt-4 text-[11px] text-zinc-500">Interiors: {AI_LABEL}. 360° tour: real photos of sample interiors elsewhere, not this unit.</p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-5 py-12">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+          <Info size={18} className="mt-0.5 shrink-0" />
+          FICTIONAL SAMPLE UNIT in a fictional society, for demonstration only. Not a real property, price or offer.
+        </div>
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-3">
+          <div className="space-y-10 lg:col-span-2">
+            <section>
+              <h2 className="font-display text-3xl text-white">Interiors</h2>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {rooms.map((r, i) => (
+                  <button key={r.id} onClick={() => setGallery(r.id)} className={`group relative overflow-hidden rounded-xl border border-line text-left ${i === 0 ? 'col-span-2 aspect-[16/9] sm:row-span-2 sm:aspect-auto' : 'aspect-[4/3]'}`}>
+                    <img src={r.src} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                    <span className="font-display absolute bottom-3 left-3 text-lg text-white">{r.name}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="font-display text-3xl text-white">Specifications</h2>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {specs.map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="rounded-xl border border-line bg-panel p-4">
+                    <Icon size={18} className="text-gold" />
+                    <p className="mt-3 text-xs text-zinc-500">{label}</p>
+                    <p className="mt-0.5 font-medium text-white">{value}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-400">{u.description}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {u.facilities.map((f) => (
+                  <span key={f} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 text-sm text-zinc-300"><Check size={14} className="text-gold" /> {f}</span>
+                ))}
+              </div>
+            </section>
+
+            <AskAI property={u} title="Ask AI about this residence" />
+          </div>
+
+          <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+            <div className="rounded-2xl border border-line bg-panel p-6">
+              <p className="text-sm text-zinc-500">Asking price</p>
+              <p className="text-3xl font-semibold text-gold">{formatPKR(u.price_pkr)}</p>
+              <p className="text-xs text-zinc-500">PKR {u.price_pkr.toLocaleString()}</p>
+              {u.listing_id && (
+                <Link to={`/property/${u.listing_id}`} className="mt-4 flex items-center gap-2 text-sm text-gold hover:underline">
+                  <Building2 size={15} /> Also on the Listings page
+                </Link>
+              )}
+            </div>
+            <SocietyLocator buildingId={u.building_id} />
+          </aside>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {gallery && (
+          <InteriorGallery rooms={rooms} startRoom={gallery} title={title} subtitle={`${u.building.name} · Noor Vista Enclave`} tourId={u.tour_id} onClose={() => setGallery(null)} />
+        )}
+      </AnimatePresence>
+    </motion.div>
+  )
+}

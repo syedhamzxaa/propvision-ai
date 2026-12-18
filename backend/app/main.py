@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from . import assistant  # noqa: E402  (reads env vars set above)
+from . import society  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "properties.json"
 PROPERTIES = json.loads(DATA.read_text(encoding="utf-8"))
@@ -22,6 +23,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(society.router)
 
 @app.get("/api/health")
 def health():
@@ -57,6 +59,9 @@ def _find(pid: str) -> dict:
     for p in PROPERTIES:
         if p["id"] == pid:
             return p
+    unit = society.find_unit(pid)  # society units can be asked about like listings
+    if unit:
+        return unit
     raise HTTPException(404, "Property not found")
 
 

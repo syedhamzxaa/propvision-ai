@@ -1,0 +1,279 @@
+{
+  "id": "noor-vista",
+  "name": "Noor Vista Enclave",
+  "tagline": "A fictional sample society at the foot of the Margalla Hills, near Faisal Mosque",
+  "city": "Islamabad",
+  "location": "Near Faisal Mosque, E-7 / Margalla foothills (fictional location)",
+  "is_sample": true,
+  "description": "FICTIONAL SAMPLE SOCIETY for demonstration only: not a real project, developer or offer. A gated, walkable community of apartment towers, mid-rise blocks and villas around a central park with a lake, a few minutes from Faisal Mosque and the Margalla Hills trails.",
+  "amenities": [
+    "Gated entry with 24/7 security",
+    "Central park and lake",
+    "Jogging and cycling paths",
+    "Community mosque",
+    "Clubhouse and gym",
+    "Kids' play areas",
+    "Underground parking",
+    "Backup power",
+    "Commercial boulevard"
+  ],
+  "nearby": [
+    "Faisal Mosque (approx. 5 min drive, illustrative)",
+    "Margalla Hills trails",
+    "F-7 Jinnah Super market",
+    "Daman-e-Koh viewpoint"
+  ],
+  "buildings": [
+    {
+      "id": "crest",
+      "name": "Margalla Crest Residences",
+      "kind": "tower",
+      "listing_id": "p1",
+      "floors": 13,
+      "rate_per_sqft": 51000,
+      "interior_by_beds": {
+        "2": "city",
+        "3": "hills"
+      },
+      "facilities": [
+        "Parking",
+        "Lift",
+        "24/7 Security",
+        "Backup Power",
+        "Gym",
+        "Rooftop pool"
+      ],
+      "image": "/generated/society/boulevard.jpg",
+      "blurb": "The society's landmark tower, with a podium of shops and a rooftop pool, looking north to the Margalla Hills.",
+      "unit_types": [
+        [
+          3,
+          1850
+        ],
+        [
+          2,
+          1300
+        ],
+        [
+          2,
+          1300
+        ],
+        [
+          3,
+          1850
+        ]
+      ]
+    },
+    {
+      "id": "pinewood",
+      "name": "Pinewood Heights",
+      "kind": "block",
+      "listing_id": "p5",
+      "floors": 7,
+      "rate_per_sqft": 36000,
+      "interior_by_beds": {
+        "1": "blush",
+        "3": "pine"
+      },
+      "facilities": [
+        "Parking",
+        "Lift",
+        "24/7 Security",
+        "Backup Power",
+        "Kids' play area"
+      ],
+      "image": "/generated/society/hillside-block.jpg",
+      "blurb": "Warm stone and timber apartments on the park's western edge, with deep planted balconies.",
+      "unit_types": [
+        [
+          3,
+          1600
+        ],
+        [
+          1,
+          700
+        ],
+        [
+          3,
+          1600
+        ]
+      ]
+    },
+    {
+      "id": "hillview",
+      "name": "Hillview Apartments",
+      "kind": "block",
+      "floors": 7,
+      "rate_per_sqft": 33000,
+      "interior_by_beds": {
+        "1": "blush",
+        "2": "blush"
+      },
+      "facilities": [
+        "Parking",
+        "Lift",
+        "24/7 Security",
+        "Backup Power"
+      ],
+      "image": "/generated/society/pine-block.jpg",
+      "blurb": "A calm white block among the pines on the eastern side, close to the jogging track.",
+      "unit_types": [
+        [
+          2,
+          1180
+        ],
+        [
+          1,
+          780
+        ],
+        [
+          1,
+          780
+        ],
+        [
+          2,
+          1180
+        ]
+      ]
+    },
+    {
+      "id": "courtyard",
+      "name": "Faisal Courtyard Apartments",
+      "kind": "courtyard",
+      "floors": 5,
+      "rate_per_sqft": 34000,
+      "interior_by_beds": {
+        "2": "city",
+        "3": "hills"
+      },
+      "facilities": [
+        "Parking",
+        "Lift",
+        "24/7 Security",
+        "Backup Power",
+        "Private courtyard garden"
+      ],
+      "image": "/generated/society/courtyard.jpg",
+      "blurb": "Terracotta-and-cream apartments wrapped around a private garden courtyard.",
+      "unit_types": [
+        [
+          2,
+          1250
+        ],
+        [
+          2,
+          1250
+        ],
+        [
+          3,
+          1700
+        ],
+        [
+          3,
+          1700
+        ],
+        [
+          2,
+          1250
+        ],
+        [
+          2,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "orchid",
+      "name": "Orchid Square",
+      "kind": "block",
+      "listing_id": "p6",
+      "floors": 6,
+      "rate_per_sqft": 31700,
+      "interior_by_beds": {
+        "1": "lavender",
+        "2": "lavender"
+      },
+      "facilities": [
+        "Parking",
+        "Lift",
+        "24/7 Security",
+        "Backup Power"
+      ],
+      "image": "/generated/society/white-block.jpg",
+      "blurb": "Compact studios and one-bed homes facing the main roundabout and the park.",
+      "unit_types": [
+        [
+          2,
+          900
+        ],
+        [
+          1,
+          520
+        ],
+        [
+          1,
+          620
+        ]
+      ]
+    },
+    {
+      "id": "manor",
+      "name": "The Manor",
+      "kind": "villa",
+      "floors": 3,
+      "villas": 1,
+      "beds": 6,
+      "sqft": 5200,
+      "rate_per_sqft": 42000,
+      "interior": "navy",
+      "facilities": [
+        "Private garden",
+        "Garage",
+        "24/7 Security",
+        "Backup Power",
+        "Servant quarter"
+      ],
+      "image": "/generated/society/classic-villa.jpg",
+      "blurb": "A classic white villa with a slate-blue roof at the society's front gate."
+    },
+    {
+      "id": "terracotta",
+      "name": "Terracotta Villas",
+      "kind": "villa",
+      "floors": 2,
+      "villas": 3,
+      "beds": 5,
+      "sqft": 4200,
+      "rate_per_sqft": 38000,
+      "interior": "arches",
+      "facilities": [
+        "Private garden",
+        "Pool",
+        "Garage",
+        "24/7 Security",
+        "Backup Power"
+      ],
+      "image": "/generated/society/spanish-villa.jpg",
+      "blurb": "Spanish-style villas with red tile roofs, arched windows and bougainvillea-covered courtyards."
+    },
+    {
+      "id": "garden",
+      "name": "Garden Villas",
+      "kind": "villa",
+      "floors": 2,
+      "villas": 4,
+      "beds": 4,
+      "sqft": 3400,
+      "rate_per_sqft": 37000,
+      "interior": "garden",
+      "facilities": [
+        "Private garden",
+        "Garage",
+        "24/7 Security",
+        "Backup Power"
+      ],
+      "image": "/generated/society/modern-villa.jpg",
+      "blurb": "Modern flat-roofed family villas with big glass walls, on quiet lanes by the woods."
+    }
+  ]
+}
