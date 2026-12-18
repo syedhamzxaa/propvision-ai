@@ -92,6 +92,10 @@ the JPGs here were cropped from them (quality 82, small tiles upscaled to at lea
 | `closeups/{crest,pinewood,courtyard,orchid,terracotta,manor}.jpg` + `closeups/hotspots/*.json` | Owner's "close ups" folder, each matched to its building in the aerial | Building front image on the building page, with traced floor/unit (or villa) hotspots |
 | `boulevard, hillside-block, pine-block, courtyard, white-block, classic-villa, spanish-villa, modern-villa, masterplan, glass-tower, villa-street, roundabout, entrance-gate, pool-villa, night-aerial, faisal-mosque`.jpg | 17 single society images | Building cards, the society page gallery and the "near Faisal Mosque" section |
 
+**Upscaling:** the aerial, the 4 extra angles and the 6 close-ups were upscaled 4× with Real-ESRGAN
+(realesrgan-ncnn-vulkan, model realesrgan-x4plus, BSD-3-Clause), then saved at 3840 px (`*-hd.jpg`, q90),
+2560 px (posters, q88) or 2688 px (close-ups, q90). The 1344 px originals and the full 4× PNGs stay outside the repo.
+
 Not used from "building and sector": the near-duplicate of the main aerial, the second copy of the north view and
 its darker variant, and the west road view (its buildings don't match the others' layout).
 Noor Vista, its buildings, units and prices are fictional; the society is labelled so on every page.

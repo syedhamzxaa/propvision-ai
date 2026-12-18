@@ -21,7 +21,7 @@ meta = json.loads((folder / "buildings.json").read_text())
 
 def build(view: dict) -> None:
     photo = Image.open(root / view["source"].lstrip("/"))
-    W, H = photo.size[0] // 2, photo.size[1] // 2
+    W, H = 672, round(672 * photo.size[1] / photo.size[0])
 
     ys = np.linspace(0, 1, H)[:, None] * np.ones((1, W))
     depth = 0.08 + 0.92 * ys ** 1.15  # 0 = far (top), 1 = near (bottom)
