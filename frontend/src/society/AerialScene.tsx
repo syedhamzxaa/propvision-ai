@@ -142,7 +142,7 @@ function Photo({
   useEffect(() => {
     new THREE.TextureLoader().load(meta.image, (t) => {
       t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+      t.anisotropy = gl.capabilities.getMaxAnisotropy()
       setTex(t)
     })
   }, [meta.image, gl])
@@ -240,7 +240,7 @@ function Photo({
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
     const aspect = size.width / size.height
     // "cover": the photo fills the viewport, with a margin so orbiting never shows its edges.
-    return Math.min(PLANE_H / (2 * t), PLANE_W / (2 * t * aspect)) * 0.86
+    return Math.min(PLANE_H / (2 * t), PLANE_W / (2 * t * aspect)) * 0.95
   }
   const clampGoal = () => {
     const g = goal.current
@@ -270,7 +270,7 @@ function Photo({
     v.zoom += (g.zoom - v.zoom) * k
     v.pan.lerp(g.pan, k)
     // Orbiting reveals the photo's edges, so zoom in a touch as the angle grows.
-    const coverZoom = 1 + Math.abs(v.yaw) * 0.55 + Math.abs(v.pitch) * 0.5
+    const coverZoom = 1 + Math.abs(v.yaw) * 0.6 + Math.abs(v.pitch) * 0.55
     const r = baseDistance() / (v.zoom * coverZoom)
     const target = new THREE.Vector3(v.pan.x, v.pan.y, AMP * 0.55)
     camera.position.set(

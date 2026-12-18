@@ -119,7 +119,7 @@ export default function SocietyExplorer({
             key={poster ?? 'initial'}
             src={poster ?? '/generated/society/aerial.jpg'}
             alt="Noor Vista Enclave — AI-generated visualisation of a fictional society"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-[1.16] object-cover"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-[1.05] object-cover"
             initial={{ opacity: viewIdx === 0 && shown === 0 ? 1 : 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
