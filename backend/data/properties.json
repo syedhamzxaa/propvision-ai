@@ -1,7 +1,7 @@
 [
   {
     "id": "p1",
-    "name": "Sample Apartment near The Centaurus",
+    "name": "Margalla Crest Residences",
     "city": "Islamabad",
     "location": "Jinnah Avenue, Blue Area",
     "type": "apartment",
@@ -18,12 +18,12 @@
       "Gym"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "A bright corner apartment with a balcony looking toward the Margalla Hills, open-plan living and dining, and an ensuite master bedroom. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   },
   {
     "id": "p2",
-    "name": "Gulberg Heights 2-Bed",
+    "name": "Gulberg Skyline Towers",
     "city": "Lahore",
     "location": "Gulberg III",
     "type": "apartment",
@@ -38,12 +38,12 @@
       "Security"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "A modern two-bedroom flat close to MM Alam Road dining and shopping, with backup power and covered parking. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   },
   {
     "id": "p3",
-    "name": "DHA Phase 6 Modern House",
+    "name": "Cedar Court Villas",
     "city": "Lahore",
     "location": "DHA Phase 6",
     "type": "house",
@@ -59,12 +59,12 @@
       "Servant Quarter"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "A contemporary family house with a double-height lounge, a landscaped lawn and a separate servant quarter. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   },
   {
     "id": "p4",
-    "name": "Hayatabad Family Home",
+    "name": "Khyber Gardens",
     "city": "Peshawar",
     "location": "Hayatabad Phase 3",
     "type": "house",
@@ -80,12 +80,12 @@
       "Security"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "A spacious home on a quiet street with a large drawing room, a family lounge and a rooftop terrace. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   },
   {
     "id": "p5",
-    "name": "E-11 Family Apartment",
+    "name": "Pinewood Heights",
     "city": "Islamabad",
     "location": "E-11/2",
     "type": "apartment",
@@ -100,12 +100,12 @@
       "Backup Power"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "A family apartment near schools and parks, with a fitted kitchen, a utility room and lift access. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   },
   {
     "id": "p6",
-    "name": "Bahria Town Studio",
+    "name": "Orchid Square",
     "city": "Islamabad",
     "location": "Bahria Town Phase 4",
     "type": "apartment",
@@ -120,12 +120,12 @@
       "Community Centre"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "A compact furnished studio, ideal for a single professional or as a rental investment. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   },
   {
     "id": "p7",
-    "name": "Johar Town Compact Flat",
+    "name": "Lotus Residency",
     "city": "Lahore",
     "location": "Johar Town",
     "type": "apartment",
@@ -139,12 +139,12 @@
       "Security"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "An affordable two-bedroom flat close to the Expo Centre and main bus routes. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   },
   {
     "id": "p8",
-    "name": "University Town Villa",
+    "name": "Sapphire Grove Villa",
     "city": "Peshawar",
     "location": "University Town",
     "type": "house",
@@ -160,7 +160,7 @@
       "Generator"
     ],
     "images": [],
-    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "description": "A villa with a front garden, a wide driveway and a ground-floor guest bedroom. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true
   }
 ]
