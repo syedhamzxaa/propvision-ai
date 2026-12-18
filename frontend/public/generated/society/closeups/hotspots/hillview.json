@@ -1,0 +1,48 @@
+{
+ "image": "/generated/society/closeups/hillview.jpg",
+ "mode": "floors",
+ "grid": {
+  "top": 27.5,
+  "bottom": 75,
+  "floors": 5,
+  "units": [
+   {
+    "unit": "A",
+    "x": 16,
+    "w": 14,
+    "beds": 2,
+    "sqft": 1180,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "B",
+    "x": 30,
+    "w": 11.5,
+    "beds": 1,
+    "sqft": 780,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "C",
+    "x": 41.5,
+    "w": 17,
+    "beds": 1,
+    "sqft": 780,
+    "priceFactor": 1,
+    "room": "living"
+   },
+   {
+    "unit": "D",
+    "x": 58.5,
+    "w": 25.5,
+    "beds": 2,
+    "sqft": 1180,
+    "priceFactor": 1,
+    "room": "living"
+   }
+  ]
+ },
+ "hotspots": []
+}

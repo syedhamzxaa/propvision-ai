@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Check, Hand, Info, MapPin, MousePointerClick, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Hand, Info, MapPin, MousePointerClick, PanelRightClose, PanelRightOpen, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SampleBadge } from '../components/ui'
 import { formatPKR } from '../lib/api'
 import { SOCIETY_IMAGES, type Society } from '../lib/society'
 import { AI_LABEL } from '../lib/visuals'
 import SocietyExplorer, { enterBuilding } from '../society/SocietyExplorer'
+
+type Sort = 'map' | 'price' | 'price-desc' | 'free'
 
 const LIFE = [
   { src: SOCIETY_IMAGES.gate, caption: 'Gated main entrance' },
@@ -21,11 +23,33 @@ const LIFE = [
 
 export default function SocietyPage() {
   const [hovered, setHovered] = useState<string | null>(null)
+  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem('nv-sidebar') !== 'closed')
+  const togglePanel = (open: boolean) => {
+    setPanelOpen(open)
+    localStorage.setItem('nv-sidebar', open ? 'open' : 'closed')
+  }
+  const [kind, setKind] = useState<'all' | 'apt' | 'villa'>('all')
+  const [freeOnly, setFreeOnly] = useState(false)
+  const [sort, setSort] = useState<Sort>('map')
   const [society, setSociety] = useState<Society | null>(null)
+  const shown = useMemo(() => {
+    const list = (society?.buildings ?? []).filter(
+      (b) => (kind === 'all' || (b.kind === 'villa') === (kind === 'villa')) && (!freeOnly || b.available_units > 0),
+    )
+    if (sort === 'price') list.sort((a, b) => a.price_from - b.price_from)
+    if (sort === 'price-desc') list.sort((a, b) => b.price_from - a.price_from)
+    if (sort === 'free') list.sort((a, b) => b.available_units - a.available_units)
+    return list
+  }, [society, kind, freeOnly, sort])
+  // Hovering a building on the photo brings its row into view.
+  useEffect(() => {
+    if (hovered) document.getElementById(`row-${hovered}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [hovered])
 
   return (
     <>
-      <SocietyExplorer hovered={hovered} setHovered={setHovered} onData={setSociety} className="-mt-16 h-[100svh] min-h-[620px]">
+      <div className="relative -mt-16 flex h-[100svh] min-h-[620px] bg-black">
+      <SocietyExplorer hovered={hovered} setHovered={setHovered} onData={setSociety} className="h-full min-w-0 flex-1">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/80" />
         <div className="pointer-events-none absolute inset-x-0 top-20 px-5 sm:px-8">
           <div className="flex items-center gap-2">
@@ -36,25 +60,13 @@ export default function SocietyPage() {
           <p className="mt-2 flex items-center gap-1.5 text-sm text-zinc-200 drop-shadow"><MapPin size={14} className="text-gold" /> Near Faisal Mosque, Islamabad · fictional concept</p>
         </div>
 
-        {/* building list (desktop) */}
-        {society && (
-          <div className="absolute top-24 right-5 z-10 hidden w-60 space-y-1 xl:block">
-            {society.buildings.map((b) => (
-              <button
-                key={b.id}
-                onMouseEnter={() => setHovered(b.id)}
-                onMouseLeave={() => setHovered(null)}
-                onClick={() => enterBuilding(b.id)}
-                className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-1.5 text-left backdrop-blur-md transition ${hovered === b.id ? 'border-gold bg-black/80' : 'border-white/10 bg-black/40 hover:border-gold/50'}`}
-              >
-                <span>
-                  <span className="font-display block text-base leading-tight text-white">{b.name}</span>
-                  <span className="text-[10px] text-zinc-400">{b.kind === 'villa' ? `${b.total_units} villa${b.total_units > 1 ? 's' : ''}` : `${b.floors} floors`} · <span className="text-emerald-300">{b.available_units} available</span></span>
-                </span>
-                <span className="shrink-0 text-right text-[10px] text-gold">{formatPKR(b.price_from).replace('PKR ', '')}</span>
-              </button>
-            ))}
-          </div>
+        {society && !panelOpen && (
+          <button
+            onClick={() => togglePanel(true)}
+            className="absolute top-24 right-0 z-20 hidden items-center gap-2 rounded-l-full border border-r-0 border-white/15 bg-black/70 py-2 pr-4 pl-3 text-xs text-white backdrop-blur-md transition hover:border-gold lg:flex"
+          >
+            <PanelRightOpen size={15} className="text-gold" /> Buildings
+          </button>
         )}
 
         <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-5 text-xs text-zinc-300">
@@ -63,6 +75,78 @@ export default function SocietyPage() {
           <span className="flex items-center gap-1.5"><MousePointerClick size={14} className="text-gold" /> Click a building to step inside</span>
         </div>
       </SocietyExplorer>
+
+      {/* building sidebar (desktop): the photo viewer takes the remaining width */}
+      {society && (
+        <motion.aside
+          initial={false}
+          animate={{ width: panelOpen ? 300 : 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-20 hidden h-full shrink-0 overflow-hidden border-l border-white/10 bg-[#0b0c10]/95 backdrop-blur-xl lg:block"
+        >
+          <div className="flex h-full w-[300px] flex-col pt-16">
+            <div className="flex items-start justify-between px-5 pt-4 pb-3">
+              <div>
+                <p className="text-[10px] font-semibold tracking-[0.25em] text-gold uppercase">Noor Vista · {society.buildings.length} buildings</p>
+                <p className="mt-1 text-xs text-zinc-400">
+                  <span className="text-emerald-300">{society.buildings.reduce((n, b) => n + b.available_units, 0)} homes available</span> · fictional sample
+                </p>
+              </div>
+              <button onClick={() => togglePanel(false)} aria-label="Hide buildings" className="rounded-full p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white">
+                <PanelRightClose size={18} />
+              </button>
+            </div>
+            <div className="space-y-2 border-b border-white/10 px-5 pb-3">
+              <div className="flex rounded-full border border-white/10 p-0.5 text-[11px]">
+                {(['all', 'apt', 'villa'] as const).map((k) => (
+                  <button key={k} onClick={() => setKind(k)} className={`flex-1 rounded-full py-1 transition ${kind === k ? 'bg-gold text-ink' : 'text-zinc-400 hover:text-white'}`}>
+                    {k === 'all' ? 'All' : k === 'apt' ? 'Apartments' : 'Villas'}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                <label className="flex cursor-pointer items-center gap-1.5">
+                  <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="accent-[#d9b26f]" /> Available only
+                </label>
+                <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-md border border-white/10 bg-black/60 px-1.5 py-0.5 text-zinc-300">
+                  <option value="map">Sort: map order</option>
+                  <option value="price">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                  <option value="free">Most available</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex-1 space-y-1 overflow-y-auto px-3 py-3 [scrollbar-width:thin]">
+              {shown.map((b) => {
+                const on = hovered === b.id
+                return (
+                  <button
+                    key={b.id}
+                    id={`row-${b.id}`}
+                    onMouseEnter={() => setHovered(b.id)}
+                    onMouseLeave={() => setHovered(null)}
+                    onClick={() => enterBuilding(b.id)}
+                    className={`group flex w-full items-center gap-3 rounded-xl border p-2 text-left transition ${on ? 'border-gold/70 bg-white/[0.07]' : 'border-transparent hover:border-white/10 hover:bg-white/[0.04]'}`}
+                  >
+                    <img src={b.image} alt="" className="h-12 w-16 shrink-0 rounded-md object-cover" loading="lazy" />
+                    <span className="min-w-0 flex-1">
+                      <span className="font-display block truncate text-[15px] leading-tight text-white">{b.name}</span>
+                      <span className="text-[10px] text-zinc-400">
+                        {b.kind === 'villa' ? `${b.total_units} villa${b.total_units > 1 ? 's' : ''}` : `${b.floors} floors`} · <span className="text-emerald-300">{b.available_units} available</span>
+                      </span>
+                      <span className="block text-[10px] text-gold">from {formatPKR(b.price_from).replace('PKR ', '')}</span>
+                    </span>
+                    <ChevronRight size={15} className={`shrink-0 transition ${on ? 'translate-x-0.5 text-gold' : 'text-zinc-600 group-hover:text-zinc-300'}`} />
+                  </button>
+                )
+              })}
+              {!shown.length && <p className="px-2 py-6 text-center text-xs text-zinc-500">No buildings match these filters.</p>}
+            </div>
+            <p className="border-t border-white/10 px-5 py-3 text-[10px] leading-relaxed text-zinc-500">Hover a row to find it on the photo · click to step inside.</p>
+          </div>
+        </motion.aside>
+      )}
+      </div>
 
       <div className="mx-auto max-w-7xl px-5 py-20">
         <div className="flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">

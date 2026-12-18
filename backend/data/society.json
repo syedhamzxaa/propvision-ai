@@ -103,7 +103,7 @@
       "id": "hillview",
       "name": "Hillview Apartments",
       "kind": "block",
-      "floors": 7,
+      "floors": 5,
       "rate_per_sqft": 33000,
       "interior_by_beds": {
         "1": "blush",
@@ -115,7 +115,7 @@
         "24/7 Security",
         "Backup Power"
       ],
-      "image": "/generated/society/pine-block.jpg",
+      "image": "/generated/society/closeups/hillview.jpg",
       "blurb": "A calm white block among the pines on the eastern side, close to the jogging track.",
       "unit_types": [
         [
