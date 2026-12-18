@@ -32,6 +32,43 @@ function setRooms(set: string, names: Partial<Record<string, string>> = {}): Roo
   return base.map(([room, name]) => ({ id: room, name: names[room] ?? name, src: `/generated/interiors/${set}/${room}.jpg` }))
 }
 
+/**
+ * Per-building interior sets from the owner's own images (closeups/interiors/<building>),
+ * each with its own rooms. A few earlier rooms are kept where the new set had none.
+ */
+export const BUILDING_INTERIORS: Record<string, [string, string][]> = {
+  crest: [
+    ['living', 'Living room'], ['kitchen', 'Kitchen & dining'], ['bedroom', 'Master bedroom'], ['bath', 'Bathroom'],
+    ['study', 'Study'], ['terrace', 'Sky terrace'], ['lobby', 'Lobby'], ['gym', "Residents' gym"], ['pool', 'Rooftop pool'],
+  ],
+  pinewood: [
+    ['living', 'Living room'], ['lounge', 'Family lounge'], ['kitchen', 'Kitchen & dining'], ['bedroom', 'Master bedroom'],
+    ['closet', 'Walk-in closet'], ['bath', 'Bathroom'], ['study', 'Study'], ['cinema', 'Home cinema'], ['terrace', 'Rooftop terrace'],
+  ],
+  hillview: [
+    ['living', 'Living room'], ['lounge', 'TV lounge'], ['kitchen', 'Kitchen & dining'], ['bedroom', 'Master bedroom'],
+    ['bath', 'Bathroom'], ['study', 'Study'], ['lobby', 'Lobby'],
+  ],
+  manor: [
+    ['living', 'Drawing room'], ['dining', 'Dining & kitchen'], ['bedroom', 'Master bedroom'], ['bath', 'Bathroom'],
+    ['library', 'Library'], ['lounge', 'Family lounge'],
+  ],
+  terracotta: [
+    ['living', 'Living room'], ['kitchen', 'Dining & kitchen'], ['bedroom', 'Master bedroom'], ['bath', 'Bathroom'], ['study', 'Study'],
+  ],
+  'garden-east': [
+    ['living', 'Living room'], ['majlis', 'Formal lounge'], ['kitchen', 'Kitchen & dining'], ['bedroom', 'Master bedroom'],
+    ['bath', 'Bathroom'], ['hall', 'Entrance hall'], ['pool', 'Courtyard & pool'],
+  ],
+}
+
+/** Rooms of an interior set: a building's own set, else the standard five rooms. */
+export function interiorSet(set: string): Room[] {
+  const own = BUILDING_INTERIORS[set]
+  if (!own) return setRooms(set)
+  return own.map(([room, name]) => ({ id: room, name, src: `/generated/interiors/${set}/${room}.jpg` }))
+}
+
 export const VISUALS: Record<string, Visuals> = {
   p1: {
     building: g('b1'),
@@ -50,7 +87,7 @@ export const VISUALS: Record<string, Visuals> = {
   p2: { building: g('b2'), rooms: setRooms('city', { lounge: 'TV lounge' }) },
   p3: { building: g('b3'), rooms: setRooms('garden') },
   p4: { building: g('b4'), rooms: setRooms('arches', { living: 'Drawing room' }) },
-  p5: { building: g('b5'), rooms: setRooms('pine') },
+  p5: { building: g('b5'), rooms: interiorSet('pinewood') },
   p6: { building: g('b6'), rooms: setRooms('lavender', { bedroom: 'Studio bedroom' }) },
   p7: { building: g('b7'), rooms: setRooms('blush') },
   p8: { building: g('b8'), rooms: setRooms('navy') },

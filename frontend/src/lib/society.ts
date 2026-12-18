@@ -1,4 +1,5 @@
 import type { Property } from './api'
+import { interiorSet } from './visuals'
 
 /** Noor Vista Enclave: a FICTIONAL sample society (society -> buildings -> units). */
 
@@ -104,7 +105,7 @@ export const INTERIOR_ROOMS = [
 ] as const
 
 export function interiorRooms(set: string) {
-  return INTERIOR_ROOMS.map(([id, name]) => ({ id, name, src: `/generated/interiors/${set}/${id}.jpg` }))
+  return interiorSet(set)
 }
 
 export const SOCIETY_IMAGES = {

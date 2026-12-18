@@ -32,8 +32,8 @@
       "floors": 13,
       "rate_per_sqft": 51000,
       "interior_by_beds": {
-        "2": "city",
-        "3": "hills"
+        "2": "crest",
+        "3": "crest"
       },
       "facilities": [
         "Parking",
@@ -72,8 +72,8 @@
       "floors": 8,
       "rate_per_sqft": 36000,
       "interior_by_beds": {
-        "1": "blush",
-        "3": "pine"
+        "1": "pinewood",
+        "3": "pinewood"
       },
       "facilities": [
         "Parking",
@@ -106,8 +106,8 @@
       "floors": 5,
       "rate_per_sqft": 33000,
       "interior_by_beds": {
-        "1": "blush",
-        "2": "blush"
+        "1": "hillview",
+        "2": "hillview"
       },
       "facilities": [
         "Parking",
@@ -225,7 +225,7 @@
       "beds": 6,
       "sqft": 5200,
       "rate_per_sqft": 42000,
-      "interior": "navy",
+      "interior": "manor",
       "facilities": [
         "Private garden",
         "Garage",
@@ -245,7 +245,7 @@
       "beds": 5,
       "sqft": 4200,
       "rate_per_sqft": 38000,
-      "interior": "arches",
+      "interior": "terracotta",
       "facilities": [
         "Private garden",
         "Pool",
@@ -284,7 +284,7 @@
       "beds": 4,
       "sqft": 3400,
       "rate_per_sqft": 38000,
-      "interior": "garden",
+      "interior": "garden-east",
       "facilities": [
         "Private garden",
         "Garage",

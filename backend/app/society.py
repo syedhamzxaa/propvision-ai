@@ -20,7 +20,10 @@ LISTINGS: dict[str, dict] = {p["id"]: p for p in json.loads((DATA / "properties.
 
 # Interior image set -> existing 360° photo tour id.
 TOUR_FOR_INTERIOR = {"hills": "p1", "city": "p2", "garden": "p3", "arches": "p4",
-                     "pine": "p5", "lavender": "p6", "blush": "p7", "navy": "p8"}
+                     "pine": "p5", "lavender": "p6", "blush": "p7", "navy": "p8",
+                     # per-building sets from the owner's interiors (closeups/interiors/)
+                     "crest": "p1", "pinewood": "p5", "hillview": "p7", "manor": "p8",
+                     "terracotta": "p4", "garden-east": "p3"}
 LETTERS = "ABCDEFGH"
 
 
