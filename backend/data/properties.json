@@ -1,0 +1,166 @@
+[
+  {
+    "id": "p1",
+    "name": "Centaurus-Inspired Sample Apartment",
+    "city": "Islamabad",
+    "location": "Jinnah Avenue, Blue Area",
+    "type": "apartment",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "area_sqft": 1850,
+    "price_pkr": 95000000,
+    "has_3d_tour": true,
+    "facilities": [
+      "Parking",
+      "Lift",
+      "24/7 Security",
+      "Backup Power",
+      "Gym"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  },
+  {
+    "id": "p2",
+    "name": "Gulberg Heights 2-Bed",
+    "city": "Lahore",
+    "location": "Gulberg III",
+    "type": "apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "area_sqft": 1150,
+    "price_pkr": 42000000,
+    "has_3d_tour": false,
+    "facilities": [
+      "Parking",
+      "Lift",
+      "Security"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  },
+  {
+    "id": "p3",
+    "name": "DHA Phase 6 Modern House",
+    "city": "Lahore",
+    "location": "DHA Phase 6",
+    "type": "house",
+    "bedrooms": 4,
+    "bathrooms": 5,
+    "area_sqft": 4500,
+    "price_pkr": 210000000,
+    "has_3d_tour": false,
+    "facilities": [
+      "Parking",
+      "Garden",
+      "Security",
+      "Servant Quarter"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  },
+  {
+    "id": "p4",
+    "name": "Hayatabad Family Home",
+    "city": "Peshawar",
+    "location": "Hayatabad Phase 3",
+    "type": "house",
+    "bedrooms": 5,
+    "bathrooms": 4,
+    "area_sqft": 3600,
+    "price_pkr": 68000000,
+    "has_3d_tour": false,
+    "facilities": [
+      "Parking",
+      "Garden",
+      "Gas",
+      "Security"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  },
+  {
+    "id": "p5",
+    "name": "E-11 Family Apartment",
+    "city": "Islamabad",
+    "location": "E-11/2",
+    "type": "apartment",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "area_sqft": 1600,
+    "price_pkr": 58000000,
+    "has_3d_tour": false,
+    "facilities": [
+      "Parking",
+      "Lift",
+      "Backup Power"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  },
+  {
+    "id": "p6",
+    "name": "Bahria Town Studio",
+    "city": "Islamabad",
+    "location": "Bahria Town Phase 4",
+    "type": "apartment",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "area_sqft": 520,
+    "price_pkr": 16500000,
+    "has_3d_tour": false,
+    "facilities": [
+      "Lift",
+      "Security",
+      "Community Centre"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  },
+  {
+    "id": "p7",
+    "name": "Johar Town Compact Flat",
+    "city": "Lahore",
+    "location": "Johar Town",
+    "type": "apartment",
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "area_sqft": 950,
+    "price_pkr": 27500000,
+    "has_3d_tour": false,
+    "facilities": [
+      "Parking",
+      "Security"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  },
+  {
+    "id": "p8",
+    "name": "University Town Villa",
+    "city": "Peshawar",
+    "location": "University Town",
+    "type": "house",
+    "bedrooms": 4,
+    "bathrooms": 4,
+    "area_sqft": 3100,
+    "price_pkr": 89000000,
+    "has_3d_tour": false,
+    "facilities": [
+      "Parking",
+      "Garden",
+      "Security",
+      "Generator"
+    ],
+    "images": [],
+    "description": "SAMPLE LISTING for demonstration only. Not a real property or offer.",
+    "is_sample": true
+  }
+]
