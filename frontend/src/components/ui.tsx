@@ -1,0 +1,55 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+
+export function SampleBadge({ className = '' }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold tracking-widest text-amber-300 uppercase backdrop-blur ${className}`}
+      title="Demonstration listing — not a real property or offer"
+    >
+      Sample
+    </span>
+  )
+}
+
+export function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">{eyebrow}</p>
+      <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{title}</h2>
+      {sub && <p className="mt-4 text-zinc-400">{sub}</p>}
+    </div>
+  )
+}
+
+type BtnProps = { to: string; children: ReactNode; variant?: 'primary' | 'ghost'; className?: string }
+
+export function ButtonLink({ to, children, variant = 'primary', className = '' }: BtnProps) {
+  const base = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition'
+  const styles =
+    variant === 'primary'
+      ? 'bg-gold text-ink hover:bg-[#e6c487]'
+      : 'border border-line bg-white/5 text-white hover:bg-white/10'
+  return (
+    <Link to={to} className={`${base} ${styles} ${className}`}>
+      {children}
+    </Link>
+  )
+}
+
+export function Spinner({ label = 'Loading…' }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-3 py-16 text-zinc-400">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-600 border-t-gold" />
+      {label}
+    </div>
+  )
+}
+
+export function ErrorBox({ message }: { message: string }) {
+  return (
+    <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-sm text-red-200">
+      {message}. Is the backend running on port 8000?
+    </div>
+  )
+}
