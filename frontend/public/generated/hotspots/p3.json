@@ -1,0 +1,51 @@
+{
+  "image": "/generated/b3.jpg",
+  "mode": "rooms",
+  "hotspots": [
+    {
+      "id": "master",
+      "label": "Master suite",
+      "sub": "Upper floor \u00b7 ensuite",
+      "x": 12,
+      "y": 35,
+      "w": 42,
+      "h": 17,
+      "room": "bedroom",
+      "floor": "First floor"
+    },
+    {
+      "id": "bed2",
+      "label": "Family lounge",
+      "sub": "Upper floor \u00b7 terrace",
+      "x": 65,
+      "y": 36,
+      "w": 28,
+      "h": 16,
+      "room": "lounge",
+      "floor": "First floor"
+    },
+    {
+      "id": "living",
+      "label": "Living & dining",
+      "sub": "Ground floor",
+      "x": 15,
+      "y": 57,
+      "w": 19,
+      "h": 23,
+      "room": "living",
+      "floor": "Ground floor"
+    },
+    {
+      "id": "kitchen",
+      "label": "Kitchen",
+      "sub": "Ground floor \u00b7 island",
+      "x": 34,
+      "y": 57,
+      "w": 20,
+      "h": 23,
+      "room": "kitchen",
+      "floor": "Ground floor"
+    }
+  ],
+  "note": "Coordinates are percentages of the image (x, y = top-left). Edit freely; open the property page with ?edit=1 to draw new boxes."
+}

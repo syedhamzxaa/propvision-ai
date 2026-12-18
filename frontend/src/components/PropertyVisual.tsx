@@ -1,4 +1,5 @@
 import type { Property } from '../lib/api'
+import { AI_LABEL, visualsFor } from '../lib/visuals'
 
 const PALETTES = [
   ['#1e293b', '#0f172a', '#d9b26f'],
@@ -15,8 +16,19 @@ function hash(s: string) {
   return h
 }
 
-/** Neutral illustrated cover used instead of photos (all listings are samples). */
-export default function PropertyVisual({ property, className = '' }: { property: Property; className?: string }) {
+/** Cover image: the AI-generated building visualisation, else a real area photo, else an illustration. */
+export default function PropertyVisual({ property, className = '', imgClassName = '' }: { property: Property; className?: string; imgClassName?: string }) {
+  const visual = visualsFor(property.id)
+  if (visual) {
+    return (
+      <div className={`relative overflow-hidden bg-black ${className}`}>
+        <img src={visual.building} alt={`${property.name} — ${AI_LABEL}`} loading="lazy" className={`h-full w-full object-cover object-[50%_35%] ${imgClassName}`} />
+        <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] tracking-wide text-zinc-300 backdrop-blur">
+          {AI_LABEL}
+        </span>
+      </div>
+    )
+  }
   const photo = property.area_photo
   if (photo) {
     return (

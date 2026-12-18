@@ -1,0 +1,35 @@
+{
+  "image": "/generated/b2.jpg",
+  "mode": "floors",
+  "grid": {
+    "top": 7,
+    "bottom": 80.5,
+    "floors": 12,
+    "units": [
+      {
+        "unit": "A",
+        "x": 21.5,
+        "w": 19,
+        "beds": 2,
+        "sqft": 1150,
+        "priceFactor": 1.0,
+        "room": "living"
+      },
+      {
+        "unit": "B",
+        "x": 60,
+        "w": 19.5,
+        "beds": 2,
+        "sqft": 1150,
+        "priceFactor": 1.0,
+        "room": "lounge"
+      }
+    ]
+  },
+  "featured": {
+    "floor": 7,
+    "unit": "B"
+  },
+  "hotspots": [],
+  "note": "Coordinates are percentages of the image (x, y = top-left). Edit freely; open the property page with ?edit=1 to draw new boxes."
+}

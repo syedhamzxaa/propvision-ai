@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import {
-  ArrowRight, Box, Building2, Calculator, Compass, MessageSquareText, MousePointerClick,
+  ArrowRight, Box, Building2, Calculator, ChevronDown, Compass, MessageSquareText, MousePointerClick,
   ScanSearch, ShieldCheck, Sparkles,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -9,6 +9,10 @@ import SearchBar from '../components/SearchBar'
 import { ButtonLink, ErrorBox, SectionHeading, Spinner } from '../components/ui'
 import { fetchProperties } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
+import { AI_LABEL } from '../lib/visuals'
+
+const HERO = '/generated/p1-tower.jpg'
+const STRIP = ['p1-living', 'p1-kitchen', 'p1-suite', 'p1-bath', 'p1-living-hills', 'p1-spa'].map((f) => `/generated/${f}.jpg`)
 
 const fade = {
   initial: { opacity: 0, y: 20 },
@@ -39,59 +43,84 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(217,178,111,0.18),transparent_60%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <div className="relative mx-auto flex max-w-7xl flex-col items-center px-5 pt-24 pb-28 text-center">
-          <motion.span
+      <section className="relative -mt-16 flex h-[100svh] min-h-[640px] items-end overflow-hidden bg-black">
+        <img
+          src={HERO}
+          alt={`Margalla Crest Residences — ${AI_LABEL}`}
+          className="animate-kenburns absolute inset-0 h-full w-full object-cover object-[50%_40%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-black/35 to-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent" />
+        <div className="relative mx-auto w-full max-w-7xl px-5 pb-20 sm:pb-24">
+          <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-4 py-1.5 text-xs text-zinc-300"
+            transition={{ duration: 0.8 }}
+            className="text-[11px] font-semibold tracking-[0.4em] text-gold uppercase"
           >
-            <Sparkles size={14} className="text-gold" /> 3D tours + AI assistant for Pakistani real estate
-          </motion.span>
+            PropVision AI · Pakistan
+          </motion.p>
           <motion.h1
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.6 }}
-            className="mt-6 max-w-4xl text-4xl font-semibold tracking-tight text-white sm:text-6xl"
+            transition={{ delay: 0.15, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display mt-5 max-w-4xl text-5xl leading-[0.95] text-white sm:text-7xl lg:text-8xl"
           >
-            See every home in <span className="bg-gradient-to-r from-gold to-amber-200 bg-clip-text text-transparent">3D</span>.
-            <br className="hidden sm:block" /> Ask AI before you visit.
+            Step inside <br className="hidden sm:block" />
+            <span className="italic text-gold">before</span> you visit.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.25 }}
-            className="mt-6 max-w-2xl text-lg text-zinc-400"
+            transition={{ delay: 0.5, duration: 0.8 }}
+            className="mt-6 max-w-xl text-base text-zinc-300 sm:text-lg"
           >
-            PropVision AI lets buyers and renters explore properties virtually and get instant, honest answers —
-            saving wasted trips across the city.
+            Hover a building, pick a window, walk into the home. Interactive buildings, 360° tours and an honest AI
+            assistant for Pakistani real estate.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-            className="mt-10 flex w-full justify-center"
+            transition={{ delay: 0.7, duration: 0.8 }}
+            className="mt-10 flex w-full"
           >
             <SearchBar />
           </motion.div>
-          <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.9 }}
+            className="mt-6 flex flex-wrap items-center gap-3 text-sm"
+          >
             {['Islamabad', 'Lahore', 'Peshawar'].map((c) => (
-              <Link key={c} to={`/listings?city=${c}`} className="rounded-full border border-line px-4 py-1.5 text-zinc-400 transition hover:border-gold/60 hover:text-white">
+              <Link key={c} to={`/listings?city=${c}`} className="rounded-full border border-white/20 bg-black/30 px-4 py-1.5 text-zinc-300 backdrop-blur transition hover:border-gold/60 hover:text-white">
                 {c}
               </Link>
             ))}
-          </div>
+            <Link to="/property/p1" className="ml-auto hidden items-center gap-2 text-zinc-300 transition hover:text-gold sm:inline-flex">
+              Explore Margalla Crest <ArrowRight size={15} />
+            </Link>
+          </motion.div>
         </div>
+        <span className="absolute right-5 bottom-5 rounded-full bg-black/50 px-3 py-1 text-[10px] text-zinc-400 backdrop-blur">
+          {AI_LABEL} · sample listing
+        </span>
+        <motion.span
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-zinc-400 md:block"
+          aria-hidden
+        >
+          <ChevronDown size={22} />
+        </motion.span>
       </section>
 
       {/* FEATURED */}
-      <section className="mx-auto max-w-7xl px-5 py-16">
+      <section className="mx-auto max-w-7xl px-5 py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Featured</p>
-            <h2 className="mt-2 text-3xl font-semibold text-white">Featured properties</h2>
+            <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">The collection</p>
+            <h2 className="font-display mt-2 text-4xl text-white sm:text-5xl">Featured residences</h2>
             <p className="mt-2 text-sm text-zinc-500">All listings are SAMPLE data for demonstration.</p>
           </div>
           <ButtonLink to="/listings" variant="ghost">View all listings <ArrowRight size={16} /></ButtonLink>
@@ -107,12 +136,32 @@ export default function Home() {
         </div>
       </section>
 
+      {/* INTERIORS FILM STRIP */}
+      <section className="overflow-hidden border-y border-white/5 bg-black py-14">
+        <div className="mx-auto mb-8 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">Inside Margalla Crest</p>
+            <h2 className="font-display mt-2 text-4xl text-white sm:text-5xl">Click a window. Walk in.</h2>
+          </div>
+          <ButtonLink to="/property/p1" variant="ghost">Open the building <ArrowRight size={16} /></ButtonLink>
+        </div>
+        <div className="animate-marquee flex w-max gap-4 hover:[animation-play-state:paused]">
+          {[...STRIP, ...STRIP].map((src, i) => (
+            <Link key={i} to="/property/p1" className="group relative h-56 w-[26rem] shrink-0 overflow-hidden rounded-xl sm:h-72 sm:w-[34rem]">
+              <img src={src} alt={`Interior — ${AI_LABEL}`} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+            </Link>
+          ))}
+        </div>
+        <p className="mx-auto mt-4 max-w-7xl px-5 text-[11px] text-zinc-500">{AI_LABEL}s of a fictional sample listing.</p>
+      </section>
+
       {/* 3D TOUR INTRO */}
       <section id="tours" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16">
-        <motion.div {...fade} className="grid items-center gap-10 overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-panel to-ink p-8 md:grid-cols-2 md:p-14">
+        <motion.div {...fade} className="grid items-center gap-10 overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-panel to-black p-8 md:grid-cols-2 md:p-14">
           <div>
             <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Virtual tours</p>
-            <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">Walk through a home from your phone</h2>
+            <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">Walk through a home from your phone</h2>
             <p className="mt-4 text-zinc-400">
               Rotate, zoom and move room by room in an interactive 3D model rendered right in the browser —
               no app install, no headset needed.
@@ -127,29 +176,14 @@ export default function Home() {
               <ButtonLink to="/listings" variant="ghost">Browse listings</ButtonLink>
             </div>
           </div>
-          <div className="relative grid aspect-square place-items-center" style={{ perspective: 900 }}>
-            <div className="absolute inset-8 rounded-full bg-gold/10 blur-3xl" />
-            <motion.div
-              animate={{ rotateY: 360 }}
-              transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-              style={{ transformStyle: 'preserve-3d' }}
-              className="relative h-48 w-48"
-            >
-              {[0, 90, 180, 270].map((deg) => (
-                <div
-                  key={deg}
-                  className="absolute inset-0 rounded-xl border border-gold/40 bg-gold/5"
-                  style={{ transform: `rotateY(${deg}deg) translateZ(96px)` }}
-                >
-                  <div className="grid h-full grid-cols-3 gap-3 p-5">
-                    {Array.from({ length: 9 }).map((_, i) => (
-                      <span key={i} className={`rounded ${i % 3 === 1 ? 'bg-gold/50' : 'bg-white/10'}`} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          </div>
+          <Link to={tourId ? `/tour/${tourId}` : '/listings'} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl">
+            <img src="/generated/p1-living-hills.jpg" alt={`Living room — ${AI_LABEL}`} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
+            <span className="absolute inset-0 bg-black/30 transition group-hover:bg-black/10" />
+            <span className="absolute inset-0 grid place-items-center">
+              <span className="grid h-20 w-20 place-items-center rounded-full border border-gold/70 bg-black/40 text-sm font-semibold text-gold backdrop-blur transition group-hover:scale-110">360°</span>
+            </span>
+            <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] text-zinc-300">{AI_LABEL}</span>
+          </Link>
         </motion.div>
       </section>
 

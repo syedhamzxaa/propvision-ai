@@ -1,10 +1,11 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-ink: #0b0d12;
-  --color-panel: #12151c;
-  --color-line: #232836;
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --color-ink: #07080b;
+  --color-panel: #0e0f13;
+  --color-line: #23242b;
   --color-gold: #d9b26f;
 }
 
@@ -18,4 +19,28 @@ body {
 
 ::selection {
   @apply bg-gold/30 text-white;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.08) translate3d(0, 0, 0); }
+  to { transform: scale(1.18) translate3d(-1.5%, -1%, 0); }
+}
+.animate-kenburns {
+  animation: kenburns 24s ease-out both alternate infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 60s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-kenburns, .animate-marquee { animation: none; }
 }

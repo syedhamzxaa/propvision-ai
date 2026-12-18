@@ -1,0 +1,141 @@
+/**
+ * AI-generated visualisations supplied by the project owner (see ASSET_CREDITS.md).
+ * They are illustrations of the fictional sample listings, not photos of real buildings.
+ */
+
+export const AI_LABEL = 'AI-generated visualisation'
+
+export interface Room {
+  id: string
+  name: string
+  src: string
+}
+
+export interface Visuals {
+  building: string
+  /** Wider, more cinematic shot used for heroes where one exists. */
+  hero?: string
+  rooms: Room[]
+}
+
+const g = (f: string) => `/generated/${f}.jpg`
+
+function standardRooms(id: string, names: Partial<Record<string, string>> = {}): Room[] {
+  const base: [string, string][] = [
+    ['living', 'Living room'],
+    ['kitchen', 'Kitchen'],
+    ['bedroom', 'Master bedroom'],
+    ['bath', 'Bathroom'],
+    ['lounge', 'Family lounge'],
+  ]
+  return base.map(([room, name]) => ({ id: room, name: names[room] ?? name, src: g(`${id}-${room}`) }))
+}
+
+export const VISUALS: Record<string, Visuals> = {
+  p1: {
+    building: g('b1'),
+    hero: g('p1-tower'),
+    rooms: [
+      { id: 'living', name: 'Living & dining', src: g('p1-living') },
+      { id: 'view', name: 'Lounge · Margalla view', src: g('p1-living-hills') },
+      { id: 'kitchen', name: 'Kitchen', src: g('p1-kitchen') },
+      { id: 'bedroom', name: 'Master bedroom', src: g('p1-suite') },
+      { id: 'bedroom2', name: 'Second bedroom', src: g('p1-master') },
+      { id: 'bath', name: 'Ensuite bathroom', src: g('p1-bath') },
+      { id: 'spa', name: 'Spa bathroom', src: g('p1-spa') },
+      { id: 'lounge', name: 'Family lounge', src: g('p1-lounge') },
+    ],
+  },
+  p2: { building: g('b2'), rooms: standardRooms('p2', { lounge: 'TV lounge' }) },
+  p3: { building: g('b3'), rooms: standardRooms('p3') },
+  p4: { building: g('b4'), rooms: standardRooms('p4', { living: 'Drawing room' }) },
+  p5: { building: g('b5'), rooms: standardRooms('p5') },
+  p6: { building: g('b6'), rooms: standardRooms('p6', { bedroom: 'Studio bedroom' }) },
+  p7: { building: g('b7'), rooms: standardRooms('p7') },
+  p8: { building: g('b8'), rooms: standardRooms('p8') },
+}
+
+export function visualsFor(id: string): Visuals | undefined {
+  return VISUALS[id]
+}
+
+/* ---------- Building hotspots (public/generated/hotspots/<id>.json) ---------- */
+
+export interface UnitColumn {
+  unit: string
+  x: number
+  w: number
+  beds: number
+  sqft: number
+  priceFactor?: number
+  room?: string
+}
+
+export interface HotspotFile {
+  image: string
+  mode: 'floors' | 'rooms'
+  grid?: { top: number; bottom: number; floors: number; units: UnitColumn[] }
+  featured?: { floor: number; unit: string }
+  hotspots: RawHotspot[]
+}
+
+interface RawHotspot {
+  id: string
+  label: string
+  sub?: string
+  x: number
+  y: number
+  w: number
+  h: number
+  room?: string
+  floor?: string | number
+}
+
+/** A clickable area on the building image. All coordinates are % of the image. */
+export interface Hotspot extends RawHotspot {
+  /** Floor band (for apartment towers) so the whole floor can glow on hover. */
+  band?: { y: number; h: number }
+  beds?: number
+  sqft?: number
+  priceFactor?: number
+  featured?: boolean
+}
+
+export async function fetchHotspots(id: string): Promise<HotspotFile | null> {
+  const res = await fetch(`/generated/hotspots/${encodeURIComponent(id)}.json`)
+  if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return null
+  return res.json()
+}
+
+/** Expands a tower grid (floors × unit columns) into individual hotspots. */
+export function expandHotspots(file: HotspotFile): Hotspot[] {
+  const out: Hotspot[] = [...file.hotspots]
+  const grid = file.grid
+  if (!grid) return out
+  const pitch = (grid.bottom - grid.top) / grid.floors
+  for (let i = 0; i < grid.floors; i++) {
+    const floor = grid.floors - i // floor 1 is the lowest residential floor
+    const y = grid.top + i * pitch
+    for (const u of grid.units) {
+      const featured = file.featured?.floor === floor && file.featured.unit === u.unit
+      // Higher floors carry a small premium; purely indicative for the sample.
+      const premium = 1 + (floor - (file.featured?.floor ?? floor)) * 0.012
+      out.push({
+        id: `f${floor}-${u.unit}`,
+        label: `Floor ${floor} · Unit ${floor}${u.unit}`,
+        x: u.x,
+        y: y + 0.3,
+        w: u.w,
+        h: pitch - 0.6,
+        band: { y, h: pitch },
+        floor,
+        room: u.room ?? 'living',
+        beds: u.beds,
+        sqft: u.sqft,
+        priceFactor: (u.priceFactor ?? 1) * premium,
+        featured,
+      })
+    }
+  }
+  return out
+}

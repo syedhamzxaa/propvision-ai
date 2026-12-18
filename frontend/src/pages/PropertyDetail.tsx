@@ -3,7 +3,11 @@ import {
   ArrowLeft, Bath, BedDouble, Box, Building, Check, Info, MapPin, Maximize, Send, Sparkles, Tag,
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
+import BuildingViewer from '../components/BuildingViewer'
+import InteriorGallery from '../components/InteriorGallery'
 import PropertyVisual from '../components/PropertyVisual'
+import { AI_LABEL, visualsFor } from '../lib/visuals'
 import { ButtonLink, ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import { askAboutProperty, capitalize, fetchProperty, formatPKR, type AskResult, type ChatTurn, type Property } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
@@ -134,35 +138,42 @@ export default function PropertyDetail() {
     { icon: Box, label: '3D tour', value: p.has_3d_tour ? 'Available' : 'Coming soon' },
   ]
 
+  const visuals = visualsFor(p.id)
+  const heading = (
+    <>
+      <div className="flex items-center gap-2"><SampleBadge className="px-3 py-1 text-xs" /></div>
+      <p className="mt-4 text-[11px] font-semibold tracking-[0.3em] text-gold uppercase">{capitalize(p.type)} · {p.city}</p>
+      <h1 className="font-display mt-2 text-4xl leading-[1.05] text-white sm:text-5xl">{p.name}</h1>
+      <p className="mt-2 flex items-center gap-1.5 text-sm text-zinc-300"><MapPin size={15} /> {p.location}, {p.city}</p>
+      <p className="mt-4 text-2xl font-semibold text-gold">{formatPKR(p.price_pkr)}</p>
+      <p className="mt-1 text-xs text-zinc-500">{p.bedrooms} bed · {p.bathrooms} bath · {p.area_sqft.toLocaleString()} sqft</p>
+    </>
+  )
+
   return (
+    <>
+    {visuals && <BuildingViewer property={p}>{heading}</BuildingViewer>}
     <div className="mx-auto max-w-7xl px-5 py-10">
       <Link to="/listings" className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white">
         <ArrowLeft size={16} /> Back to listings
       </Link>
 
+      {!visuals && (
       <div className="mt-6 overflow-hidden rounded-3xl border border-line">
         <div className="relative">
           <PropertyVisual property={p} className="aspect-[21/9] min-h-56 [&>span]:hidden" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
           <div className="absolute top-5 left-5"><SampleBadge className="px-3 py-1 text-xs" /></div>
-          {p.area_photo && (
-            <p className="absolute top-5 right-5 max-w-[60%] rounded-lg bg-black/60 px-3 py-1.5 text-right text-[11px] leading-snug text-zinc-300 backdrop-blur">
-              {p.area_photo.kind === 'building' ? 'Representative photo of a similar real building' : 'Real area photo'}: {p.area_photo.caption}. Not the listed property.
-              <br />
-              <a href={p.area_photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.title}</a>
-              {' '}by {p.area_photo.credit.author},{' '}
-              <a href={p.area_photo.credit.licenceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.licence}</a>
-            </p>
-          )}
           <div className="absolute right-5 bottom-5 left-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-semibold text-white sm:text-4xl">{p.name}</h1>
+              <h1 className="font-display text-3xl text-white sm:text-5xl">{p.name}</h1>
               <p className="mt-2 flex items-center gap-1.5 text-zinc-300"><MapPin size={16} /> {p.location}, {p.city}</p>
             </div>
             <p className="rounded-xl bg-black/50 px-4 py-2 text-xl font-semibold text-gold backdrop-blur sm:text-2xl">{formatPKR(p.price_pkr)}</p>
           </div>
         </div>
       </div>
+      )}
 
       <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
         <Info size={18} className="mt-0.5 shrink-0" />
@@ -172,7 +183,7 @@ export default function PropertyDetail() {
       <div className="mt-8 grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <section>
-            <h2 className="text-lg font-semibold text-white">Specifications</h2>
+            <h2 className="font-display text-3xl text-white">Specifications</h2>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {specs.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="rounded-xl border border-line bg-panel p-4">
@@ -185,7 +196,7 @@ export default function PropertyDetail() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-white">Facilities</h2>
+            <h2 className="font-display text-3xl text-white">Facilities</h2>
             <div className="mt-4 flex flex-wrap gap-2">
               {p.facilities.map((f) => (
                 <span key={f} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 text-sm text-zinc-300">
@@ -196,9 +207,26 @@ export default function PropertyDetail() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-white">About this property</h2>
+            <h2 className="font-display text-3xl text-white">About this property</h2>
             <p className="mt-3 leading-relaxed text-zinc-400">{p.description}</p>
           </section>
+
+          {visuals && <Interiors property={p} />}
+
+          {p.area_photo && (
+            <section>
+              <h2 className="font-display text-3xl text-white">The neighbourhood</h2>
+              <figure className="mt-4 overflow-hidden rounded-2xl border border-line">
+                <img src={p.area_photo.src} alt={p.area_photo.caption} loading="lazy" className="aspect-[21/9] w-full object-cover" />
+                <figcaption className="bg-panel px-4 py-3 text-xs leading-relaxed text-zinc-400">
+                  {p.area_photo.kind === 'building' ? 'Representative photo of a similar real building' : 'Real area photo'}: {p.area_photo.caption}. Not the listed property.{' '}
+                  <a href={p.area_photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.title}</a>
+                  {' '}by {p.area_photo.credit.author},{' '}
+                  <a href={p.area_photo.credit.licenceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.licence}</a>
+                </figcaption>
+              </figure>
+            </section>
+          )}
 
           <AskAI property={p} />
         </div>
@@ -216,5 +244,44 @@ export default function PropertyDetail() {
         </aside>
       </div>
     </div>
+    </>
+  )
+}
+
+function Interiors({ property }: { property: Property }) {
+  const rooms = visualsFor(property.id)?.rooms ?? []
+  const [open, setOpen] = useState<string | null>(null)
+  return (
+    <section>
+      <div className="flex items-end justify-between gap-3">
+        <h2 className="font-display text-3xl text-white">Interiors</h2>
+        <span className="text-[11px] text-zinc-500">{AI_LABEL}</span>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {rooms.map((r, i) => (
+          <button
+            key={r.id}
+            onClick={() => setOpen(r.id)}
+            className={`group relative overflow-hidden rounded-xl border border-line text-left ${i === 0 ? 'col-span-2 aspect-[16/9] sm:row-span-2 sm:aspect-auto' : 'aspect-[4/3]'}`}
+          >
+            <img src={r.src} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+            <span className="font-display absolute bottom-3 left-3 text-lg text-white">{r.name}</span>
+          </button>
+        ))}
+      </div>
+      <AnimatePresence>
+        {open && (
+          <InteriorGallery
+            rooms={rooms}
+            startRoom={open}
+            title={property.name}
+            subtitle={`${property.location}, ${property.city}`}
+            tourId={property.has_3d_tour ? property.id : undefined}
+            onClose={() => setOpen(null)}
+          />
+        )}
+      </AnimatePresence>
+    </section>
   )
 }

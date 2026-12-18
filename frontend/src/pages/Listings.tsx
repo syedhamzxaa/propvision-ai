@@ -86,10 +86,11 @@ export default function Listings() {
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12">
-      <h1 className="text-3xl font-semibold text-white sm:text-4xl">Browse properties</h1>
+      <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">The collection</p>
+      <h1 className="font-display mt-2 text-5xl text-white sm:text-6xl">Browse residences</h1>
       <p className="mt-2 text-sm text-zinc-500">All listings are SAMPLE data for demonstration only — not real properties or offers.</p>
 
-      <div className="mt-8 rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      <div className="mt-8 rounded-2xl border border-white/5 bg-panel/80 p-4 backdrop-blur sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <p className="flex items-center gap-2 text-sm font-medium text-white"><SlidersHorizontal size={16} className="text-gold" /> Filters</p>
           {active && (

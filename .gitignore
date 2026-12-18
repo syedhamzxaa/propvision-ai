@@ -3,3 +3,8 @@ node_modules/
 __pycache__/
 .venv/
 dist/
+
+# Owner-supplied original AI images (full-size PNGs); only the cropped JPGs in frontend/public/generated are committed
+generated images/
+generated-originals/
+frontend/public/generated/**/*.png

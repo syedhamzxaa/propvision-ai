@@ -16,7 +16,7 @@ export function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title
   return (
     <div className="mx-auto max-w-2xl text-center">
       <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{title}</h2>
+      <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">{title}</h2>
       {sub && <p className="mt-4 text-zinc-400">{sub}</p>}
     </div>
   )
@@ -25,11 +25,11 @@ export function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title
 type BtnProps = { to: string; children: ReactNode; variant?: 'primary' | 'ghost'; className?: string }
 
 export function ButtonLink({ to, children, variant = 'primary', className = '' }: BtnProps) {
-  const base = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition'
+  const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition'
   const styles =
     variant === 'primary'
       ? 'bg-gold text-ink hover:bg-[#e6c487]'
-      : 'border border-line bg-white/5 text-white hover:bg-white/10'
+      : 'border border-white/15 bg-white/5 text-white hover:border-gold/50 hover:bg-white/10'
   return (
     <Link to={to} className={`${base} ${styles} ${className}`}>
       {children}

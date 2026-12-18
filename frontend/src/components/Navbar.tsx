@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 
 const LINKS = [
   { to: '/', label: 'Home' },
@@ -16,7 +16,7 @@ export function Logo() {
       <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-gold to-amber-700 text-sm font-bold text-ink">
         PV
       </span>
-      <span className="text-lg font-semibold tracking-tight">
+      <span className="font-display text-2xl tracking-tight">
         PropVision <span className="text-gold">AI</span>
       </span>
     </Link>
@@ -25,11 +25,20 @@ export function Logo() {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const home = useLocation().pathname === '/'
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  const clear = home && !scrolled && !open
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     `text-sm transition hover:text-white ${isActive ? 'text-white' : 'text-zinc-400'}`
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/70 bg-ink/80 backdrop-blur-xl">
+    <header className={`sticky top-0 z-50 border-b transition-colors duration-500 ${clear ? 'border-transparent bg-transparent' : 'border-white/5 bg-black/75 backdrop-blur-xl'}`}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
         <Logo />
         <div className="hidden items-center gap-7 md:flex">
@@ -47,7 +56,7 @@ export default function Navbar() {
         </div>
         <Link
           to="/listings"
-          className="hidden rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-ink transition hover:bg-[#e6c487] md:inline-block"
+          className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:bg-[#e6c487] md:inline-block"
         >
           Browse homes
         </Link>
