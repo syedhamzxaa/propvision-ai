@@ -13,6 +13,7 @@ const SocietyPage = lazy(() => import('./pages/SocietyPage'))
 const SocietyBuilding = lazy(() => import('./pages/SocietyBuilding'))
 const SocietyUnit = lazy(() => import('./pages/SocietyUnit'))
 const Tour = lazy(() => import('./pages/Tour'))
+const Walk = lazy(() => import('./pages/Walk'))
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -37,7 +38,7 @@ function ScrollManager() {
 }
 
 export default function App() {
-  const immersive = useLocation().pathname.startsWith('/tour/')
+  const immersive = /^\/(tour|walk)\//.test(useLocation().pathname)
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollManager />
@@ -52,6 +53,7 @@ export default function App() {
             <Route path="/society/:buildingId" element={<SocietyBuilding />} />
             <Route path="/property/:id" element={<PropertyDetail />} />
             <Route path="/tour/:id" element={<Tour />} />
+            <Route path="/walk/:set" element={<Walk />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

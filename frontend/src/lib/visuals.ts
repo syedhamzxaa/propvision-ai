@@ -62,6 +62,9 @@ export const BUILDING_INTERIORS: Record<string, [string, string][]> = {
   ],
 }
 
+/** Interior sets with a 2.5D WASD walk (/walk/<set>). Add a set id to enable it for that building. */
+export const WALK_SETS = ['manor']
+
 /** Rooms of an interior set: a building's own set, else the standard five rooms. */
 export function interiorSet(set: string): Room[] {
   const own = BUILDING_INTERIORS[set]

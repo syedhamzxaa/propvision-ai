@@ -8,7 +8,7 @@ import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import { formatPKR } from '../lib/api'
 import { bedsLabel, fetchUnit, interiorRooms } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
-import { AI_LABEL } from '../lib/visuals'
+import { AI_LABEL, WALK_SETS } from '../lib/visuals'
 import { fetchSceneViews } from '../society/SocietyExplorer'
 
 const STATUS_BADGE = {
@@ -76,8 +76,13 @@ export default function SocietyUnit() {
           <p className="mt-2 text-zinc-300">{u.building.name} · {bedsLabel(u.bedrooms)} · {u.area_sqft.toLocaleString()} sqft · {u.view} view</p>
           <p className="mt-4 text-3xl font-semibold text-gold">{formatPKR(u.price_pkr)}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to={`/tour/${u.tour_id}`} className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
-              <Footprints size={16} /> Walk inside in 360° (WASD)
+            {WALK_SETS.includes(u.interior) && (
+              <Link to={`/walk/${u.interior}`} className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
+                <Footprints size={16} /> Walk inside (WASD)
+              </Link>
+            )}
+            <Link to={`/tour/${u.tour_id}`} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition ${WALK_SETS.includes(u.interior) ? 'border border-white/25 bg-black/40 text-white backdrop-blur hover:border-gold' : 'bg-gold text-ink hover:bg-[#e6c487]'}`}>
+              <Footprints size={16} /> 360° tour
             </Link>
             <button onClick={() => setGallery('living')} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
               <Images size={16} /> View interiors
@@ -151,7 +156,7 @@ export default function SocietyUnit() {
 
       <AnimatePresence>
         {gallery && (
-          <InteriorGallery rooms={rooms} startRoom={gallery} title={title} subtitle={`${u.building.name} · Noor Vista Enclave`} tourId={u.tour_id} onClose={() => setGallery(null)} />
+          <InteriorGallery walkSet={WALK_SETS.includes(u.interior) ? u.interior : undefined} rooms={rooms} startRoom={gallery} title={title} subtitle={`${u.building.name} · Noor Vista Enclave`} tourId={u.tour_id} onClose={() => setGallery(null)} />
         )}
       </AnimatePresence>
     </motion.div>
