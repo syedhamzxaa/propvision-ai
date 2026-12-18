@@ -258,10 +258,10 @@
     },
     {
       "id": "garden",
-      "name": "Garden Villas",
+      "name": "Garden Villas West",
       "kind": "villa",
       "floors": 2,
-      "villas": 4,
+      "villas": 2,
       "beds": 4,
       "sqft": 3400,
       "rate_per_sqft": 37000,
@@ -273,7 +273,26 @@
         "Backup Power"
       ],
       "image": "/generated/society/modern-villa.jpg",
-      "blurb": "Modern flat-roofed family villas with big glass walls, on quiet lanes by the woods."
+      "blurb": "Two modern flat-roofed family villas with big glass walls, beside the Spanish villas on the western lane."
+    },
+    {
+      "id": "garden-east",
+      "name": "Garden Villas East",
+      "kind": "villa",
+      "floors": 2,
+      "villas": 2,
+      "beds": 4,
+      "sqft": 3400,
+      "rate_per_sqft": 38000,
+      "interior": "garden",
+      "facilities": [
+        "Private garden",
+        "Garage",
+        "24/7 Security",
+        "Backup Power"
+      ],
+      "image": "/generated/society/modern-villa.jpg",
+      "blurb": "Two modern flat-roofed family villas with big glass walls, on a quiet lane by the woods near Hillview."
     }
   ]
 }

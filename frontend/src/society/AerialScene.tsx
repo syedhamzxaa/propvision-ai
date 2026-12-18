@@ -207,7 +207,20 @@ function Photo({
         path(p)
         ctx.stroke()
       })
+      // Cut out buildings standing in front of this one, so only what you see of it lights up.
+      const base = (x: { polygons: Pt[][] }) => Math.max(...x.polygons.flat().map((q) => q[1]))
       ctx.filter = 'none'
+      ctx.globalCompositeOperation = 'destination-out'
+      ctx.fillStyle = '#000'
+      meta.buildings
+        .filter((o) => o.id !== b.id && base(o) > base(b))
+        .forEach((o) =>
+          o.polygons.forEach((p) => {
+            path(p)
+            ctx.fill()
+          }),
+        )
+      ctx.globalCompositeOperation = 'source-over'
     }
     texture.needsUpdate = true
   }, [hovered, meta.buildings, mask])

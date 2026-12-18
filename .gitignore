@@ -8,3 +8,4 @@ dist/
 generated images/
 generated-originals/
 frontend/public/generated/**/*.png
+!frontend/public/generated/society/*-depth.png
