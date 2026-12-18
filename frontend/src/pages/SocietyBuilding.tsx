@@ -51,9 +51,13 @@ export default function SocietyBuilding() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="relative lg:flex lg:h-[calc(100svh-4rem)]">
       {/* image stage */}
-      <div className="relative h-[70svh] overflow-hidden bg-black lg:h-auto lg:flex-1">
+      <div
+        className="relative h-[var(--stage-h)] overflow-hidden bg-black lg:h-auto lg:flex-1"
+        // Below lg the stage hugs the photo (wide photos get a short stage) instead of a fixed tall box.
+        style={{ '--stage-h': `max(300px, min(70svh, calc((100vw - 1rem) / ${file ? ratio : 16 / 10} + 4.5rem)))` } as React.CSSProperties}
+      >
         {image && <img src={backdrop(image) ?? image} alt="" aria-hidden className={`absolute inset-0 h-full w-full object-cover ${backdrop(image) ? 'opacity-70' : 'opacity-25 blur-xl'}`} />}
-        <div ref={ref} className="absolute inset-4 flex items-center justify-center">
+        <div ref={ref} className="absolute inset-x-2 top-16 bottom-2 flex items-center justify-center lg:inset-4">
           <motion.div
             className="relative"
             style={{ width: size.w, height: size.h }}
@@ -97,6 +101,27 @@ export default function SocietyBuilding() {
             </span>
           </motion.div>
         </div>
+        {/* phones: the tapped unit, so it can be entered without scrolling down */}
+        <AnimatePresence>
+          {activeUnit && (
+            <motion.div
+              key={activeUnit.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-2xl border border-gold/40 bg-black/90 p-3 pl-4 shadow-2xl backdrop-blur-md lg:hidden"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10px] font-semibold tracking-[0.2em] text-gold uppercase">{activeUnit.floor ? `Floor ${activeUnit.floor}` : `${activeUnit.floors} storeys`} · {activeUnit.status}</span>
+                <span className="font-display block truncate text-xl text-white">{activeUnit.floor ? `Residence ${activeUnit.floor}${activeUnit.unit}` : `Villa ${activeUnit.unit.slice(1)}`}</span>
+                <span className="text-xs text-zinc-400">{bedsLabel(activeUnit.bedrooms)} · {activeUnit.area_sqft.toLocaleString()} sqft · <span className="text-gold">{formatPKR(activeUnit.price_pkr)}</span></span>
+              </span>
+              <button onClick={() => open(activeUnit)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gold px-4 py-2.5 text-xs font-semibold text-ink">
+                Enter <ArrowRight size={13} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <Link to="/society" className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-4 py-2 text-sm text-white backdrop-blur transition hover:border-gold">
           <ArrowLeft size={15} /> Society
         </Link>
@@ -104,9 +129,9 @@ export default function SocietyBuilding() {
 
       {/* floors & units */}
       <aside className="flex flex-col border-l border-white/5 bg-black lg:w-[26rem]">
-        <div className="border-b border-white/5 p-6">
+        <div className="border-b border-white/5 p-5 sm:p-6">
           <div className="flex items-center gap-2"><SampleBadge /> <span className="text-[11px] text-zinc-500">Noor Vista Enclave (fictional)</span></div>
-          <h1 className="font-display mt-3 text-4xl leading-tight text-white">{b.name}</h1>
+          <h1 className="font-display mt-3 text-3xl leading-tight text-white sm:text-4xl">{b.name}</h1>
           <p className="mt-2 text-sm text-zinc-400">{b.blurb}</p>
           <p className="mt-3 text-sm text-zinc-300">
             <span className="text-emerald-300">{b.available_units} of {b.total_units} available</span> · from <span className="text-gold">{formatPKR(b.price_from)}</span>
@@ -120,7 +145,7 @@ export default function SocietyBuilding() {
 
         <AnimatePresence mode="wait">
           {activeUnit && (
-            <motion.div key={activeUnit.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="border-b border-white/5 bg-gold/5 p-5">
+            <motion.div key={activeUnit.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="hidden border-b border-white/5 bg-gold/5 p-5 lg:block">
               <p className="text-[10px] font-semibold tracking-[0.25em] text-gold uppercase">{activeUnit.floor ? `Floor ${activeUnit.floor}` : `${activeUnit.floors} storeys`} · {activeUnit.status}</p>
               <p className="font-display mt-1 text-2xl text-white">{activeUnit.floor ? `Residence ${activeUnit.floor}${activeUnit.unit}` : `Villa ${activeUnit.unit.slice(1)}`}</p>
               <div className="mt-2 flex gap-3 text-xs text-zinc-300">
@@ -149,9 +174,10 @@ export default function SocietyBuilding() {
                     <button
                       key={u.id}
                       onMouseEnter={() => setActive(u.id)}
-                      onClick={() => (active === u.id ? open(u) : setActive(u.id))}
+                      // On touch screens the list sits below the photo, so a tap opens the unit directly.
+                      onClick={() => (active === u.id || window.matchMedia('(hover: none)').matches ? open(u) : setActive(u.id))}
                       title={`${u.name} · ${bedsLabel(u.bedrooms)} · ${formatPKR(u.price_pkr)} · ${u.status}`}
-                      className={`min-w-11 rounded-md border px-2 py-1 text-xs transition ${STATUS_STYLE[u.status]} ${active === u.id ? 'ring-2 ring-gold' : ''}`}
+                      className={`min-w-11 rounded-md border px-2 py-1.5 text-xs transition ${STATUS_STYLE[u.status]} ${active === u.id ? 'ring-2 ring-gold' : ''}`}
                     >
                       {f ? `${f}${u.unit}` : u.unit}
                       {u.listing_id && <span className="ml-1 text-gold">★</span>}
@@ -163,7 +189,7 @@ export default function SocietyBuilding() {
           })}
         </div>
         <p className="border-t border-white/5 px-6 py-3 text-[11px] text-zinc-500">
-          {spots.length ? 'Hover a window or a unit, click again to enter.' : 'Pick a unit to enter. Window hotspots appear once a straight-on front image of this building is added.'} ★ = also listed on the Listings page.
+          {spots.length ? 'Hover or tap a window or a unit, then tap Enter.' : 'Pick a unit, then tap Enter.'} ★ = featured listing.
         </p>
       </aside>
     </motion.div>

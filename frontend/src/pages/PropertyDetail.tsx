@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   ArrowLeft, ArrowRight, Bath, BedDouble, Box, Building, Check, Info, MapPin, Maximize, Tag,
 } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import BuildingViewer from '../components/BuildingViewer'
 import InteriorGallery from '../components/InteriorGallery'
@@ -19,15 +19,8 @@ export default function PropertyDetail() {
 
   if (loading) return <Spinner label="Loading property…" />
   if (error) return <div className="mx-auto max-w-3xl px-5 py-16"><ErrorBox message={error} /></div>
-  if (!p) {
-    return (
-      <div className="mx-auto max-w-xl px-5 py-24 text-center">
-        <h1 className="text-2xl font-semibold text-white">Property not found</h1>
-        <p className="mt-2 text-zinc-400">This listing may have been removed.</p>
-        <ButtonLink to="/listings" className="mt-6">Back to listings</ButtonLink>
-      </div>
-    )
-  }
+  // Older listings outside Noor Vista were retired: send their links to the society's homes.
+  if (!p) return <Navigate to="/listings" replace />
 
   const specs = [
     { icon: BedDouble, label: 'Bedrooms', value: p.bedrooms },
@@ -128,21 +121,6 @@ export default function PropertyDetail() {
 
           {visuals && <Interiors property={p} />}
 
-          {p.area_photo && (
-            <section>
-              <h2 className="font-display text-3xl text-white">The neighbourhood</h2>
-              <figure className="mt-4 overflow-hidden rounded-2xl border border-line">
-                <img src={p.area_photo.src} alt={p.area_photo.caption} loading="lazy" className="aspect-[21/9] w-full object-cover" />
-                <figcaption className="bg-panel px-4 py-3 text-xs leading-relaxed text-zinc-400">
-                  {p.area_photo.kind === 'building' ? 'Representative photo of a similar real building' : 'Real area photo'}: {p.area_photo.caption}. Not the listed property.{' '}
-                  <a href={p.area_photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.title}</a>
-                  {' '}by {p.area_photo.credit.author},{' '}
-                  <a href={p.area_photo.credit.licenceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.licence}</a>
-                </figcaption>
-              </figure>
-            </section>
-          )}
-
           <AskAI property={p} />
         </div>
 
@@ -153,9 +131,11 @@ export default function PropertyDetail() {
           <ButtonLink to={`/tour/${p.id}`} className="w-full">
             <Box size={16} /> {p.has_3d_tour ? 'Start 3D Tour' : 'Preview 3D Tour'}
           </ButtonLink>
-          <ButtonLink to={`/listings?city=${encodeURIComponent(p.city)}`} variant="ghost" className="w-full">
-            More in {p.city}
-          </ButtonLink>
+          {p.society_unit && (
+            <ButtonLink to={`/listings?building=${p.society_unit.building_id}`} variant="ghost" className="w-full">
+              More in {p.society_unit.building}
+            </ButtonLink>
+          )}
         </aside>
       </div>
     </div>

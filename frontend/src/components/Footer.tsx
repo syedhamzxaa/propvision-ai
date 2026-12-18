@@ -5,25 +5,26 @@ const COLS = [
   {
     title: 'Explore',
     links: [
-      { to: '/listings', label: 'All listings' },
-      { to: '/listings?city=Islamabad', label: 'Islamabad' },
-      { to: '/listings?city=Lahore', label: 'Lahore' },
-      { to: '/listings?city=Peshawar', label: 'Peshawar' },
+      { to: '/society', label: 'Noor Vista Enclave' },
+      { to: '/listings', label: 'Every home' },
+      { to: '/listings?status=available', label: 'Available now' },
+    ],
+  },
+  {
+    title: 'Homes',
+    links: [
+      { to: '/listings?type=apartment', label: 'Apartments' },
+      { to: '/listings?type=house', label: 'Villas' },
+      { to: '/society/crest', label: 'Margalla Crest' },
+      { to: '/society/manor', label: 'The Manor' },
     ],
   },
   {
     title: 'Platform',
     links: [
-      { to: '/#tours', label: '3D virtual tours' },
+      { to: '/#tours', label: '360° tours' },
       { to: '/#ai', label: 'AI assistant' },
       { to: '/#how', label: 'How it works' },
-    ],
-  },
-  {
-    title: 'Browse by type',
-    links: [
-      { to: '/listings?type=apartment', label: 'Apartments' },
-      { to: '/listings?type=house', label: 'Houses' },
     ],
   },
 ]
@@ -31,11 +32,11 @@ const COLS = [
 export default function Footer() {
   return (
     <footer className="mt-24 border-t border-line bg-panel/60">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 py-12 sm:gap-10 sm:py-14 md:grid-cols-4">
+        <div className="col-span-2 md:col-span-1">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-            Explore Pakistani homes in immersive 3D and get instant answers from an AI property assistant.
+            Explore Noor Vista Enclave in immersive 3D, step inside every home and get instant answers from an AI assistant.
           </p>
         </div>
         {COLS.map((c) => (
@@ -54,7 +55,7 @@ export default function Footer() {
         ))}
       </div>
       <div className="border-t border-line px-5 py-5 text-center text-xs text-zinc-500">
-        Hackathon prototype · All listings shown are SAMPLE data for demonstration only and are not real properties or offers.
+        Hackathon prototype · Noor Vista Enclave is a fictional sample society. Homes, prices and images are for demonstration only.
       </div>
     </footer>
   )

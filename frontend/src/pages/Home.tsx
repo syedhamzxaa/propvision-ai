@@ -4,16 +4,16 @@ import {
   ScanSearch, ShieldCheck, Sparkles,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import PropertyCard from '../components/PropertyCard'
 import SearchBar from '../components/SearchBar'
 import { ButtonLink, ErrorBox, SectionHeading, Spinner } from '../components/ui'
-import { fetchProperties } from '../lib/api'
+import { formatPKR } from '../lib/api'
+import { fetchSociety } from '../lib/society'
 import { useState } from 'react'
 import { useAsync } from '../lib/useAsync'
 import SocietyExplorer from '../society/SocietyExplorer'
-import { AI_LABEL } from '../lib/visuals'
+import { AI_LABEL, interiorSet } from '../lib/visuals'
 
-const STRIP = ['p1-living', 'p1-kitchen', 'p1-suite', 'p1-bath', 'p1-living-hills', 'p1-spa'].map((f) => `/generated/${f}.jpg`)
+const STRIP = interiorSet('crest')
 
 const fade = {
   initial: { opacity: 0, y: 20 },
@@ -25,23 +25,22 @@ const fade = {
 const AI_FEATURES = [
   { icon: MessageSquareText, title: 'Ask anything about a home', text: 'Chat with an AI assistant about facilities, area, nearby amenities and suitability for your family.' },
   { icon: Calculator, title: 'Budget & affordability help', text: 'Get plain-language explanations of price per sqft and how a listing fits your budget in PKR.' },
-  { icon: ScanSearch, title: 'Smart matching', text: 'Describe what you need in English or Urdu and get the closest matching listings.' },
-  { icon: ShieldCheck, title: 'Honest by design', text: 'The assistant answers only from listing data and clearly says when it does not know.' },
+  { icon: ScanSearch, title: 'Compare units', text: 'Ask how two residences differ in size, view, floor and price per sqft.' },
+  { icon: ShieldCheck, title: 'Honest by design', text: 'The assistant answers only from the home\'s data and clearly says when it does not know.' },
 ]
 
 const STEPS = [
-  { icon: Compass, title: 'Search', text: 'Filter by city, budget, bedrooms, type and size.' },
-  { icon: Building2, title: 'Shortlist', text: 'Open a listing to see specs, facilities and price.' },
-  { icon: Box, title: 'Tour in 3D', text: 'Walk through the home virtually from your browser.' },
+  { icon: Compass, title: 'Explore', text: 'Fly over the society and pick a building that suits you.' },
+  { icon: Building2, title: 'Choose a home', text: 'Tap a floor or window to see each residence, its size and price.' },
+  { icon: Box, title: 'Step inside', text: 'Walk through every room in a cinematic gallery or a 360° tour.' },
   { icon: Sparkles, title: 'Ask AI', text: 'Get instant answers before you ever book a visit.' },
 ]
 
 export default function Home() {
   const [hovered, setHovered] = useState<string | null>(null)
-  const { data, error, loading } = useAsync(() => fetchProperties(), [])
-  const featured = (data ?? []).slice().sort((a, b) => Number(b.has_3d_tour) - Number(a.has_3d_tour)).slice(0, 6)
-  const tourId = data?.find((p) => p.has_3d_tour)?.id
-
+  const { data: society, error, loading } = useAsync(() => fetchSociety(), [])
+  const featured = society?.buildings ?? []
+  
   return (
     <>
       {/* HERO: the interactive society */}
@@ -71,7 +70,7 @@ export default function Home() {
             transition={{ delay: 0.5, duration: 0.8 }}
             className="mt-5 max-w-xl text-base text-zinc-200 drop-shadow sm:text-lg"
           >
-            Hover a building in the society, click to fly in, pick a floor and walk into the home.
+            Pick a building in the society, choose a floor and walk into the home.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -83,10 +82,10 @@ export default function Home() {
               Explore the society <ArrowRight size={16} />
             </Link>
             <Link to="/listings" className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
-              All listings
+              Browse homes
             </Link>
           </motion.div>
-          <p className="mt-6 text-[11px] text-zinc-400">Fictional sample society · {AI_LABEL} · drag to look around</p>
+          <p className="mt-6 text-[11px] text-zinc-400">Fictional sample society · {AI_LABEL}</p>
         </div>
       </SocietyExplorer>
 
@@ -95,22 +94,37 @@ export default function Home() {
         <SearchBar />
       </section>
 
-      {/* FEATURED */}
-      <section className="mx-auto max-w-7xl px-5 py-20">
+      {/* BUILDINGS */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-5 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">The collection</p>
-            <h2 className="font-display mt-2 text-4xl text-white sm:text-5xl">Featured residences</h2>
-            <p className="mt-2 text-sm text-zinc-500">All listings are SAMPLE data for demonstration.</p>
+            <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">The buildings</p>
+            <h2 className="font-display mt-2 text-4xl text-white sm:text-5xl">Nine addresses, one society</h2>
+            <p className="mt-2 text-sm text-zinc-500">Towers, courtyard blocks and garden villas. Fictional sample data.</p>
           </div>
-          <ButtonLink to="/listings" variant="ghost">View all listings <ArrowRight size={16} /></ButtonLink>
+          <ButtonLink to="/listings" variant="ghost">Browse every home <ArrowRight size={16} /></ButtonLink>
         </div>
         <div className="mt-10">
-          {loading && <Spinner label="Loading featured homes…" />}
+          {loading && <Spinner label="Loading the society…" />}
           {error && <ErrorBox message={error} />}
           {!loading && !error && (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((p, i) => <PropertyCard key={p.id} property={p} index={i} />)}
+            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+              {featured.map((b, i) => (
+                <motion.div key={b.id} {...fade} transition={{ duration: 0.6, delay: (i % 3) * 0.08 }} className="w-[80vw] max-w-sm shrink-0 snap-start sm:w-auto sm:max-w-none">
+                  <Link to={`/society/${b.id}`} className="group relative block overflow-hidden rounded-2xl border border-white/5 transition duration-500 hover:border-gold/40 hover:shadow-[0_30px_80px_-30px_rgba(217,178,111,0.35)]">
+                    <img src={b.image} alt={`${b.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover transition duration-[1.6s] ease-out group-hover:scale-[1.06]" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                    <span className="absolute inset-x-0 bottom-0 p-6">
+                      <span className="text-[10px] font-semibold tracking-[0.3em] text-gold uppercase">{b.kind === 'villa' ? `${b.total_units} villas` : `${b.floors} floors · ${b.total_units} homes`}</span>
+                      <span className="font-display mt-1.5 block text-2xl leading-tight text-white sm:text-3xl">{b.name}</span>
+                      <span className="mt-3 flex items-end justify-between gap-3 border-t border-white/10 pt-3 text-xs">
+                        <span className="text-emerald-300">{b.available_units} available</span>
+                        <span className="font-semibold text-gold">from {formatPKR(b.price_from)}</span>
+                      </span>
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
             </div>
           )}
         </div>
@@ -121,42 +135,43 @@ export default function Home() {
         <div className="mx-auto mb-8 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">Inside Margalla Crest</p>
-            <h2 className="font-display mt-2 text-4xl text-white sm:text-5xl">Click a window. Walk in.</h2>
+            <h2 className="font-display mt-2 text-4xl text-white sm:text-5xl">Pick a window. Walk in.</h2>
           </div>
-          <ButtonLink to="/property/p1" variant="ghost">Open the building <ArrowRight size={16} /></ButtonLink>
+          <ButtonLink to="/society/crest" variant="ghost">Open the building <ArrowRight size={16} /></ButtonLink>
         </div>
         <div className="animate-marquee flex w-max gap-4 hover:[animation-play-state:paused]">
-          {[...STRIP, ...STRIP].map((src, i) => (
-            <Link key={i} to="/property/p1" className="group relative h-56 w-[26rem] shrink-0 overflow-hidden rounded-xl sm:h-72 sm:w-[34rem]">
-              <img src={src} alt={`Interior — ${AI_LABEL}`} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
-              <span className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+          {[...STRIP, ...STRIP].map((r, i) => (
+            <Link key={i} to="/society/crest" className="group relative h-48 w-[20rem] shrink-0 overflow-hidden rounded-xl sm:h-72 sm:w-[34rem]">
+              <img src={r.src} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              <span className="font-display absolute bottom-3 left-4 text-xl text-white">{r.name}</span>
             </Link>
           ))}
         </div>
-        <p className="mx-auto mt-4 max-w-7xl px-5 text-[11px] text-zinc-500">{AI_LABEL}s of a fictional sample listing.</p>
+        <p className="mx-auto mt-4 max-w-7xl px-5 text-[11px] text-zinc-500">{AI_LABEL}s of a fictional sample building.</p>
       </section>
 
       {/* 3D TOUR INTRO */}
-      <section id="tours" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16">
+      <section id="tours" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-5 sm:py-16">
         <motion.div {...fade} className="grid items-center gap-10 overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-panel to-black p-8 md:grid-cols-2 md:p-14">
           <div>
             <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Virtual tours</p>
             <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">Walk through a home from your phone</h2>
             <p className="mt-4 text-zinc-400">
-              Rotate, zoom and move room by room in an interactive 3D model rendered right in the browser —
-              no app install, no headset needed.
+              Look around in 360°, move room by room and ask the AI about anything you see. It runs in the
+              browser, with no app or headset needed.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-zinc-300">
-              <li className="flex gap-3"><MousePointerClick size={18} className="text-gold" /> Drag to look around, scroll to zoom</li>
+              <li className="flex gap-3"><MousePointerClick size={18} className="text-gold" /> Drag or swipe to look around, pinch to zoom</li>
               <li className="flex gap-3"><Box size={18} className="text-gold" /> Room-by-room navigation with labels</li>
               <li className="flex gap-3"><Sparkles size={18} className="text-gold" /> Ask AI about any room while touring</li>
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to={tourId ? `/tour/${tourId}` : '/listings'}>Try a sample 3D tour <ArrowRight size={16} /></ButtonLink>
-              <ButtonLink to="/listings" variant="ghost">Browse listings</ButtonLink>
+              <ButtonLink to={'/tour/p1'}>Try a sample 3D tour <ArrowRight size={16} /></ButtonLink>
+              <ButtonLink to="/listings" variant="ghost">Browse homes</ButtonLink>
             </div>
           </div>
-          <Link to={tourId ? `/tour/${tourId}` : '/listings'} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl">
+          <Link to={'/tour/p1'} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl">
             <img src="/generated/p1-living-hills.jpg" alt={`Living room — ${AI_LABEL}`} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
             <span className="absolute inset-0 bg-black/30 transition group-hover:bg-black/10" />
             <span className="absolute inset-0 grid place-items-center">
@@ -168,7 +183,7 @@ export default function Home() {
       </section>
 
       {/* AI FEATURES */}
-      <section id="ai" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16">
+      <section id="ai" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-5 sm:py-16">
         <SectionHeading eyebrow="AI assistant" title="Answers in seconds, not site visits" sub="Built to help first-time buyers, families and overseas Pakistanis make confident decisions." />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {AI_FEATURES.map(({ icon: Icon, title, text }, i) => (
@@ -182,7 +197,7 @@ export default function Home() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16">
+      <section id="how" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-5 sm:py-16">
         <SectionHeading eyebrow="How it works" title="From search to shortlist in four steps" />
         <div className="relative mt-14 grid gap-8 md:grid-cols-4">
           <div className="absolute top-6 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-transparent via-line to-transparent md:block" />
@@ -196,7 +211,7 @@ export default function Home() {
           ))}
         </div>
         <div className="mt-14 text-center">
-          <ButtonLink to="/listings">Start exploring <ArrowRight size={16} /></ButtonLink>
+          <ButtonLink to="/society">Start exploring <ArrowRight size={16} /></ButtonLink>
         </div>
       </section>
     </>

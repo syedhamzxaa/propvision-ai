@@ -1,6 +1,6 @@
 # Asset credits
 
-PropVision AI is a hackathon demo. All listings are **sample listings**. The 360° photos below are real
+PropVision AI is a hackathon demo set in **Noor Vista Enclave, a fictional sample society**. All homes are **sample listings**. The 360° photos below are real
 photographs of real interiors elsewhere. They are **not** photos of any listed property and are used only
 to demonstrate the virtual tour.
 
@@ -20,48 +20,33 @@ credited anyway). We use Poly Haven's tonemapped JPG versions, resized to 4096×
 
 Licence: https://creativecommons.org/publicdomain/zero/1.0/
 
-## 360° tour panoramas for the other listings (`frontend/public/tours/p2` … `p8`)
+## 360° tour panoramas for the other tours (`frontend/public/tours/p2` … `p8`)
 
-Also from Poly Haven, **CC0 1.0**, tonemapped JPGs resized to 4096×2048.
+Also from Poly Haven, **CC0 1.0**, tonemapped JPGs resized to 4096×2048. The folder names are tour ids, not listings:
+the old standalone listings outside Noor Vista were removed, and each tour now serves the society units whose interior
+set maps to it (`TOUR_FOR_INTERIOR` in `backend/app/society.py`). The room column keeps the original room names.
+These are real photos of interiors elsewhere and the tour says so; they do not show the owner's interiors.
 
 | File | Listing — room | Original asset | Author |
 |---|---|---|---|
-| `p2/anniversary_lounge.jpg` | Gulberg Skyline Towers — Lounge | [Anniversary Lounge](https://polyhaven.com/a/anniversary_lounge) | Greg Zaal |
-| `p2/blinds.jpg` | Gulberg Skyline Towers — Kitchen | [Blinds](https://polyhaven.com/a/blinds) | Greg Zaal |
-| `p2/cabin.jpg` | Gulberg Skyline Towers — Bedroom | [Cabin](https://polyhaven.com/a/cabin) | Greg Zaal |
-| `p2/bathroom.jpg` | Gulberg Skyline Towers — Bathroom | [Bathroom](https://polyhaven.com/a/bathroom) | Greg Zaal |
-| `p3/wooden_lounge.jpg` | Cedar Court Villas — Family Lounge | [Wooden Lounge](https://polyhaven.com/a/wooden_lounge) | Greg Zaal |
-| `p3/glasshouse_interior.jpg` | Cedar Court Villas — Master Bedroom & Dining | [Glasshouse Interior](https://polyhaven.com/a/glasshouse_interior) | Dario Barresi |
-| `p3/modern_bathroom.jpg` | Cedar Court Villas — Master Bathroom | [Modern Bathroom](https://polyhaven.com/a/modern_bathroom) | Adrian Kubasa |
-| `p4/combination_room.jpg` | Khyber Gardens — Drawing Room | [Combination Room](https://polyhaven.com/a/combination_room) | Sergej Majboroda |
-| `p4/reading_room.jpg` | Khyber Gardens — Family Lounge | [Reading Room](https://polyhaven.com/a/reading_room) | Greg Zaal |
-| `p4/lythwood_room.jpg` | Khyber Gardens — Bedroom Suite | [Lythwood Room](https://polyhaven.com/a/lythwood_room) | Greg Zaal |
-| `p5/photo_studio_loft_hall.jpg` | Pinewood Heights — Living Room | [Photo Studio Loft Hall](https://polyhaven.com/a/photo_studio_loft_hall) | Sergej Majboroda |
-| `p5/small_empty_house.jpg` | Pinewood Heights — Entrance Hall & Kitchen | [Small Empty House](https://polyhaven.com/a/small_empty_house) | Greg Zaal |
-| `p5/fireplace.jpg` | Pinewood Heights — Family Den | [Fireplace](https://polyhaven.com/a/fireplace) | Greg Zaal |
-| `p6/lebombo.jpg` | Orchid Square — Studio Room | [Lebombo](https://polyhaven.com/a/lebombo) | Greg Zaal |
-| `p7/brown_photostudio_04.jpg` | Lotus Residency — Open-plan Living & Kitchen | [Brown Photostudio 04](https://polyhaven.com/a/brown_photostudio_04) | Sergej Majboroda |
-| `p8/photo_studio_london_hall.jpg` | Sapphire Grove Villa — Living Room | [Photo Studio London Hall](https://polyhaven.com/a/photo_studio_london_hall) | Sergej Majboroda |
-| `p8/veranda.jpg` | Sapphire Grove Villa — Veranda | [Veranda](https://polyhaven.com/a/veranda) | Greg Zaal |
-| `p8/lapa.jpg` | Sapphire Grove Villa — Garden Gazebo | [Lapa](https://polyhaven.com/a/lapa) | Greg Zaal |
-
-## Listing photos (`frontend/public/images/area/`)
-
-Real photos from [Wikimedia Commons](https://commons.wikimedia.org). Each one shows either a **similar real building**
-(representative photo) or a **landmark near the listing's area**. None of them shows the listed property, which is
-fictional, and the site says so next to every photo. Each was resized to at most 1600 px wide with no other changes.
-Copies of CC BY-SA photos are shared under the same licence.
-
-| File | Listing | Shown as | Original | Author | Licence |
-|---|---|---|---|---|---|
-| `p1-centaurus.jpg` | Margalla Crest Residences (p1) | Area / landmark: The Centaurus, Jinnah Avenue — nearby landmark | [First Mega Mall of Islamabad - Centaurus](https://commons.wikimedia.org/wiki/File:First_Mega_Mall_of_Islamabad_-_Centaurus.JPG) | Obaid747 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| `p2-apartments-bahria-lahore.jpg` | Gulberg Skyline Towers (p2) | Representative building: Apartment buildings in Bahria Town, Lahore | [Near Talwar Chowk, Bahria Town, Lahore (1)](https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(1).jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| `p3-houses-bahria-lahore.jpg` | Cedar Court Villas (p3) | Representative building: Modern houses in Bahria Town, Lahore | [Jasmine Block, Bahria Town, Lahore](https://commons.wikimedia.org/wiki/File:Jasmine_Block,_Bahria_Town,_Lahore.jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| `p4-houses-iris-block-lahore.jpg` | Khyber Gardens (p4) | Representative building: Family houses in Iris Block, Bahria Town, Lahore | [Houses in Iris Block, Bahria Town, Lahore, Pakistan](https://commons.wikimedia.org/wiki/File:Houses_in_Iris_Block,_Bahria_Town,_Lahore,_Pakistan.jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| `p5-towers-jinnah-avenue-karachi.jpg` | Pinewood Heights (p5) | Representative building: Apartment towers on Jinnah Avenue, Bahria Town Karachi | [Buildings on Jinnah Avenue Bahria Town Karachi](https://commons.wikimedia.org/wiki/File:Buildings_on_Jinnah_Avenue_Bahria_Town_Karachi.jpg) | King Eliot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `p6-bahria-town.jpg` | Orchid Square (p6) | Representative building: Bahria Town neighbourhood | [Bahria Town Rawalpindi 3](https://commons.wikimedia.org/wiki/File:Bahria_Town_Rawalpindi_3.jpg) | King Eliot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `p7-apartments-talwar-chowk-lahore.jpg` | Lotus Residency (p7) | Representative building: Apartment blocks near Talwar Chowk, Bahria Town, Lahore | [Near Talwar Chowk, Bahria Town, Lahore (2)](https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(2).jpg) | AlidPedian | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| `p8-bab-e-khyber.jpg` | Sapphire Grove Villa (p8) | Area / landmark: Bab-e-Khyber on Jamrud Road, near University Town | [Bab-e-Khyber](https://commons.wikimedia.org/wiki/File:Bab-e-Khyber.jpg) | Muhammad Imran Saeed | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
+| `p2/anniversary_lounge.jpg` | Tour p2 — Lounge | [Anniversary Lounge](https://polyhaven.com/a/anniversary_lounge) | Greg Zaal |
+| `p2/blinds.jpg` | Tour p2 — Kitchen | [Blinds](https://polyhaven.com/a/blinds) | Greg Zaal |
+| `p2/cabin.jpg` | Tour p2 — Bedroom | [Cabin](https://polyhaven.com/a/cabin) | Greg Zaal |
+| `p2/bathroom.jpg` | Tour p2 — Bathroom | [Bathroom](https://polyhaven.com/a/bathroom) | Greg Zaal |
+| `p3/wooden_lounge.jpg` | Tour p3 — Family Lounge | [Wooden Lounge](https://polyhaven.com/a/wooden_lounge) | Greg Zaal |
+| `p3/glasshouse_interior.jpg` | Tour p3 — Master Bedroom & Dining | [Glasshouse Interior](https://polyhaven.com/a/glasshouse_interior) | Dario Barresi |
+| `p3/modern_bathroom.jpg` | Tour p3 — Master Bathroom | [Modern Bathroom](https://polyhaven.com/a/modern_bathroom) | Adrian Kubasa |
+| `p4/combination_room.jpg` | Tour p4 — Drawing Room | [Combination Room](https://polyhaven.com/a/combination_room) | Sergej Majboroda |
+| `p4/reading_room.jpg` | Tour p4 — Family Lounge | [Reading Room](https://polyhaven.com/a/reading_room) | Greg Zaal |
+| `p4/lythwood_room.jpg` | Tour p4 — Bedroom Suite | [Lythwood Room](https://polyhaven.com/a/lythwood_room) | Greg Zaal |
+| `p5/photo_studio_loft_hall.jpg` | Tour p5 — Living Room | [Photo Studio Loft Hall](https://polyhaven.com/a/photo_studio_loft_hall) | Sergej Majboroda |
+| `p5/small_empty_house.jpg` | Tour p5 — Entrance Hall & Kitchen | [Small Empty House](https://polyhaven.com/a/small_empty_house) | Greg Zaal |
+| `p5/fireplace.jpg` | Tour p5 — Family Den | [Fireplace](https://polyhaven.com/a/fireplace) | Greg Zaal |
+| `p6/lebombo.jpg` | Tour p6 — Studio Room | [Lebombo](https://polyhaven.com/a/lebombo) | Greg Zaal |
+| `p7/brown_photostudio_04.jpg` | Tour p7 — Open-plan Living & Kitchen | [Brown Photostudio 04](https://polyhaven.com/a/brown_photostudio_04) | Sergej Majboroda |
+| `p8/photo_studio_london_hall.jpg` | Tour p8 — Living Room | [Photo Studio London Hall](https://polyhaven.com/a/photo_studio_london_hall) | Sergej Majboroda |
+| `p8/veranda.jpg` | Tour p8 — Veranda | [Veranda](https://polyhaven.com/a/veranda) | Greg Zaal |
+| `p8/lapa.jpg` | Tour p8 — Garden Gazebo | [Lapa](https://polyhaven.com/a/lapa) | Greg Zaal |
 
 ## Software
 
@@ -76,10 +61,10 @@ the JPGs here were cropped from them (quality 82, small tiles upscaled to at lea
 
 | Files | Source image | What it shows |
 |---|---|---|
-| `b1.jpg` … `b8.jpg` | 4×2 grid of building elevations | Building front for listings p1 … p8 (used by the interactive building viewer and listing cards) |
-| `p1-tower.jpg`, `p1-suite.jpg`, `p1-spa.jpg` | Margalla Crest collage (tower + 4 rooms) | Home hero and p1 interiors |
-| `p1-living.jpg`, `p1-living-hills.jpg`, `p1-kitchen.jpg`, `p1-bath.jpg` | Single full-size room images | p1 interiors |
-| `interiors/<set>/{living,kitchen,bedroom,bath,lounge}.jpg` — sets `hills, city, garden, arches, pine, lavender, blush, navy` | 40 single full-size room images | Interiors for p1 … p8 and for the Noor Vista units (replaced the earlier small grid tiles `p2-*` … `p8-*` and the p1 collage crops, which were removed) |
+| `b1.jpg`, `b5.jpg`, `b6.jpg` | 4×2 grid of building elevations | Building front for the featured listings p1, p5, p6 (the others were removed with their listings) |
+| `p1-tower.jpg`, `p1-living-hills.jpg` | Margalla Crest collage and a single room image | p1 hero and the home page tour card |
+| `interiors/<set>/{living,kitchen,bedroom,bath,lounge}.jpg` — sets `hills, city, garden, lavender` | Single full-size room images | Interiors of Faisal Courtyard, Garden Villas West and Orchid Square (sets `arches, pine, blush, navy` were retired) |
+| `interiors/{crest,pinewood,hillview,manor,terracotta,garden-east}/<room>.jpg` | Owner's `closeups/interiors/<building>/` folders (40 images), each matched to its building and room | Per-building interiors, with each building's own rooms (`BUILDING_INTERIORS` in `src/lib/visuals.ts`). Manor `living`/`lounge` and Garden East `bath` are kept from the retired `navy` and `garden` sets. Images under 2000 px were Real-ESRGAN 4× upscaled and saved at 2688 px only where the black-area check passed; the rest are the 1344 px originals |
 
 ### Noor Vista Enclave (fictional society, `generated/society/`)
 

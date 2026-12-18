@@ -1,53 +1,52 @@
 import { useState, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { fetchSociety } from '../lib/society'
+import { useAsync } from '../lib/useAsync'
 
+/** Quick finder for homes in Noor Vista: opens the Listings page with these filters. */
 export default function SearchBar() {
   const navigate = useNavigate()
-  const [q, setQ] = useState('')
-  const [city, setCity] = useState('')
+  const { data: society } = useAsync(() => fetchSociety(), [])
+  const [building, setBuilding] = useState('')
   const [type, setType] = useState('')
+  const [beds, setBeds] = useState('')
 
   function submit(e: FormEvent) {
     e.preventDefault()
     const p = new URLSearchParams()
-    if (q.trim()) p.set('q', q.trim())
-    if (city) p.set('city', city)
+    if (building) p.set('building', building)
     if (type) p.set('type', type)
-    navigate(`/listings${p.toString() ? `?${p}` : ''}`)
+    if (beds) p.set('bedrooms', beds)
+    p.set('status', 'available')
+    navigate(`/listings?${p}`)
   }
 
-  const select = 'bg-transparent text-sm text-zinc-200 outline-none [&>option]:bg-panel'
+  const select = 'min-w-0 flex-1 rounded-xl bg-transparent px-3 py-3 text-sm text-zinc-200 outline-none transition hover:bg-white/5 [&>option]:bg-panel'
 
   return (
     <form
       onSubmit={submit}
-      className="flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-line bg-panel/80 p-2 shadow-2xl shadow-black/40 backdrop-blur sm:flex-row sm:items-center"
+      className="flex w-full max-w-3xl flex-col gap-1 rounded-2xl border border-line bg-panel/85 p-2 shadow-2xl shadow-black/40 backdrop-blur sm:flex-row sm:items-center"
     >
-      <label className="flex flex-1 items-center gap-3 px-3 py-2">
-        <Search size={18} className="text-zinc-500" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search area, e.g. DHA, Gulberg, Blue Area"
-          className="w-full bg-transparent text-sm text-white outline-none placeholder:text-zinc-500"
-        />
-      </label>
-      <div className="flex gap-2 px-3 sm:border-l sm:border-line">
-        <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} className={select}>
-          <option value="">Any city</option>
-          <option>Islamabad</option>
-          <option>Lahore</option>
-          <option>Peshawar</option>
-        </select>
-        <select aria-label="Property type" value={type} onChange={(e) => setType(e.target.value)} className={select}>
-          <option value="">Any type</option>
+      <select aria-label="Building" value={building} onChange={(e) => setBuilding(e.target.value)} className={`${select} sm:flex-[1.6]`}>
+        <option value="">Any building</option>
+        {society?.buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+      </select>
+      <div className="flex gap-1 sm:contents">
+        <select aria-label="Home type" value={type} onChange={(e) => setType(e.target.value)} className={`${select} sm:border-l sm:border-line sm:rounded-none`}>
+          <option value="">Apartment or villa</option>
           <option value="apartment">Apartment</option>
-          <option value="house">House</option>
+          <option value="house">Villa</option>
+        </select>
+        <select aria-label="Bedrooms" value={beds} onChange={(e) => setBeds(e.target.value)} className={`${select} sm:border-l sm:border-line sm:rounded-none`}>
+          <option value="">Any bedrooms</option>
+          {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} bed</option>)}
+          <option value="5">5+ bed</option>
         </select>
       </div>
-      <button className="rounded-xl bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
-        Search
+      <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
+        <Search size={16} /> Find a home
       </button>
     </form>
   )

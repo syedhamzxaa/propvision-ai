@@ -154,6 +154,32 @@ def get_building(bid: str):
     raise HTTPException(404, "Building not found")
 
 
+@router.get("/units")
+def list_units(building: str | None = None, type: str | None = None, bedrooms: int | None = None,
+               min_price: int | None = None, max_price: int | None = None, status: str | None = None,
+               sort: str = "price"):
+    """Every unit in the society, filtered (the Listings page)."""
+    names = {b["id"]: b["name"] for b in SOCIETY["buildings"]}
+    items = [u for us in UNITS.values() for u in us]
+    if building:
+        items = [u for u in items if u["building_id"] == building]
+    if type:
+        items = [u for u in items if u["type"] == type]
+    if bedrooms is not None:
+        items = [u for u in items if (u["bedrooms"] >= bedrooms if bedrooms >= 5 else u["bedrooms"] == bedrooms)]
+    if min_price is not None:
+        items = [u for u in items if u["price_pkr"] >= min_price]
+    if max_price is not None:
+        items = [u for u in items if u["price_pkr"] <= max_price]
+    if status:
+        items = [u for u in items if u["status"] == status]
+    order = {"price": lambda u: u["price_pkr"], "price-desc": lambda u: -u["price_pkr"],
+             "size": lambda u: -u["area_sqft"]}.get(sort)
+    if order:
+        items = sorted(items, key=order)
+    return [{**u, "building_name": names[u["building_id"]]} for u in items]
+
+
 @router.get("/units/{uid}")
 def get_unit(uid: str):
     u = find_unit(uid)

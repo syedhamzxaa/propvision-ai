@@ -81,6 +81,18 @@ export function fetchBuilding(id: string): Promise<BuildingDetail> {
   return p
 }
 
+export const UNIT_FILTER_KEYS = ['building', 'type', 'bedrooms', 'min_price', 'max_price', 'status', 'sort'] as const
+
+/** Every unit in the society, filtered by the given search params (the Listings page). */
+export function fetchUnits(params?: URLSearchParams): Promise<(Unit & { building_name: string })[]> {
+  const clean = new URLSearchParams()
+  params?.forEach((v, k) => {
+    if (v && (UNIT_FILTER_KEYS as readonly string[]).includes(k)) clean.set(k, v)
+  })
+  const qs = clean.toString()
+  return get(`/api/society/units${qs ? `?${qs}` : ''}`)
+}
+
 export function fetchUnit(id: string): Promise<Unit & { building: BuildingSummary }> {
   return get(`/api/society/units/${encodeURIComponent(id)}`)
 }

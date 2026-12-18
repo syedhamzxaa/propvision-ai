@@ -73,24 +73,10 @@ export const VISUALS: Record<string, Visuals> = {
   p1: {
     building: g('b1'),
     hero: g('p1-tower'),
-    rooms: [
-      { id: 'living', name: 'Living & dining', src: g('p1-living') },
-      { id: 'view', name: 'Lounge · Margalla view', src: g('p1-living-hills') },
-      { id: 'kitchen', name: 'Kitchen', src: g('p1-kitchen') },
-      { id: 'bedroom', name: 'Master bedroom', src: g('p1-suite') },
-      { id: 'bedroom2', name: 'Second bedroom', src: '/generated/interiors/hills/bedroom.jpg' },
-      { id: 'bath', name: 'Ensuite bathroom', src: g('p1-bath') },
-      { id: 'spa', name: 'Spa bathroom', src: g('p1-spa') },
-      { id: 'lounge', name: 'Family lounge', src: '/generated/interiors/hills/lounge.jpg' },
-    ],
+    rooms: interiorSet('crest'),
   },
-  p2: { building: g('b2'), rooms: setRooms('city', { lounge: 'TV lounge' }) },
-  p3: { building: g('b3'), rooms: setRooms('garden') },
-  p4: { building: g('b4'), rooms: setRooms('arches', { living: 'Drawing room' }) },
   p5: { building: g('b5'), rooms: interiorSet('pinewood') },
   p6: { building: g('b6'), rooms: setRooms('lavender', { bedroom: 'Studio bedroom' }) },
-  p7: { building: g('b7'), rooms: setRooms('blush') },
-  p8: { building: g('b8'), rooms: setRooms('navy') },
 }
 
 export function visualsFor(id: string): Visuals | undefined {

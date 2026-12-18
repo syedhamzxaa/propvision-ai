@@ -20,18 +20,6 @@
     "images": [],
     "description": "A bright corner apartment with a balcony looking toward the Margalla Hills, open-plan living and dining, and an ensuite master bedroom. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p1-centaurus.jpg",
-      "caption": "The Centaurus, Jinnah Avenue — nearby landmark",
-      "credit": {
-        "title": "First Mega Mall of Islamabad - Centaurus",
-        "author": "Obaid747",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:First_Mega_Mall_of_Islamabad_-_Centaurus.JPG"
-      },
-      "kind": "area"
-    },
     "society_unit": {
       "society_id": "noor-vista",
       "society": "Noor Vista Enclave (fictional sample society)",
@@ -40,104 +28,6 @@
       "floor": 9,
       "unit": "A",
       "unit_id": "nv-crest-9A"
-    }
-  },
-  {
-    "id": "p2",
-    "name": "Gulberg Skyline Towers",
-    "city": "Lahore",
-    "location": "Gulberg III",
-    "type": "apartment",
-    "bedrooms": 2,
-    "bathrooms": 2,
-    "area_sqft": 1150,
-    "price_pkr": 42000000,
-    "has_3d_tour": true,
-    "facilities": [
-      "Parking",
-      "Lift",
-      "Security"
-    ],
-    "images": [],
-    "description": "A modern two-bedroom flat close to MM Alam Road dining and shopping, with backup power and covered parking. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
-    "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p2-apartments-bahria-lahore.jpg",
-      "caption": "Apartment buildings in Bahria Town, Lahore",
-      "kind": "building",
-      "credit": {
-        "title": "Near Talwar Chowk, Bahria Town, Lahore (1)",
-        "author": "AlidPedian",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(1).jpg"
-      }
-    }
-  },
-  {
-    "id": "p3",
-    "name": "Cedar Court Villas",
-    "city": "Lahore",
-    "location": "DHA Phase 6",
-    "type": "house",
-    "bedrooms": 4,
-    "bathrooms": 5,
-    "area_sqft": 4500,
-    "price_pkr": 210000000,
-    "has_3d_tour": true,
-    "facilities": [
-      "Parking",
-      "Garden",
-      "Security",
-      "Servant Quarter"
-    ],
-    "images": [],
-    "description": "A contemporary family house with a double-height lounge, a landscaped lawn and a separate servant quarter. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
-    "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p3-houses-bahria-lahore.jpg",
-      "caption": "Modern houses in Bahria Town, Lahore",
-      "kind": "building",
-      "credit": {
-        "title": "Jasmine Block, Bahria Town, Lahore",
-        "author": "AlidPedian",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jasmine_Block,_Bahria_Town,_Lahore.jpg"
-      }
-    }
-  },
-  {
-    "id": "p4",
-    "name": "Khyber Gardens",
-    "city": "Peshawar",
-    "location": "Hayatabad Phase 3",
-    "type": "house",
-    "bedrooms": 5,
-    "bathrooms": 4,
-    "area_sqft": 3600,
-    "price_pkr": 68000000,
-    "has_3d_tour": true,
-    "facilities": [
-      "Parking",
-      "Garden",
-      "Gas",
-      "Security"
-    ],
-    "images": [],
-    "description": "A spacious home on a quiet street with a large drawing room, a family lounge and a rooftop terrace. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
-    "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p4-houses-iris-block-lahore.jpg",
-      "caption": "Family houses in Iris Block, Bahria Town, Lahore",
-      "kind": "building",
-      "credit": {
-        "title": "Houses in Iris Block, Bahria Town, Lahore, Pakistan",
-        "author": "AlidPedian",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Houses_in_Iris_Block,_Bahria_Town,_Lahore,_Pakistan.jpg"
-      }
     }
   },
   {
@@ -159,18 +49,6 @@
     "images": [],
     "description": "A family apartment near schools and parks, with a fitted kitchen, a utility room and lift access. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p5-towers-jinnah-avenue-karachi.jpg",
-      "caption": "Apartment towers on Jinnah Avenue, Bahria Town Karachi",
-      "kind": "building",
-      "credit": {
-        "title": "Buildings on Jinnah Avenue Bahria Town Karachi",
-        "author": "King Eliot",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buildings_on_Jinnah_Avenue_Bahria_Town_Karachi.jpg"
-      }
-    },
     "society_unit": {
       "society_id": "noor-vista",
       "society": "Noor Vista Enclave (fictional sample society)",
@@ -200,18 +78,6 @@
     "images": [],
     "description": "A compact furnished studio, ideal for a single professional or as a rental investment. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
     "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p6-bahria-town.jpg",
-      "caption": "Bahria Town neighbourhood",
-      "credit": {
-        "title": "Bahria Town Rawalpindi 3",
-        "author": "King Eliot",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bahria_Town_Rawalpindi_3.jpg"
-      },
-      "kind": "building"
-    },
     "society_unit": {
       "society_id": "noor-vista",
       "society": "Noor Vista Enclave (fictional sample society)",
@@ -220,70 +86,6 @@
       "floor": 3,
       "unit": "B",
       "unit_id": "nv-orchid-3B"
-    }
-  },
-  {
-    "id": "p7",
-    "name": "Lotus Residency",
-    "city": "Lahore",
-    "location": "Johar Town",
-    "type": "apartment",
-    "bedrooms": 2,
-    "bathrooms": 2,
-    "area_sqft": 950,
-    "price_pkr": 27500000,
-    "has_3d_tour": true,
-    "facilities": [
-      "Parking",
-      "Security"
-    ],
-    "images": [],
-    "description": "An affordable two-bedroom flat close to the Expo Centre and main bus routes. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
-    "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p7-apartments-talwar-chowk-lahore.jpg",
-      "caption": "Apartment blocks near Talwar Chowk, Bahria Town, Lahore",
-      "kind": "building",
-      "credit": {
-        "title": "Near Talwar Chowk, Bahria Town, Lahore (2)",
-        "author": "AlidPedian",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Near_Talwar_Chowk,_Bahria_Town,_Lahore_(2).jpg"
-      }
-    }
-  },
-  {
-    "id": "p8",
-    "name": "Sapphire Grove Villa",
-    "city": "Peshawar",
-    "location": "University Town",
-    "type": "house",
-    "bedrooms": 4,
-    "bathrooms": 4,
-    "area_sqft": 3100,
-    "price_pkr": 89000000,
-    "has_3d_tour": true,
-    "facilities": [
-      "Parking",
-      "Garden",
-      "Security",
-      "Generator"
-    ],
-    "images": [],
-    "description": "A villa with a front garden, a wide driveway and a ground-floor guest bedroom. FICTIONAL SAMPLE LISTING for demonstration only: not a real property or offer.",
-    "is_sample": true,
-    "area_photo": {
-      "src": "/images/area/p8-bab-e-khyber.jpg",
-      "caption": "Bab-e-Khyber on Jamrud Road, near University Town",
-      "credit": {
-        "title": "Bab-e-Khyber",
-        "author": "Muhammad Imran Saeed",
-        "licence": "CC BY 2.5",
-        "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bab-e-Khyber.jpg"
-      },
-      "kind": "area"
     }
   }
 ]

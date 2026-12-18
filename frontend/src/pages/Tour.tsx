@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   BedDouble, Box, Camera, ChevronDown, ChevronUp, Expand, Footprints, Info, Keyboard, Map, Maximize, Minimize, MousePointer2, X,
 } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SampleBadge } from '../components/ui'
 import { fetchProperty, formatPKR } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
@@ -56,6 +56,15 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
   const [infoOpen, setInfoOpen] = useState(true)
   const [mapOpen, setMapOpen] = useState(true)
   const phaseRef = useRef(phase)
+  // Tours are shared by several society units, so leaving goes back to where the visitor came from.
+  const navigate = useNavigate()
+  const exitTo = property ? `/property/${id}` : '/society'
+  const exit = (e: React.MouseEvent) => {
+    if ((window.history.state?.idx ?? 0) > 0) {
+      e.preventDefault()
+      navigate(-1)
+    }
+  }
   phaseRef.current = phase
 
   // Debug hook for automated checks in development.
@@ -171,7 +180,7 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
       {/* Top bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          <Link to={`/property/${id}`} className={btn}>
+          <Link to={exitTo} onClick={exit} className={btn}>
             <X size={16} /> Exit Tour
           </Link>
           <span className="max-w-[46vw] truncate rounded-xl border border-amber-400/40 bg-black/55 px-3 py-2 text-xs font-semibold tracking-wide text-amber-300 backdrop-blur" title={label}>
@@ -271,8 +280,8 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
               <div className="w-full max-w-md rounded-3xl border border-line bg-panel p-7 text-center">
                 <h1 className="text-xl font-semibold text-white">The 3D tour could not load</h1>
                 <p className="mt-2 text-sm break-words text-zinc-400">{errorMsg}</p>
-                <Link to={`/property/${id}`} className="mt-5 inline-block rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-ink">
-                  Back to property
+                <Link to={exitTo} onClick={exit} className="mt-5 inline-block rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-ink">
+                  Back
                 </Link>
               </div>
             ) : (
@@ -306,8 +315,8 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
                 >
                   {phase === 'paused' ? 'Click to resume' : 'Click to start the tour'}
                 </button>
-                <Link to={`/property/${id}`} className="mt-3 inline-block text-sm text-zinc-400 hover:text-white">
-                  Back to property
+                <Link to={exitTo} onClick={exit} className="mt-3 inline-block text-sm text-zinc-400 hover:text-white">
+                  Back
                 </Link>
                 <p className="mt-4 text-[11px] text-zinc-500">{label}</p>
               </div>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowRight, Check, ChevronRight, Hand, Info, MapPin, MousePointerClick, PanelRightClose, PanelRightOpen, Sparkles } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, Check, ChevronRight, Hand, Info, MapPin, List, MousePointerClick, PanelRightClose, PanelRightOpen, Sparkles, X } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { SampleBadge } from '../components/ui'
 import { formatPKR } from '../lib/api'
 import { SOCIETY_IMAGES, type Society } from '../lib/society'
@@ -22,6 +22,7 @@ const LIFE = [
 ]
 
 export default function SocietyPage() {
+  const navigate = useNavigate()
   const [hovered, setHovered] = useState<string | null>(null)
   const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem('nv-sidebar') !== 'closed')
   const togglePanel = (open: boolean) => {
@@ -32,6 +33,7 @@ export default function SocietyPage() {
   const [freeOnly, setFreeOnly] = useState(false)
   const [sort, setSort] = useState<Sort>('map')
   const [society, setSociety] = useState<Society | null>(null)
+  const [sheet, setSheet] = useState(false)
   const shown = useMemo(() => {
     const list = (society?.buildings ?? []).filter(
       (b) => (kind === 'all' || (b.kind === 'villa') === (kind === 'villa')) && (!freeOnly || b.available_units > 0),
@@ -56,7 +58,7 @@ export default function SocietyPage() {
             <SampleBadge />
             <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] text-zinc-300 backdrop-blur">Fictional society · {AI_LABEL}</span>
           </div>
-          <h1 className="font-display mt-3 text-5xl text-white drop-shadow-lg sm:text-7xl">Noor Vista Enclave</h1>
+          <h1 className="font-display mt-3 text-4xl leading-none text-white drop-shadow-lg sm:text-7xl">Noor Vista Enclave</h1>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-zinc-200 drop-shadow"><MapPin size={14} className="text-gold" /> Near Faisal Mosque, Islamabad · fictional concept</p>
         </div>
 
@@ -69,10 +71,19 @@ export default function SocietyPage() {
           </button>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-5 text-xs text-zinc-300">
+        <div className="pointer-events-none absolute inset-x-0 bottom-5 hidden flex-wrap items-center justify-center gap-x-5 gap-y-1 px-5 text-xs text-zinc-300 lg:flex">
           <span className="flex items-center gap-1.5"><Hand size={14} className="text-gold" /> Drag to look around</span>
-          <span>Scroll or pinch to zoom · right-drag to pan</span>
+          <span>Scroll to zoom · right-drag to pan</span>
           <span className="flex items-center gap-1.5"><MousePointerClick size={14} className="text-gold" /> Click a building to step inside</span>
+        </div>
+        {/* phones and tablets: touch hint + the buildings as a bottom sheet */}
+        <div className="absolute inset-x-0 bottom-4 z-20 flex flex-col items-center gap-2 px-4 lg:hidden">
+          <p className="pointer-events-none flex items-center gap-1.5 text-[11px] text-zinc-300"><Hand size={13} className="text-gold" /> Drag to look · pinch to zoom · tap a building</p>
+          {society && (
+            <button onClick={() => setSheet(true)} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/70 px-5 py-2.5 text-sm text-white backdrop-blur-md">
+              <List size={16} className="text-gold" /> {society.buildings.length} buildings · <span className="text-emerald-300">{society.buildings.reduce((n, b) => n + b.available_units, 0)} available</span>
+            </button>
+          )}
         </div>
       </SocietyExplorer>
 
@@ -148,7 +159,49 @@ export default function SocietyPage() {
       )}
       </div>
 
-      <div className="mx-auto max-w-7xl px-5 py-20">
+      <AnimatePresence>
+        {sheet && society && (
+          <motion.div className="fixed inset-0 z-[60] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <button aria-label="Close buildings" onClick={() => setSheet(false)} className="absolute inset-0 bg-black/60" />
+            <motion.div
+              role="dialog"
+              aria-label="Buildings"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0, bottom: 0.6 }}
+              onDragEnd={(_, info) => info.offset.y > 90 && setSheet(false)}
+              className="absolute inset-x-0 bottom-0 flex max-h-[78svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#0b0c10]"
+            >
+              <span className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-white/20" />
+              <div className="flex items-center justify-between px-5 pt-3 pb-2">
+                <p className="font-display text-2xl text-white">Choose a building</p>
+                <button onClick={() => setSheet(false)} aria-label="Close" className="rounded-full p-1.5 text-zinc-400"><X size={20} /></button>
+              </div>
+              <div className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 pb-6">
+                {society.buildings.map((b) => (
+                  <button key={b.id} onClick={() => navigate(`/society/${b.id}`)} className="flex w-full items-center gap-3 rounded-xl p-2 text-left active:bg-white/5">
+                    <img src={b.image} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
+                    <span className="min-w-0 flex-1">
+                      <span className="font-display block truncate text-lg leading-tight text-white">{b.name}</span>
+                      <span className="text-[11px] text-zinc-400">
+                        {b.kind === 'villa' ? `${b.total_units} villa${b.total_units > 1 ? 's' : ''}` : `${b.floors} floors`} · <span className="text-emerald-300">{b.available_units} available</span>
+                      </span>
+                      <span className="block text-[11px] text-gold">from {formatPKR(b.price_from)}</span>
+                    </span>
+                    <ChevronRight size={16} className="text-zinc-500" />
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-5 sm:py-20">
         <div className="flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
           <Info size={18} className="mt-0.5 shrink-0" />
           FICTIONAL SAMPLE SOCIETY: Noor Vista Enclave, its buildings, units and prices are invented for this demo. Images are {AI_LABEL.toLowerCase()}s, not photos of a real project.

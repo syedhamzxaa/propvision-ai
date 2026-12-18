@@ -129,12 +129,12 @@ export default function SocietyExplorer({
       </AnimatePresence>
       {children}
       {showViews && views && views.length > 1 && (
-        <div className="absolute bottom-14 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full border border-white/10 bg-black/55 p-1 backdrop-blur-md sm:bottom-16">
+        <div className="absolute bottom-24 left-1/2 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-white/10 bg-black/55 p-1 backdrop-blur-md [scrollbar-width:none] sm:bottom-16 lg:bottom-16">
           {views.map((v, i) => (
             <button
               key={v.id}
               onClick={() => switchTo(i)}
-              className={`rounded-full px-3 py-1.5 text-xs whitespace-nowrap transition ${i === viewIdx ? 'bg-gold text-ink' : 'text-zinc-300 hover:text-white'}`}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-xs whitespace-nowrap transition ${i === viewIdx ? 'bg-gold text-ink' : 'text-zinc-300 hover:text-white'}`}
             >
               {v.label}
             </button>

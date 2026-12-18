@@ -4,14 +4,14 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import { Spinner } from './components/ui'
 import Home from './pages/Home'
-import Listings from './pages/Listings'
-import PropertyDetail from './pages/PropertyDetail'
 import NotFound from './pages/NotFound'
-import SocietyPage from './pages/SocietyPage'
-import SocietyBuilding from './pages/SocietyBuilding'
-import SocietyUnit from './pages/SocietyUnit'
 
-// The 3D tour (three.js + react-three-fiber) is code-split so other pages stay light.
+// Every page but the home page is code-split, so the first visit downloads only what it shows.
+const Listings = lazy(() => import('./pages/Listings'))
+const PropertyDetail = lazy(() => import('./pages/PropertyDetail'))
+const SocietyPage = lazy(() => import('./pages/SocietyPage'))
+const SocietyBuilding = lazy(() => import('./pages/SocietyBuilding'))
+const SocietyUnit = lazy(() => import('./pages/SocietyUnit'))
 const Tour = lazy(() => import('./pages/Tour'))
 
 function ScrollManager() {
@@ -43,7 +43,7 @@ export default function App() {
       <ScrollManager />
       {!immersive && <Navbar />}
       <main className="flex-1">
-        <Suspense fallback={<Spinner label="Loading 3D tour…" />}>
+        <Suspense fallback={<Spinner label="Loading…" />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/listings" element={<Listings />} />
