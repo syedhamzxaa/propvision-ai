@@ -1,0 +1,24 @@
+{
+ "image": "/generated/society/closeups/garden-east.jpg",
+ "mode": "rooms",
+ "hotspots": [
+  {
+   "id": "v1",
+   "label": "Villa 1",
+   "x": 16,
+   "y": 27,
+   "w": 41,
+   "h": 35,
+   "room": "living"
+  },
+  {
+   "id": "v2",
+   "label": "Villa 2",
+   "x": 57,
+   "y": 19,
+   "w": 38,
+   "h": 43,
+   "room": "living"
+  }
+ ]
+}

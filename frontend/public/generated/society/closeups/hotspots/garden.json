@@ -1,0 +1,24 @@
+{
+ "image": "/generated/society/closeups/garden.jpg",
+ "mode": "rooms",
+ "hotspots": [
+  {
+   "id": "v1",
+   "label": "Villa 1",
+   "x": 18.5,
+   "y": 20,
+   "w": 60.5,
+   "h": 50,
+   "room": "living"
+  },
+  {
+   "id": "v2",
+   "label": "Villa 2",
+   "x": 0,
+   "y": 22,
+   "w": 10,
+   "h": 36,
+   "room": "living"
+  }
+ ]
+}
