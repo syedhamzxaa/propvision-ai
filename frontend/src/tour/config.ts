@@ -48,6 +48,8 @@ export interface PanoNode {
   credit?: Credit
   /** Initial view direction when arriving, degrees. */
   yaw?: number
+  /** Room size around the capture point (metres) for WASD walking; sensible defaults apply. */
+  room?: { width?: number; depth?: number; height?: number; eye?: number; walk?: number }
   hotspots: PanoHotspot[]
 }
 

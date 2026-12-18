@@ -286,7 +286,7 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
                   <div className="rounded-xl border border-line bg-ink p-3">
                     <Keyboard size={16} className="mb-2 text-gold" />
                     {mode === 'photo' ? (
-                      <><b className="text-white">Click a floor ring</b> or press <b className="text-white">W / ↑</b> to move to the next room. <b className="text-white">S / ↓</b> goes back.</>
+                      <><b className="text-white">W A S D</b> to walk inside the room (<b className="text-white">Shift</b> = faster). Walk into a <b className="text-white">floor ring</b> or click it to enter the next room. <b className="text-white">Backspace</b> goes back.</>
                     ) : (
                       <><b className="text-white">W A S D</b> or <b className="text-white">arrows</b> to walk. Hold <b className="text-white">Shift</b> to walk faster.</>
                     )}
@@ -294,7 +294,7 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
                   <div className="rounded-xl border border-line bg-ink p-3">
                     <MousePointer2 size={16} className="mb-2 text-gold" />
                     {mode === 'photo' ? (
-                      <><b className="text-white">Drag</b> or <b className="text-white">A / D</b> to look around. Scroll to zoom.</>
+                      <><b className="text-white">Drag</b> the mouse or use <b className="text-white">← →</b> to look around. Scroll to zoom.</>
                     ) : (
                       <><b className="text-white">Move the mouse</b> to look around. Press <b className="text-white">Esc</b> to pause.</>
                     )}
