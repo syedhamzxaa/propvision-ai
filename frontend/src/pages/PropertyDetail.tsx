@@ -142,9 +142,18 @@ export default function PropertyDetail() {
 
       <div className="mt-6 overflow-hidden rounded-3xl border border-line">
         <div className="relative">
-          <PropertyVisual property={p} className="aspect-[21/9] min-h-56" />
+          <PropertyVisual property={p} className="aspect-[21/9] min-h-56 [&>span]:hidden" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
           <div className="absolute top-5 left-5"><SampleBadge className="px-3 py-1 text-xs" /></div>
+          {p.area_photo && (
+            <p className="absolute top-5 right-5 max-w-[60%] rounded-lg bg-black/60 px-3 py-1.5 text-right text-[11px] leading-snug text-zinc-300 backdrop-blur">
+              Real area photo: {p.area_photo.caption}. Not the listed building.
+              <br />
+              <a href={p.area_photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.title}</a>
+              {' '}by {p.area_photo.credit.author},{' '}
+              <a href={p.area_photo.credit.licenceUrl} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.area_photo.credit.licence}</a>
+            </p>
+          )}
           <div className="absolute right-5 bottom-5 left-5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-2xl font-semibold text-white sm:text-4xl">{p.name}</h1>

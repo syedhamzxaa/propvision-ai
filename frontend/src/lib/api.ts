@@ -13,6 +13,14 @@ export interface Property {
   images: string[]
   description: string
   is_sample: boolean
+  /** Real photo of the surrounding area (not the property itself). */
+  area_photo?: AreaPhoto
+}
+
+export interface AreaPhoto {
+  src: string
+  caption: string
+  credit: { title: string; author: string; licence: string; licenceUrl?: string; sourceUrl: string }
 }
 
 // Empty in dev: Vite proxies /api to the FastAPI server on :8000.
