@@ -1,0 +1,22 @@
+{
+  "photoTour": {
+    "label": "Real 360° photos of sample interiors — not this property",
+    "start": "living",
+    "nodes": [
+      {
+        "id": "living",
+        "name": "Open-plan Living & Kitchen",
+        "image": "/tours/p7/brown_photostudio_04.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Brown Photostudio 04",
+          "author": "Sergej Majboroda (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/brown_photostudio_04"
+        },
+        "hotspots": []
+      }
+    ]
+  }
+}

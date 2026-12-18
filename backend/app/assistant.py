@@ -67,8 +67,8 @@ def offline_answer(p: dict, question: str) -> str:
     if has("where", "location", "address", "area", "near", "city"):
         return f"It's in {p['location']}, {p['city']}. I don't have details about nearby places beyond that."
     if has("tour", "3d", "visit", "see"):
-        return ("You can explore a sample 3D walkthrough from the 'Start 3D Tour' button. "
-                "It is a demonstration layout, not this exact property.")
+        return ("Press 'Start 3D Tour' to walk room to room through real 360° photos. "
+                "They show sample interiors, not this exact property.")
     return (f"{p['name']} is a {p['bedrooms']}-bed {p['type']} in {p['location']}, {p['city']}: "
             f"{p['area_sqft']:,} sqft for {_crore(p['price_pkr'])}. Facilities: {facilities}. "
             "Ask me about price, size, facilities or suitability for your family.")

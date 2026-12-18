@@ -28,6 +28,9 @@ function LoadingScreen({ text }: { text: string }) {
   )
 }
 
+/** The owner wants real photo tours only, so the drawn 3D model is hidden when real photos exist. */
+const SHOW_MODEL_TOGGLE = false
+
 export default function Tour() {
   const { id = '' } = useParams()
   const { data: property } = useAsync(() => fetchProperty(id), [id])
@@ -190,7 +193,7 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
           )}
         </AnimatePresence>
         <div className="pointer-events-auto flex gap-2">
-        {config.photoTour && (
+        {SHOW_MODEL_TOGGLE && config.photoTour && (
           <button onClick={() => switchMode(mode === 'photo' ? 'walk' : 'photo')} className={btn}>
             {mode === 'photo' ? <Footprints size={16} /> : <Camera size={16} />}
             <span className="hidden sm:inline">{mode === 'photo' ? 'Floor plan walk' : '360° photos'}</span>

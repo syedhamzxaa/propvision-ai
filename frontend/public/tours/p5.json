@@ -1,0 +1,69 @@
+{
+  "photoTour": {
+    "label": "Real 360° photos of sample interiors — not this property",
+    "start": "living",
+    "nodes": [
+      {
+        "id": "living",
+        "name": "Living Room",
+        "image": "/tours/p5/photo_studio_loft_hall.jpg",
+        "yaw": -60,
+        "credit": {
+          "title": "Photo Studio Loft Hall",
+          "author": "Sergej Majboroda (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/photo_studio_loft_hall"
+        },
+        "hotspots": [
+          {
+            "to": "hall",
+            "yaw": 165
+          },
+          {
+            "to": "den",
+            "yaw": -170
+          }
+        ]
+      },
+      {
+        "id": "hall",
+        "name": "Entrance Hall & Kitchen",
+        "image": "/tours/p5/small_empty_house.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Small Empty House",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/small_empty_house"
+        },
+        "hotspots": [
+          {
+            "to": "living",
+            "yaw": -110
+          }
+        ]
+      },
+      {
+        "id": "den",
+        "name": "Family Den",
+        "image": "/tours/p5/fireplace.jpg",
+        "yaw": 10,
+        "credit": {
+          "title": "Fireplace",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/fireplace"
+        },
+        "hotspots": [
+          {
+            "to": "living",
+            "yaw": -135
+          }
+        ]
+      }
+    ]
+  }
+}

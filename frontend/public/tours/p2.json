@@ -1,0 +1,92 @@
+{
+  "photoTour": {
+    "label": "Real 360° photos of sample interiors — not this property",
+    "start": "lounge",
+    "nodes": [
+      {
+        "id": "lounge",
+        "name": "Lounge",
+        "image": "/tours/p2/anniversary_lounge.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Anniversary Lounge",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/anniversary_lounge"
+        },
+        "hotspots": [
+          {
+            "to": "kitchen",
+            "yaw": -170
+          },
+          {
+            "to": "bedroom",
+            "yaw": 165
+          }
+        ]
+      },
+      {
+        "id": "kitchen",
+        "name": "Kitchen",
+        "image": "/tours/p2/blinds.jpg",
+        "yaw": 30,
+        "credit": {
+          "title": "Blinds",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/blinds"
+        },
+        "hotspots": [
+          {
+            "to": "lounge",
+            "yaw": 150
+          }
+        ]
+      },
+      {
+        "id": "bedroom",
+        "name": "Bedroom",
+        "image": "/tours/p2/cabin.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Cabin",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/cabin"
+        },
+        "hotspots": [
+          {
+            "to": "lounge",
+            "yaw": -45
+          },
+          {
+            "to": "bath",
+            "yaw": -75
+          }
+        ]
+      },
+      {
+        "id": "bath",
+        "name": "Bathroom",
+        "image": "/tours/p2/bathroom.jpg",
+        "yaw": -30,
+        "credit": {
+          "title": "Bathroom",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/bathroom"
+        },
+        "hotspots": [
+          {
+            "to": "bedroom",
+            "yaw": 60
+          }
+        ]
+      }
+    ]
+  }
+}

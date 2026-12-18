@@ -1,0 +1,69 @@
+{
+  "photoTour": {
+    "label": "Real 360° photos of sample interiors — not this property",
+    "start": "drawing",
+    "nodes": [
+      {
+        "id": "drawing",
+        "name": "Drawing Room",
+        "image": "/tours/p4/combination_room.jpg",
+        "yaw": 20,
+        "credit": {
+          "title": "Combination Room",
+          "author": "Sergej Majboroda (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/combination_room"
+        },
+        "hotspots": [
+          {
+            "to": "family",
+            "yaw": -150
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "name": "Family Lounge",
+        "image": "/tours/p4/reading_room.jpg",
+        "yaw": 60,
+        "credit": {
+          "title": "Reading Room",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/reading_room"
+        },
+        "hotspots": [
+          {
+            "to": "drawing",
+            "yaw": -170
+          },
+          {
+            "to": "bedroom",
+            "yaw": -105
+          }
+        ]
+      },
+      {
+        "id": "bedroom",
+        "name": "Bedroom Suite",
+        "image": "/tours/p4/lythwood_room.jpg",
+        "yaw": 30,
+        "credit": {
+          "title": "Lythwood Room",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/lythwood_room"
+        },
+        "hotspots": [
+          {
+            "to": "family",
+            "yaw": -100
+          }
+        ]
+      }
+    ]
+  }
+}

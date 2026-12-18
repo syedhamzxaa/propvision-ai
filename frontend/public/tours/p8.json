@@ -1,0 +1,69 @@
+{
+  "photoTour": {
+    "label": "Real 360° photos of sample interiors — not this property",
+    "start": "living",
+    "nodes": [
+      {
+        "id": "living",
+        "name": "Living Room",
+        "image": "/tours/p8/photo_studio_london_hall.jpg",
+        "yaw": 30,
+        "credit": {
+          "title": "Photo Studio London Hall",
+          "author": "Sergej Majboroda (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/photo_studio_london_hall"
+        },
+        "hotspots": [
+          {
+            "to": "veranda",
+            "yaw": -90
+          }
+        ]
+      },
+      {
+        "id": "veranda",
+        "name": "Veranda",
+        "image": "/tours/p8/veranda.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Veranda",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/veranda"
+        },
+        "hotspots": [
+          {
+            "to": "living",
+            "yaw": 150
+          },
+          {
+            "to": "gazebo",
+            "yaw": 0
+          }
+        ]
+      },
+      {
+        "id": "gazebo",
+        "name": "Garden Gazebo",
+        "image": "/tours/p8/lapa.jpg",
+        "yaw": -30,
+        "credit": {
+          "title": "Lapa",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/lapa"
+        },
+        "hotspots": [
+          {
+            "to": "veranda",
+            "yaw": 60
+          }
+        ]
+      }
+    ]
+  }
+}

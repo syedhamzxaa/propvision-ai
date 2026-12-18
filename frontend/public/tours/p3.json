@@ -1,0 +1,69 @@
+{
+  "photoTour": {
+    "label": "Real 360° photos of sample interiors — not this property",
+    "start": "lounge",
+    "nodes": [
+      {
+        "id": "lounge",
+        "name": "Family Lounge",
+        "image": "/tours/p3/wooden_lounge.jpg",
+        "yaw": -30,
+        "credit": {
+          "title": "Wooden Lounge",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/wooden_lounge"
+        },
+        "hotspots": [
+          {
+            "to": "master",
+            "yaw": -150
+          }
+        ]
+      },
+      {
+        "id": "master",
+        "name": "Master Bedroom & Dining",
+        "image": "/tours/p3/glasshouse_interior.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Glasshouse Interior",
+          "author": "Dario Barresi (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/glasshouse_interior"
+        },
+        "hotspots": [
+          {
+            "to": "lounge",
+            "yaw": 150
+          },
+          {
+            "to": "bath",
+            "yaw": -170
+          }
+        ]
+      },
+      {
+        "id": "bath",
+        "name": "Master Bathroom",
+        "image": "/tours/p3/modern_bathroom.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Modern Bathroom",
+          "author": "Adrian Kubasa (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/modern_bathroom"
+        },
+        "hotspots": [
+          {
+            "to": "master",
+            "yaw": 110
+          }
+        ]
+      }
+    ]
+  }
+}

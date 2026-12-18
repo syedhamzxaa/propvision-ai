@@ -20,6 +20,31 @@ credited anyway). We use Poly Haven's tonemapped JPG versions, resized to 4096×
 
 Licence: https://creativecommons.org/publicdomain/zero/1.0/
 
+## 360° tour panoramas for the other listings (`frontend/public/tours/p2` … `p8`)
+
+Also from Poly Haven, **CC0 1.0**, tonemapped JPGs resized to 4096×2048.
+
+| File | Listing — room | Original asset | Author |
+|---|---|---|---|
+| `p2/anniversary_lounge.jpg` | Gulberg Skyline Towers — Lounge | [Anniversary Lounge](https://polyhaven.com/a/anniversary_lounge) | Greg Zaal |
+| `p2/blinds.jpg` | Gulberg Skyline Towers — Kitchen | [Blinds](https://polyhaven.com/a/blinds) | Greg Zaal |
+| `p2/cabin.jpg` | Gulberg Skyline Towers — Bedroom | [Cabin](https://polyhaven.com/a/cabin) | Greg Zaal |
+| `p2/bathroom.jpg` | Gulberg Skyline Towers — Bathroom | [Bathroom](https://polyhaven.com/a/bathroom) | Greg Zaal |
+| `p3/wooden_lounge.jpg` | Cedar Court Villas — Family Lounge | [Wooden Lounge](https://polyhaven.com/a/wooden_lounge) | Greg Zaal |
+| `p3/glasshouse_interior.jpg` | Cedar Court Villas — Master Bedroom & Dining | [Glasshouse Interior](https://polyhaven.com/a/glasshouse_interior) | Dario Barresi |
+| `p3/modern_bathroom.jpg` | Cedar Court Villas — Master Bathroom | [Modern Bathroom](https://polyhaven.com/a/modern_bathroom) | Adrian Kubasa |
+| `p4/combination_room.jpg` | Khyber Gardens — Drawing Room | [Combination Room](https://polyhaven.com/a/combination_room) | Sergej Majboroda |
+| `p4/reading_room.jpg` | Khyber Gardens — Family Lounge | [Reading Room](https://polyhaven.com/a/reading_room) | Greg Zaal |
+| `p4/lythwood_room.jpg` | Khyber Gardens — Bedroom Suite | [Lythwood Room](https://polyhaven.com/a/lythwood_room) | Greg Zaal |
+| `p5/photo_studio_loft_hall.jpg` | Pinewood Heights — Living Room | [Photo Studio Loft Hall](https://polyhaven.com/a/photo_studio_loft_hall) | Sergej Majboroda |
+| `p5/small_empty_house.jpg` | Pinewood Heights — Entrance Hall & Kitchen | [Small Empty House](https://polyhaven.com/a/small_empty_house) | Greg Zaal |
+| `p5/fireplace.jpg` | Pinewood Heights — Family Den | [Fireplace](https://polyhaven.com/a/fireplace) | Greg Zaal |
+| `p6/lebombo.jpg` | Orchid Square — Studio Room | [Lebombo](https://polyhaven.com/a/lebombo) | Greg Zaal |
+| `p7/brown_photostudio_04.jpg` | Lotus Residency — Open-plan Living & Kitchen | [Brown Photostudio 04](https://polyhaven.com/a/brown_photostudio_04) | Sergej Majboroda |
+| `p8/photo_studio_london_hall.jpg` | Sapphire Grove Villa — Living Room | [Photo Studio London Hall](https://polyhaven.com/a/photo_studio_london_hall) | Sergej Majboroda |
+| `p8/veranda.jpg` | Sapphire Grove Villa — Veranda | [Veranda](https://polyhaven.com/a/veranda) | Greg Zaal |
+| `p8/lapa.jpg` | Sapphire Grove Villa — Garden Gazebo | [Lapa](https://polyhaven.com/a/lapa) | Greg Zaal |
+
 ## Area photos (`frontend/public/images/area/`)
 
 Real photos of landmarks and streets near each sample listing, from [Wikimedia Commons](https://commons.wikimedia.org).
