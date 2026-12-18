@@ -1,12 +1,15 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import { Spinner } from './components/ui'
 import Home from './pages/Home'
 import Listings from './pages/Listings'
 import PropertyDetail from './pages/PropertyDetail'
-import Tour from './pages/Tour'
 import NotFound from './pages/NotFound'
+
+// The 3D tour (three.js + react-three-fiber) is code-split so other pages stay light.
+const Tour = lazy(() => import('./pages/Tour'))
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -31,20 +34,23 @@ function ScrollManager() {
 }
 
 export default function App() {
+  const immersive = useLocation().pathname.startsWith('/tour/')
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollManager />
-      <Navbar />
+      {!immersive && <Navbar />}
       <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/listings" element={<Listings />} />
-          <Route path="/property/:id" element={<PropertyDetail />} />
-          <Route path="/tour/:id" element={<Tour />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<Spinner label="Loading 3D tour…" />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/listings" element={<Listings />} />
+            <Route path="/property/:id" element={<PropertyDetail />} />
+            <Route path="/tour/:id" element={<Tour />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
-      <Footer />
+      {!immersive && <Footer />}
     </div>
   )
 }
