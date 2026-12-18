@@ -144,3 +144,8 @@ export function expandHotspots(file: HotspotFile): Hotspot[] {
   }
   return out
 }
+
+/** Pre-blurred small copy of a generated photo (scripts/make_backdrops.py), for stage backdrops. */
+export function backdrop(src: string): string | null {
+  return src.startsWith('/generated/') && src.endsWith('.jpg') ? src.replace(/\.jpg$/, '-bg.jpg') : null
+}

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, BedDouble, Copy, MousePointerClick, Maximize, Sparkles, Star } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { formatPKR, type Property } from '../lib/api'
-import { AI_LABEL, expandHotspots, fetchHotspots, visualsFor, type Hotspot, type HotspotFile } from '../lib/visuals'
+import { AI_LABEL, backdrop, expandHotspots, fetchHotspots, visualsFor, type Hotspot, type HotspotFile } from '../lib/visuals'
 import InteriorGallery from './InteriorGallery'
 
 const round1 = (n: number) => Math.round(n * 10) / 10
@@ -75,15 +75,7 @@ export default function BuildingViewer({ property, children }: { property: Prope
   return (
     <section className="relative isolate h-[calc(100svh-4rem)] min-h-[620px] overflow-hidden bg-black">
       {/* ambient backdrop */}
-      <motion.img
-        src={image}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-40 blur-3xl"
-        initial={{ scale: 1.4 }}
-        animate={{ scale: 1.25 }}
-        transition={{ duration: 2.4, ease: 'easeOut' }}
-      />
+      <img src={backdrop(image) ?? image} alt="" aria-hidden className={`absolute inset-0 -z-10 h-full w-full object-cover ${backdrop(image) ? 'opacity-70' : 'opacity-25 blur-xl'}`} />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_30%,#000_85%)]" />
 
       <div ref={ref} className="absolute inset-x-0 top-4 bottom-[17rem] flex items-center justify-center px-3 lg:right-[22rem] lg:bottom-6">
@@ -98,7 +90,7 @@ export default function BuildingViewer({ property, children }: { property: Prope
             src={image}
             alt={`${property.name} — ${AI_LABEL}`}
             onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-            className="h-full w-full rounded-sm object-cover shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)]"
+            className="h-full w-full rounded-sm object-cover shadow-2xl shadow-black/80"
             draggable={false}
           />
           <svg

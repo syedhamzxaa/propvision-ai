@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Footprints, Sparkles, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { AI_LABEL, type Room } from '../lib/visuals'
+import { AI_LABEL, backdrop, type Room } from '../lib/visuals'
 
 interface Props {
   rooms: Room[]
@@ -68,7 +68,7 @@ export default function InteriorGallery({ rooms, startRoom, title, subtitle, tou
             exit={{ opacity: 0 }}
             transition={{ duration: 1.1, ease: 'easeInOut' }}
           >
-            <img src={room.src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
+            <img src={backdrop(room.src) ?? room.src} alt="" aria-hidden className={`absolute inset-0 h-full w-full object-cover ${backdrop(room.src) ? 'opacity-80' : 'opacity-30 blur-xl'}`} />
             <motion.img
               src={room.src}
               alt={`${room.name} — ${AI_LABEL}`}

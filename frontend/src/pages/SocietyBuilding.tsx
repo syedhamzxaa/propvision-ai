@@ -7,7 +7,7 @@ import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import { formatPKR } from '../lib/api'
 import { bedsLabel, fetchBuilding, STATUS_STYLE, type Unit } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
-import { AI_LABEL, expandHotspots, fetchHotspotFile, fetchHotspots, type Hotspot, type HotspotFile } from '../lib/visuals'
+import { AI_LABEL, backdrop, expandHotspots, fetchHotspotFile, fetchHotspots, type Hotspot, type HotspotFile } from '../lib/visuals'
 
 /** Building view: its front image with floor/window hotspots (where traced) and every unit by floor. */
 export default function SocietyBuilding() {
@@ -52,7 +52,7 @@ export default function SocietyBuilding() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="relative lg:flex lg:h-[calc(100svh-4rem)]">
       {/* image stage */}
       <div className="relative h-[70svh] overflow-hidden bg-black lg:h-auto lg:flex-1">
-        <img src={image} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-125 object-cover opacity-35 blur-3xl" />
+        {image && <img src={backdrop(image) ?? image} alt="" aria-hidden className={`absolute inset-0 h-full w-full object-cover ${backdrop(image) ? 'opacity-70' : 'opacity-25 blur-xl'}`} />}
         <div ref={ref} className="absolute inset-4 flex items-center justify-center">
           <motion.div
             className="relative"
@@ -65,7 +65,7 @@ export default function SocietyBuilding() {
               src={image}
               alt={`${b.name} — ${AI_LABEL}`}
               onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-              className="h-full w-full rounded-sm object-cover shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)]"
+              className="h-full w-full rounded-sm object-cover shadow-2xl shadow-black/80"
             />
             {spots.length > 0 && (
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
