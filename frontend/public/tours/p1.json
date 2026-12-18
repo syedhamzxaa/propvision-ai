@@ -1,0 +1,138 @@
+{
+  "photoTour": {
+    "label": "Real 360° photos of sample interiors — not this property",
+    "start": "living",
+    "nodes": [
+      {
+        "id": "living",
+        "name": "Living & Dining",
+        "image": "/tours/p1/cayley_interior.jpg",
+        "yaw": 0,
+        "credit": {
+          "title": "Cayley Interior",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/cayley_interior"
+        },
+        "hotspots": [
+          {
+            "to": "lounge",
+            "yaw": -165
+          },
+          {
+            "to": "kitchen",
+            "yaw": 150
+          },
+          {
+            "to": "master",
+            "yaw": 105
+          }
+        ]
+      },
+      {
+        "id": "lounge",
+        "name": "Family Lounge",
+        "image": "/tours/p1/lythwood_lounge.jpg",
+        "yaw": 30,
+        "credit": {
+          "title": "Lythwood Lounge",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/lythwood_lounge"
+        },
+        "hotspots": [
+          {
+            "to": "living",
+            "yaw": 165
+          },
+          {
+            "to": "bedroom2",
+            "yaw": -40
+          }
+        ]
+      },
+      {
+        "id": "kitchen",
+        "name": "Kitchen & Breakfast Nook",
+        "image": "/tours/p1/kiara_interior.jpg",
+        "yaw": 140,
+        "credit": {
+          "title": "Kiara Interior",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/kiara_interior"
+        },
+        "hotspots": [
+          {
+            "to": "living",
+            "yaw": -75
+          }
+        ]
+      },
+      {
+        "id": "master",
+        "name": "Master Bedroom",
+        "image": "/tours/p1/relax_inn_seaview_suite.jpg",
+        "yaw": 40,
+        "credit": {
+          "title": "Relax Inn Seaview Suite",
+          "author": "Dario Barresi & Jenelle van Heerden (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/relax_inn_seaview_suite"
+        },
+        "hotspots": [
+          {
+            "to": "living",
+            "yaw": -170
+          },
+          {
+            "to": "ensuite",
+            "yaw": 165
+          }
+        ]
+      },
+      {
+        "id": "ensuite",
+        "name": "Ensuite Bathroom",
+        "image": "/tours/p1/en_suite.jpg",
+        "yaw": -60,
+        "credit": {
+          "title": "En Suite",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/en_suite"
+        },
+        "hotspots": [
+          {
+            "to": "master",
+            "yaw": 15
+          }
+        ]
+      },
+      {
+        "id": "bedroom2",
+        "name": "Second Bedroom",
+        "image": "/tours/p1/hotel_room.jpg",
+        "yaw": 60,
+        "credit": {
+          "title": "Hotel Room",
+          "author": "Greg Zaal (Poly Haven)",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceUrl": "https://polyhaven.com/a/hotel_room"
+        },
+        "hotspots": [
+          {
+            "to": "lounge",
+            "yaw": -145
+          }
+        ]
+      }
+    ]
+  }
+}

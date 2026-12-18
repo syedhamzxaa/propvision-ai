@@ -271,7 +271,7 @@ export default function PhotoTour({ tour, active, onNode, onLoaded, onError }: {
 
   return (
     <div
-      className="absolute inset-0 cursor-grab active:cursor-grabbing"
+      className="absolute inset-0 isolate cursor-grab active:cursor-grabbing"
       onPointerDown={(e) => {
         drag.current = { down: true, x: e.clientX, y: e.clientY, moved: 0 }
       }}
