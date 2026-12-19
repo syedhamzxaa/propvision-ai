@@ -100,6 +100,17 @@ const fragment = /* glsl */ `
   }
 `
 
+/** Lets the page drive the camera: walk-around nudges, zoom keys and the guided tour. */
+export interface SceneControl {
+  /** Swing the camera sideways and in (a parallax push before switching angle). */
+  nudge: (dir: number) => void
+  zoomBy: (f: number) => void
+  /** Slowly frame a building (or the whole view when null) at this zoom, for the tour. */
+  frame: (id: string | null, zoom: number) => void
+  /** Keep the idle sway off (tour running). */
+  hold: (on: boolean) => void
+}
+
 interface ViewState {
   yaw: number
   pitch: number
@@ -118,8 +129,12 @@ function Photo({
   idleSway,
   intro,
   onReady,
+  control,
+  onEdge,
 }: {
   onReady?: () => void
+  control?: React.MutableRefObject<SceneControl | null>
+  onEdge?: (dir: number) => void
   intro: boolean
   meta: SceneMeta
   summaries: Map<string, BuildingSummary>
@@ -248,6 +263,8 @@ function Photo({
   const goal = useRef<ViewState>({ yaw: 0, pitch: 0, zoom: 1, pan: new THREE.Vector2(0, 0) })
   const lastInput = useRef(performance.now() - 4000)
   const entering = useRef(false)
+  const held = useRef(false)
+  const slow = useRef(false)
 
   const baseDistance = () => {
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
@@ -273,11 +290,11 @@ function Photo({
     }
     const v = view.current
     const g = goal.current
-    if (idleSway && !entering.current && performance.now() - lastInput.current > 3500) {
+    if (idleSway && !held.current && !entering.current && performance.now() - lastInput.current > 3500) {
       g.yaw = Math.sin(state.clock.elapsedTime * 0.18) * THREE.MathUtils.degToRad(7)
       g.pitch = Math.sin(state.clock.elapsedTime * 0.11) * THREE.MathUtils.degToRad(3)
     }
-    const k = 1 - Math.exp(-dt * (entering.current ? 2.6 : 4.5))
+    const k = 1 - Math.exp(-dt * (entering.current ? 2.6 : slow.current ? 0.45 : 4.5))
     v.yaw += (g.yaw - v.yaw) * k
     v.pitch += (g.pitch - v.pitch) * k
     v.zoom += (g.zoom - v.zoom) * k
@@ -302,6 +319,7 @@ function Photo({
     const pointers = new Map<number, { x: number; y: number }>()
     let pinch = 0
     let panning = false
+    let edge = 0
     const down = (e: PointerEvent) => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       panning = e.button === 2 || e.shiftKey
@@ -326,8 +344,15 @@ function Photo({
         g.pan.x -= (dx / size.width) * (PLANE_W / g.zoom) * 0.9
         g.pan.y += (dy / size.height) * (PLANE_H / g.zoom) * 0.9
       } else {
+        const before = g.yaw
         g.yaw -= dx * 0.0035
         g.pitch += dy * 0.0025
+        clampGoal()
+        // dragging on past the turn limit walks round to the next angle
+        if (onEdge && g.yaw === before && Math.abs(g.yaw) >= YAW_MAX - 1e-6) {
+          edge += dx
+          if (Math.abs(edge) > 140) { onEdge(edge < 0 ? 1 : -1); edge = 0; pointers.clear() }
+        } else edge = 0
       }
       clampGoal()
     }
@@ -343,6 +368,7 @@ function Photo({
       g.zoom *= Math.exp(-e.deltaY * 0.0012)
       clampGoal()
     }
+    // page-level wheel handling (two-finger swipe, ctrl+wheel pinch) lives in the explorer
     const ctx = (e: Event) => e.preventDefault()
     el.addEventListener('pointerdown', down)
     window.addEventListener('pointermove', move)
@@ -359,7 +385,39 @@ function Photo({
       el.removeEventListener('wheel', wheel)
       el.removeEventListener('contextmenu', ctx)
     }
-  }, [interactive, allowWheel, gl, size])
+  }, [interactive, allowWheel, gl, size, onEdge])
+
+  useEffect(() => {
+    if (!control) return
+    control.current = {
+      nudge: (dir) => {
+        lastInput.current = performance.now()
+        slow.current = false
+        goal.current.yaw = -dir * YAW_MAX
+        goal.current.zoom = Math.min(3, goal.current.zoom * 1.18)
+      },
+      zoomBy: (f) => {
+        lastInput.current = performance.now()
+        slow.current = false
+        goal.current.zoom *= f
+        clampGoal()
+      },
+      frame: (id, zoom) => {
+        slow.current = true
+        const b = id ? meta.buildings.find((x) => x.id === id) : null
+        let pan = new THREE.Vector2(0, 0)
+        if (b && depth) {
+          const pts = b.polygons[0]
+          const w = toWorld(depth, pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length, AMP)
+          pan = new THREE.Vector2(w.x * 0.6, w.y * 0.6)
+        }
+        goal.current = { yaw: goal.current.yaw * 0.3, pitch: 0, zoom, pan }
+        clampGoal()
+      },
+      hold: (on) => { held.current = on; if (!on) slow.current = false },
+    }
+    return () => { control.current = null }
+  })
 
   // Click: cinematic push-in on the building, then hand over to the building view.
   const downAt = useRef({ x: 0, y: 0 })
@@ -446,8 +504,12 @@ export default function AerialScene({
   idleSway = false,
   intro = true,
   onReady,
+  control,
+  onEdge,
 }: {
   onReady?: () => void
+  control?: React.MutableRefObject<SceneControl | null>
+  onEdge?: (dir: number) => void
   intro?: boolean
   meta: SceneMeta
   buildings: BuildingSummary[]
@@ -479,6 +541,8 @@ export default function AerialScene({
         interactive={interactive}
         allowWheel={allowWheel}
         idleSway={idleSway}
+        control={control}
+        onEdge={onEdge}
       />
     </Canvas>
   )
