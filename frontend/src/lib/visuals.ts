@@ -79,7 +79,7 @@ export const VISUALS: Record<string, Visuals> = {
     walk: 'crest',
   },
   p5: { building: g('b5'), rooms: interiorSet('pinewood'), walk: 'pinewood' },
-  p6: { building: g('b6'), rooms: setRooms('lavender', { bedroom: 'Studio bedroom' }), walk: 'lavender' },
+  p6: { building: g('b6'), rooms: interiorSet('lavender'), walk: 'lavender' },
 }
 
 export function visualsFor(id: string): Visuals | undefined {

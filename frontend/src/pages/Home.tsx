@@ -32,7 +32,7 @@ const AI_FEATURES = [
 const STEPS = [
   { icon: Compass, title: 'Explore', text: 'Fly over the society and pick a building that suits you.' },
   { icon: Building2, title: 'Choose a home', text: 'Tap a floor or window to see each residence, its size and price.' },
-  { icon: Box, title: 'Step inside', text: 'Walk through every room in a cinematic gallery or a 360° tour.' },
+  { icon: Box, title: 'Step inside', text: 'Walk through every room in a cinematic gallery, or explore inside.' },
   { icon: Sparkles, title: 'Ask AI', text: 'Get instant answers before you ever book a visit.' },
 ]
 
@@ -158,24 +158,24 @@ export default function Home() {
             <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Virtual tours</p>
             <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">Walk through a home from your phone</h2>
             <p className="mt-4 text-zinc-400">
-              Look around in 360°, move room by room and ask the AI about anything you see. It runs in the
+              Look around every room of a home, move room by room with the keys or a swipe. It runs in the
               browser, with no app or headset needed.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-zinc-300">
               <li className="flex gap-3"><MousePointerClick size={18} className="text-gold" /> Drag or swipe to look around, pinch to zoom</li>
               <li className="flex gap-3"><Box size={18} className="text-gold" /> Room-by-room navigation with labels</li>
-              <li className="flex gap-3"><Sparkles size={18} className="text-gold" /> Ask AI about any room while touring</li>
+              <li className="flex gap-3"><Sparkles size={18} className="text-gold" /> The same interior pictures as each home's gallery</li>
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to={'/tour/p1'}>Try a sample 3D tour <ArrowRight size={16} /></ButtonLink>
+              <ButtonLink to={'/walk/crest'}>Explore a home inside <ArrowRight size={16} /></ButtonLink>
               <ButtonLink to="/listings" variant="ghost">Browse homes</ButtonLink>
             </div>
           </div>
-          <Link to={'/tour/p1'} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl">
-            <img src="/generated/p1-living-hills.jpg" alt={`Living room — ${AI_LABEL}`} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
+          <Link to={'/walk/crest'} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl">
+            <img src="/generated/interiors/crest/living.jpg" alt={`Living room — ${AI_LABEL}`} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
             <span className="absolute inset-0 bg-black/30 transition group-hover:bg-black/10" />
             <span className="absolute inset-0 grid place-items-center">
-              <span className="grid h-20 w-20 place-items-center rounded-full border border-gold/70 bg-black/40 text-sm font-semibold text-gold backdrop-blur transition group-hover:scale-110">360°</span>
+              <span className="grid h-20 w-20 place-items-center rounded-full border border-gold/70 bg-black/40 text-sm font-semibold text-gold backdrop-blur transition group-hover:scale-110">Enter</span>
             </span>
             <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] text-zinc-300">{AI_LABEL}</span>
           </Link>

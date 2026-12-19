@@ -240,7 +240,6 @@ export default function BuildingViewer({ property, children }: { property: Prope
             startRoom={open === 'all' ? undefined : open.room}
             title={open === 'all' ? property.name : typeof open.floor === 'number' ? `Residence ${open.label.split('Unit ')[1]}` : open.label}
             subtitle={open === 'all' ? `${property.location}, ${property.city}` : `${property.name}${typeof open.floor === 'number' ? ` · Floor ${open.floor}` : ` · ${open.floor ?? ''}`}`}
-            tourId={property.has_3d_tour ? property.id : undefined}
             walkSet={visuals.walk}
             onClose={() => setOpen(null)}
           />

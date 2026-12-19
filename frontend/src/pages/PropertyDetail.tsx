@@ -133,9 +133,6 @@ export default function PropertyDetail() {
               <Footprints size={16} /> Explore inside
             </ButtonLink>
           )}
-          <ButtonLink to={`/tour/${p.id}`} variant={visuals?.walk ? 'ghost' : 'primary'} className="w-full">
-            <Box size={16} /> 360° tour
-          </ButtonLink>
           {p.society_unit && (
             <ButtonLink to={`/listings?building=${p.society_unit.building_id}`} variant="ghost" className="w-full">
               More in {p.society_unit.building}
@@ -177,7 +174,6 @@ function Interiors({ property }: { property: Property }) {
             startRoom={open}
             title={property.name}
             subtitle={`${property.location}, ${property.city}`}
-            tourId={property.has_3d_tour ? property.id : undefined}
             walkSet={visualsFor(property.id)?.walk}
             onClose={() => setOpen(null)}
           />

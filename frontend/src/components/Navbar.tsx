@@ -8,7 +8,7 @@ const LINKS = [
   { to: '/', label: 'Home' },
   { to: '/society', label: 'Noor Vista' },
   { to: '/listings', label: 'Homes' },
-  { to: '/#tours', label: '360° Tours' },
+  { to: '/#tours', label: 'Explore inside' },
   { to: '/#ai', label: 'AI Assistant' },
   { to: '/#how', label: 'How it works' },
 ]

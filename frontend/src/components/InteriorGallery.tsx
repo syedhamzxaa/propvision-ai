@@ -10,14 +10,13 @@ interface Props {
   startRoom?: string
   title: string
   subtitle?: string
-  tourId?: string
   /** Interior set with a 2.5D WASD walk, if any. */
   walkSet?: string
   onClose: () => void
 }
 
 /** Full-screen cinematic gallery of a unit's interiors (AI-generated visualisations). */
-export default function InteriorGallery({ rooms, startRoom, title, subtitle, tourId, walkSet, onClose }: Props) {
+export default function InteriorGallery({ rooms, startRoom, title, subtitle, walkSet, onClose }: Props) {
   const [index, setIndex] = useState(() => Math.max(0, rooms.findIndex((r) => r.id === startRoom)))
   const room = rooms[index]
   const go = useCallback((d: number) => setIndex((i) => (i + d + rooms.length) % rooms.length), [rooms.length])
@@ -156,14 +155,6 @@ export default function InteriorGallery({ rooms, startRoom, title, subtitle, tou
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]"
           >
             <Footprints size={16} /> Explore inside
-          </Link>
-        )}
-        {tourId && !walkSet && (
-          <Link
-            to={`/tour/${tourId}`}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]"
-          >
-            <Footprints size={16} /> Walk inside in 360°
           </Link>
         )}
       </div>

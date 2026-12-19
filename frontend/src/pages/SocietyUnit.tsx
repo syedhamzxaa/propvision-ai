@@ -81,9 +81,6 @@ export default function SocietyUnit() {
                 <Footprints size={16} /> Explore inside
               </Link>
             )}
-            <Link to={`/tour/${u.tour_id}`} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition ${WALK_SETS.includes(u.interior) ? 'border border-white/25 bg-black/40 text-white backdrop-blur hover:border-gold' : 'bg-gold text-ink hover:bg-[#e6c487]'}`}>
-              <Footprints size={16} /> 360° tour
-            </Link>
             <button onClick={() => setGallery(rooms[0].id)} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
               <Images size={16} /> View interiors
             </button>
@@ -91,7 +88,7 @@ export default function SocietyUnit() {
               <ArrowLeft size={15} /> {u.building.name}
             </Link>
           </div>
-          <p className="mt-4 text-[11px] text-zinc-500">Interiors: {AI_LABEL}. 360° tour: real photos of sample interiors elsewhere, not this unit.</p>
+          <p className="mt-4 text-[11px] text-zinc-500">Interiors: {AI_LABEL}. Explore inside shows these same interior pictures.</p>
         </div>
       </section>
 
@@ -156,7 +153,7 @@ export default function SocietyUnit() {
 
       <AnimatePresence>
         {gallery && (
-          <InteriorGallery walkSet={WALK_SETS.includes(u.interior) ? u.interior : undefined} rooms={rooms} startRoom={gallery} title={title} subtitle={`${u.building.name} · Noor Vista Enclave`} tourId={u.tour_id} onClose={() => setGallery(null)} />
+          <InteriorGallery walkSet={WALK_SETS.includes(u.interior) ? u.interior : undefined} rooms={rooms} startRoom={gallery} title={title} subtitle={`${u.building.name} · Noor Vista Enclave`} onClose={() => setGallery(null)} />
         )}
       </AnimatePresence>
     </motion.div>

@@ -22,7 +22,7 @@ const COLS = [
   {
     title: 'Platform',
     links: [
-      { to: '/#tours', label: '360° tours' },
+      { to: '/#tours', label: 'Explore inside' },
       { to: '/#ai', label: 'AI assistant' },
       { to: '/#how', label: 'How it works' },
     ],
