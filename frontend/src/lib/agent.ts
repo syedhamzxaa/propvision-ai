@@ -21,7 +21,7 @@ export interface HomeCard {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type AgentEvent =
-  | { type: 'start'; mode: 'claude' | 'offline'; model: string | null }
+  | { type: 'start'; mode: 'claude' | 'gemini' | 'offline'; model: string | null }
   | { type: 'thought'; text: string }
   | { type: 'notice'; text: string }
   | { type: 'tool_call'; id: string; name: string; label: string; input: Record<string, unknown> }
@@ -29,7 +29,7 @@ export type AgentEvent =
   | { type: 'answer'; text: string }
   | { type: 'usage'; input: number; output: number }
   | { type: 'error'; message: string }
-  | { type: 'done'; mode: 'claude' | 'offline'; seconds: number }
+  | { type: 'done'; mode: 'claude' | 'gemini' | 'offline'; seconds: number }
 
 export interface ToolInfo { name: string; label: string; description: string }
 
@@ -69,7 +69,7 @@ export async function runAgent(message: string, history: { role: 'user' | 'assis
   if (buf.trim()) onEvent(JSON.parse(buf) as AgentEvent)
 }
 
-export async function agentTools(): Promise<{ tools: ToolInfo[]; mode: 'claude' | 'offline'; model: string }> {
+export async function agentTools(): Promise<{ tools: ToolInfo[]; mode: 'claude' | 'gemini' | 'offline'; model: string }> {
   const r = await fetch(`${API_BASE}/api/agent/tools`)
   if (!r.ok) throw new Error('offline')
   return r.json()

@@ -165,7 +165,7 @@ export default function Agent() {
           <div className="rounded-2xl border border-line bg-panel p-5 text-xs leading-relaxed text-zinc-400">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-white"><Info size={15} className="text-gold" /> How it works</h2>
             <ol className="mt-2 list-decimal space-y-1 pl-4">
-              <li>Claude reads your goal and plans the steps.</li>
+              <li>The AI model reads your goal and plans the steps.</li>
               <li>It calls tools on the society’s data (152 homes) and reads the results.</li>
               <li>It keeps going (relaxing filters, comparing, checking prices) until it can answer.</li>
               <li>Actions like booking a visit wait for your confirmation.</li>
@@ -180,9 +180,9 @@ export default function Agent() {
 
 function ModeBadge({ mode }: { mode: { mode: string; model: string } | null }) {
   if (!mode) return <span className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs text-red-200">Agent server offline</span>
-  return mode.mode === 'claude'
-    ? <span className="flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-200"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> Live: Claude ({mode.model})</span>
-    : <span className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-200" title="No Claude API key is set on the server. A rule-based planner picks the tools; the tools and data are the same."><Cpu size={13} /> Offline planner (no API key)</span>
+  return mode.mode === 'claude' || mode.mode === 'gemini'
+    ? <span className="flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-200"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> Live AI: {mode.mode === 'claude' ? 'Claude' : 'Gemini'} ({mode.model})</span>
+    : <span className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-200" title="No AI model is connected on the server. A rule-based planner picks the tools; the tools and data are the same."><Cpu size={13} /> Offline planner (no API key)</span>
 }
 
 function Welcome({ onPick }: { onPick: (t: string) => void }) {
@@ -222,7 +222,7 @@ function AgentReply({ turn, live }: { turn: AgentTurn; live: boolean }) {
               {thinking ? <Loader2 size={13} className="animate-spin text-gold" /> : <BadgeCheck size={13} className="text-emerald-400" />}
               <span className="flex-1">{thinking ? (steps.find((s) => s.status === 'running')?.label ?? 'Planning') + '…' : `Agent trace · ${steps.length} tool call${steps.length === 1 ? '' : 's'}`}
                 {turn.seconds !== undefined && ` · ${turn.seconds}s`}{turn.tokens ? ` · ${turn.tokens.toLocaleString()} tokens` : ''}</span>
-              <span className="hidden text-[10px] text-zinc-500 sm:inline">{turn.mode === 'claude' ? 'Claude' : turn.mode === 'offline' ? 'Offline planner' : ''}</span>
+              <span className="hidden text-[10px] text-zinc-500 sm:inline">{turn.mode === 'claude' ? 'Claude' : turn.mode === 'gemini' ? 'Gemini' : turn.mode === 'offline' ? 'Offline planner' : ''}</span>
               <ChevronDown size={14} className={`transition ${open ? 'rotate-180' : ''}`} />
             </button>
             <AnimatePresence initial={false}>
@@ -249,7 +249,7 @@ function TraceItem({ item }: { item: Item }) {
     return (
       <li className="flex gap-2 py-1.5 text-xs italic text-zinc-500">
         {item.kind === 'notice' ? <Info size={13} className="mt-0.5 shrink-0 text-amber-300" /> : <Brain size={13} className="mt-0.5 shrink-0" />}
-        <span className="whitespace-pre-line">{item.text}</span>
+        <span className="whitespace-pre-line">{tidyThought(item.text)}</span>
       </li>
     )
   }
@@ -270,6 +270,12 @@ function TraceItem({ item }: { item: Item }) {
       </div>
     </li>
   )
+}
+
+/** Model reasoning summaries arrive as markdown; show them as short plain text. */
+function tidyThought(t: string): string {
+  const plain = t.replace(/\*\*/g, '').replace(/`/g, '').replace(/\n{2,}/g, '\n').trim()
+  return plain.length > 320 ? plain.slice(0, plain.lastIndexOf(' ', 320)) + '…' : plain
 }
 
 function fmtArg(k: string, v: unknown): string {
@@ -308,7 +314,7 @@ function Results({ steps }: { steps: Step[] }) {
   const search = lastOf('search_homes')
   const details = ok.filter((s) => s.name === 'get_unit_details').map((s) => s.data as HomeCard)
   const homes: HomeCard[] = compare ? [] : (search?.homes ?? details).slice(0, 4)
-  const fair = lastOf('fair_price_check')
+  const fairs = [...new Map(ok.filter((s) => s.name === 'fair_price_check').map((s) => [s.data.unit.id, s.data])).values()]
   const inv = lastOf('investment_analysis')
   const aff = lastOf('affordability_check')
   const design = lastOf('design_ideas')
@@ -321,7 +327,7 @@ function Results({ steps }: { steps: Step[] }) {
         note={aff.assumptions.join(' · ')} />}
       {homes.length > 0 && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{homes.map((h) => <HomeTile key={h.id} h={h} />)}</div>}
       {compare && <CompareTable data={compare} />}
-      {fair && <FairBar f={fair} />}
+      {fairs.map((f) => <FairBar key={f.unit.id} f={f} />)}
       {inv && <StatRow title={`Investment · ${inv.unit.name}`} icon={Calculator} items={[
         ['Est. rent', `${pkr(inv.monthly_rent_pkr)}/mo`], ['Gross / net yield', `${inv.gross_yield_pct}% / ${inv.net_yield_pct}%`],
         ['Loan payment', `${pkr(inv.monthly_loan_payment_pkr)}/mo`], ['Total ROI', inv.total_roi_pct === null ? '—' : `${inv.total_roi_pct}%`]]}

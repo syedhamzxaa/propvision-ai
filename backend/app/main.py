@@ -191,8 +191,8 @@ def run_agent(body: AgentRequest):
 
 @app.get("/api/agent/tools")
 def agent_tools():
-    return {"tools": agent.tool_catalog(), "mode": "claude" if os.getenv("LLM_PROVIDER", "demo").lower() == "anthropic" else "offline",
-            "model": agent.MODEL}
+    mode, model = agent.provider()
+    return {"tools": agent.tool_catalog(), "mode": mode, "model": model}
 
 
 @app.post("/api/agent/visits/{vid}/confirm")

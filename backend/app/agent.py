@@ -6,6 +6,8 @@ more tools until it can answer. Every step is streamed to the browser as it happ
 sees what the agent did and on what data its answer rests.
 
 - LLM_PROVIDER=anthropic -> Claude runs the loop (manual tool-use loop, official `anthropic` SDK).
+- LLM_PROVIDER=gemini, or no provider set and GEMINI_API_KEY present -> Gemini runs the same loop
+  (function calling over the REST API).
 - otherwise, or if the API is unavailable -> an offline planner picks the tools with rules and
   runs the SAME tool functions, so the demo works without a key and the steps are real.
 
@@ -596,7 +598,7 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
         "society": bool(re.search(r"\b(amenit|facilit|society|nearby|location|where|mosque|school|park)\b", s)) and not units,
     }
 
-    yield _event(type="thought", text="Offline planner: picking tools with rules (no Claude API key is configured).")
+    yield _event(type="thought", text="Offline planner: picking tools with rules (no AI model is connected).")
 
     if wants["design"] and not (units or f.get("min_bedrooms") or f.get("max_price")):
         style = next((st for st in tools.STYLES if st in s), "modern")
@@ -722,27 +724,143 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
     yield _event(type="answer", text="\n".join(lines))
 
 
+# ---------------------------------------------------------------- Gemini loop
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def _gemini_schema(schema: dict) -> dict:
+    """Gemini's `parameters` take an OpenAPI subset: drop keys it does not accept."""
+    out = {}
+    for k, v in schema.items():
+        if k in ("additionalProperties", "minItems", "maxItems"):
+            continue
+        if k == "properties":
+            out[k] = {name: _gemini_schema(sub) for name, sub in v.items()}
+        elif k == "items":
+            out[k] = _gemini_schema(v)
+        else:
+            out[k] = v
+    return out
+
+
+GEMINI_TOOLS = [{"functionDeclarations": [
+    {"name": t["name"], "description": t["description"], "parameters": _gemini_schema(t["input_schema"])} for t in TOOL_SCHEMAS]}]
+
+
+def _gemini_call(body: dict) -> dict:
+    import urllib.error
+    import urllib.request
+
+    key = os.getenv("GEMINI_API_KEY", "").strip().strip("\"'")
+    if not key:
+        raise _Unavailable("no GEMINI_API_KEY")
+    req = urllib.request.Request(GEMINI_URL.format(model=GEMINI_MODEL), data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        detail = e.read()[:300].decode(errors="replace")
+        log.warning("Gemini HTTP %s: %s", e.code, detail)
+        raise _Unavailable(f"Gemini HTTP {e.code}") from e
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise _Unavailable(f"Gemini unreachable: {e}") from e
+
+
+def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[str]:
+    contents: list[dict] = []
+    for turn in history[-MAX_HISTORY_TURNS * 2:]:
+        if turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str) and turn["content"].strip():
+            role = "user" if turn["role"] == "user" else "model"
+            if contents and contents[-1]["role"] == role:
+                contents[-1]["parts"][0]["text"] += "\n" + turn["content"][:3000]
+            else:
+                contents.append({"role": role, "parts": [{"text": turn["content"][:3000]}]})
+    while contents and contents[0]["role"] != "user":
+        contents.pop(0)
+    if contents and contents[-1]["role"] == "user":
+        contents.pop()
+    contents.append({"role": "user", "parts": [{"text": message}]})
+
+    usage = {"input": 0, "output": 0}
+    calls = 0
+    for step in range(MAX_STEPS):
+        body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents, "tools": GEMINI_TOOLS,
+                "generationConfig": {"thinkingConfig": {"includeThoughts": True}, "maxOutputTokens": 8192}}
+        try:
+            data = _gemini_call(body)
+        except _Unavailable:
+            if step == 0:
+                raise
+            yield _event(type="error", message="The AI service stopped responding mid-task. Please try again.")
+            return
+        um = data.get("usageMetadata", {})
+        usage["input"] += um.get("promptTokenCount", 0) or 0
+        usage["output"] += (um.get("candidatesTokenCount", 0) or 0) + (um.get("thoughtsTokenCount", 0) or 0)
+        cands = data.get("candidates") or []
+        if not cands or not (cands[0].get("content") or {}).get("parts"):
+            reason = (cands[0].get("finishReason") if cands else None) or (data.get("promptFeedback") or {}).get("blockReason")
+            yield _event(type="answer", text="Sorry, I can't help with that. Ask me about homes, prices or the society."
+                         if reason in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST") else "I couldn't work that out. Please rephrase.")
+            break
+        parts = cands[0]["content"]["parts"]
+        for p in parts:
+            if p.get("thought") and p.get("text"):
+                yield _event(type="thought", text=p["text"].strip()[:1200])
+        fcalls = [p["functionCall"] for p in parts if "functionCall" in p]
+        if fcalls:
+            contents.append({"role": "model", "parts": parts})  # unchanged, keeps thought signatures
+            responses = []
+            for fc in fcalls:
+                calls += 1
+                out: list[dict] = []
+                tid = fc.get("id") or f"gemini_{calls}"
+                yield from _tool_events(fc["name"], fc.get("args") or {}, tid, session_id, out)
+                res = json.loads(out[0]["content"])
+                fr = {"name": fc["name"], "response": res if isinstance(res, dict) else {"result": res}}
+                if fc.get("id"):
+                    fr["id"] = fc["id"]
+                responses.append({"functionResponse": fr})
+            contents.append({"role": "user", "parts": responses})
+            continue
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        yield _event(type="answer", text=text or "Done.")
+        break
+    else:
+        yield _event(type="answer", text="I ran out of steps for this request. Try asking for one thing at a time.")
+    yield _event(type="usage", **usage)
+
+
 # ---------------------------------------------------------------- entry point
+def provider() -> tuple[str, str | None]:
+    """('claude'|'gemini'|'offline', model). LLM_PROVIDER picks; with none set, a GEMINI_API_KEY turns Gemini on."""
+    p = os.getenv("LLM_PROVIDER", "").lower()
+    if p == "anthropic":
+        return "claude", MODEL
+    if p == "gemini" or (p in ("", "demo") and os.getenv("GEMINI_API_KEY")):
+        return "gemini", GEMINI_MODEL
+    return "offline", None
+
+
 def run(message: str, history: list[dict] | None = None, session_id: str = "") -> Iterator[str]:
-    """Yields NDJSON events: start, thought, tool_call, tool_result, answer, usage, error, done."""
+    """Yields NDJSON events: start, thought, notice, tool_call, tool_result, answer, usage, error, done."""
     message = message.strip()[:MAX_MESSAGE_CHARS]
     history = history or []
     t0 = time.perf_counter()
-    use_claude = os.getenv("LLM_PROVIDER", "demo").lower() == "anthropic"
-    mode = "claude"
-    yield _event(type="start", mode="claude" if use_claude else "offline", model=MODEL if use_claude else None)
+    mode, model = provider()
+    yield _event(type="start", mode=mode, model=model)
     try:
-        if use_claude:
-            try:
-                yield from _claude_run(message, history, session_id)
-            except _Unavailable as e:
-                log.warning("Claude unavailable (%s); using the offline planner", e)
-                mode = "offline"
-                yield _event(type="notice", text="Claude is unavailable right now, so the offline planner is answering.")
-                yield from _offline_run(message, history, session_id)
-        else:
-            mode = "offline"
+        if mode == "offline":
             yield from _offline_run(message, history, session_id)
+        else:
+            try:
+                yield from (_claude_run if mode == "claude" else _gemini_run)(message, history, session_id)
+            except _Unavailable as e:
+                log.warning("%s unavailable (%s); using the offline planner", mode, e)
+                mode = "offline"
+                yield _event(type="notice", text="The AI model is unavailable right now, so the offline planner is answering.")
+                yield from _offline_run(message, history, session_id)
     except Exception:  # never leave the UI hanging
         log.exception("agent run failed")
         yield _event(type="error", message="Something went wrong while working on that. Please try again.")
