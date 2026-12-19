@@ -14,6 +14,7 @@ const SocietyBuilding = lazy(() => import('./pages/SocietyBuilding'))
 const SocietyUnit = lazy(() => import('./pages/SocietyUnit'))
 const Tour = lazy(() => import('./pages/Tour'))
 const Walk = lazy(() => import('./pages/Walk'))
+const Home3D = lazy(() => import('./pages/Home3D'))
 const Agent = lazy(() => import('./pages/Agent'))
 const Tools = lazy(() => import('./pages/tools/Tools'))
 const Recommend = lazy(() => import('./pages/tools/Recommend'))
@@ -58,7 +59,7 @@ function PageLoader() {
 
 export default function App() {
   const { pathname } = useLocation()
-  const immersive = /^\/(tour|walk)\//.test(pathname)
+  const immersive = /^\/(tour|walk|home3d)\//.test(pathname)
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollManager />
@@ -76,6 +77,7 @@ export default function App() {
             <Route path="/property/:id" element={<PropertyDetail />} />
             <Route path="/tour/:id" element={<Tour />} />
             <Route path="/walk/:set" element={<Walk />} />
+            <Route path="/home3d/:unitId" element={<Home3D />} />
             <Route path="/agent" element={<Agent />} />
             <Route path="/tools" element={<Tools />} />
             <Route path="/tools/recommend" element={<Recommend />} />

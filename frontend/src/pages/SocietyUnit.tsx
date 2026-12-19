@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Bath, BedDouble, Building2, CalendarCheck, Check, Compass, Footprints, Gauge, Images, Info, Landmark, Layers, Map as MapIcon, Maximize, Sparkles, Tag } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import AskAI from '../components/AskAI'
+import FloorPlan from '../components/FloorPlan'
+import { fetchPlan } from '../lib/plans'
 import InteriorGallery from '../components/InteriorGallery'
 import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import { formatPKR } from '../lib/api'
@@ -136,6 +138,8 @@ export default function SocietyUnit() {
               </div>
             </section>
 
+            <PlanSection unitId={u.id} />
+
             <AskAI property={u} title="Ask AI about this residence" />
           </div>
 
@@ -175,5 +179,37 @@ export default function SocietyUnit() {
         )}
       </AnimatePresence>
     </motion.div>
+  )
+}
+
+/** Measured floor plan of this home, with the way into the 3D walk-through built from it. */
+function PlanSection({ unitId }: { unitId: string }) {
+  const { data: plan } = useAsync(() => fetchPlan(unitId), [unitId])
+  const [li, setLi] = useState(0)
+  if (!plan) return null
+  const level = plan.levels[li]
+  return (
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-3xl text-white">Floor plan</h2>
+          <p className="mt-1 text-sm text-zinc-400">To scale, with every room measured. {plan.levels.length > 1 ? `${plan.levels.length} floors, ` : ''}{plan.width.toFixed(1)} × {plan.depth.toFixed(1)} m{plan.levels.length > 1 ? ' each' : ''}.</p>
+        </div>
+        <Link to={`/home3d/${unitId}`} className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110">
+          <Footprints size={16} /> Walk through in 3D
+        </Link>
+      </div>
+      {plan.levels.length > 1 && (
+        <div className="mt-4 flex gap-2">
+          {plan.levels.map((l) => (
+            <button key={l.index} onClick={() => setLi(l.index)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${li === l.index ? 'bg-white text-ink' : 'border border-line text-zinc-300'}`}>{l.name}</button>
+          ))}
+        </div>
+      )}
+      <Link to={`/home3d/${unitId}`} className="mt-4 block overflow-hidden rounded-2xl border border-line bg-[#f6f4ef] p-3 transition hover:border-gold/50 sm:p-5">
+        <FloorPlan plan={plan} level={level} />
+      </Link>
+      <p className="mt-2 text-xs text-zinc-500">{plan.note}</p>
+    </section>
   )
 }

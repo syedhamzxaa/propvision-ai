@@ -11,6 +11,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from . import assistant  # noqa: E402  (reads env vars set above)
 from . import society  # noqa: E402
+from . import plans  # noqa: E402
 from . import llm  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "properties.json"
@@ -25,6 +26,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(society.router)
+app.include_router(plans.router)
 
 @app.get("/api/health")
 def health():
