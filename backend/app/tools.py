@@ -500,7 +500,7 @@ def design(style: str, room: str, prompt: str, room_sqft: float, image: tuple[st
     elif prompt:
         ideas.append(f"Your wish — \"{prompt[:120]}\" — would fit with the {style} palette above.")
     return {"style": style, "palette": s["palette"], "ideas": ideas, "source": source,
-            "seen": seen, "keep": keep, "used_photo": bool(image and source != "rules"),
+            "seen": seen, "keep": keep, "used_photo": bool(image and source in ("gemini", "claude")),
             "budget_pkr": {"low": int(round(room_sqft * lo, -4)), "high": int(round(room_sqft * hi, -4))},
             "image": None,
             "image_note": "No image-generation service is connected, so no AI image was made. "

@@ -52,3 +52,15 @@ body {
   border-radius: 0.5rem;
 }
 ::selection { background: rgba(217, 178, 111, 0.35); color: #fff; }
+
+/* Agent chat: shimmering "Searching units…" status while a step runs */
+.shimmer {
+  background: linear-gradient(90deg, #71717a 0%, #f3d9a4 50%, #71717a 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; color: #d4d4d8; background: none; } }

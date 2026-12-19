@@ -235,7 +235,21 @@ def t_society_info(topic: str = "overview") -> dict:
                      "price_from": crore(min((u["price_pkr"] for u in av), default=min(u["price_pkr"] for u in us))),
                      "bedrooms": sorted({u["bedrooms"] for u in us}), "facilities": b["facilities"]})
     return {"name": s["name"], "location": s["location"], "description": s["description"], "amenities": s["amenities"],
-            "nearby": s["nearby"], "buildings": blds, "note": "Fictional sample society for demonstration only."}
+            "nearby": s["nearby"], "distances_from_main_gate": DISTANCES, "buildings": blds,
+            "note": "Fictional sample society for demonstration only; distances and drive times are approximate and illustrative."}
+
+
+# Approximate, illustrative distances from the (fictional) society's main gate.
+DISTANCES = [
+    {"place": "Faisal Mosque", "km": 2.5, "drive_min": 5},
+    {"place": "Margalla Hills Trail 3 (start point)", "km": 1.5, "drive_min": 4},
+    {"place": "F-7 Jinnah Super Market", "km": 4, "drive_min": 10},
+    {"place": "Blue Area (business district)", "km": 6, "drive_min": 12},
+    {"place": "Centaurus Mall", "km": 7, "drive_min": 15},
+    {"place": "Daman-e-Koh viewpoint", "km": 7, "drive_min": 15},
+    {"place": "PIMS hospital", "km": 6, "drive_min": 13},
+    {"place": "Islamabad International Airport", "km": 30, "drive_min": 35},
+]
 
 
 def t_design_ideas(style: str, room: str = "living room", room_sqft: float = 200, wishes: str = "") -> dict:
@@ -452,16 +466,18 @@ SYSTEM_PROMPT = f"""You are the Noor Vista AI agent: a friendly, sharp property 
 
 Be a real conversational assistant, not a search box:
 - Answer what the user actually asked, directly, in the first sentence. Greetings, thanks and general questions (how buying works in Pakistan, what to check before buying, Islamabad areas, what yield means) get a natural, helpful reply without tools.
-- Every home in this app is inside Noor Vista Enclave, so "near Faisal Mosque" is true for all of them: say so, then help narrow down (budget, bedrooms, apartment or villa) instead of dumping random homes.
+- Every home in this app is inside Noor Vista Enclave, so "near Faisal Mosque" is true for all of them. For location or distance questions call society_info and quote the distances (km and drive time) to the places asked about, marked as approximate. Then help narrow down (budget, bedrooms, apartment or villa).
 - If a request is vague, give a useful starting point (e.g. the cheapest and best-value options, or the building types) AND ask one short clarifying question.
 - Use the tools for every fact about specific homes, prices, availability and numbers. Never invent a unit, price or figure.
 - Plan and chain tools: e.g. affordability_check -> search_homes -> compare_units -> fair_price_check, estimate_price, mortgage_calculator or investment_analysis. Call independent tools in parallel. If nothing matches, relax one filter at a time and say which.
 - When you recommend one specific home, also call open_on_map for it.
 - Only use request_visit or save_to_shortlist when the user asks. A visit is only a draft until the user presses Confirm in the app.
-- Follow-ups ("these", "the second one", "is it near...") refer to homes from earlier in the conversation.
+- Remember the conversation. Follow-ups ("these", "the second one", "is it near...") refer to homes from earlier turns; the [Homes shown] notes after your earlier replies list them. Answer follow-ups from what you already know when you can, without calling tools again.
+- When the user asks for another, different or cheaper option, never repeat a home you already showed: pick a new one.
+- Only call tools when you need data you don't already have.
 
 Answer style:
-- Warm, confident and concise (usually 60-170 words). Short paragraphs; "- " bullets for numbers and options; **bold** for the key figure or home name. No headings or tables (the app shows cards and tables for tool results).
+- Warm, confident and concise (usually 60-170 words). Short paragraphs; "- " bullets for numbers and options; **bold** for the key figure or home name. No headings, tables, links or emojis (the app shows cards, tables and map buttons for tool results). Use plain hyphens in ids, e.g. nv-crest-5A.
 - Refer to homes by name with the id in brackets, e.g. Residence 5A, Margalla Crest Residences (nv-crest-5A).
 - Prices in PKR crore/lakh. Investment, mortgage and affordability results are illustrations, not financial advice: say so once when relevant.
 - End with a helpful next step or a short question when it moves the user forward.
@@ -523,7 +539,16 @@ def summarize(name: str, res: dict, is_error: bool) -> str:
     return "Done"
 
 
+def _clean_answer(t: str) -> str:
+    t = t.replace("\u2011", "-").replace("\u2010", "-").replace("\u202f", " ").replace("\u00a0", " ")
+    t = re.sub(r"\[([^\]]+)\]\((?!https?://|/)[^)]*\)", r"\1", t)  # links to nowhere: the app adds real buttons
+    t = re.sub(r"^#{1,6}\s+", "", t, flags=re.M)  # no headings in a chat bubble
+    return t.strip()
+
+
 def _event(**kw) -> str:
+    if kw.get("type") == "answer" and isinstance(kw.get("text"), str):
+        kw["text"] = _clean_answer(kw["text"])
     return json.dumps(kw, ensure_ascii=False, default=str) + "\n"
 
 
@@ -667,7 +692,7 @@ def _mentioned_units(text: str) -> list[dict]:
     return found
 
 
-def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator[str]:
+def _offline_run(message: str, history: list[dict], session_id: str, fallback: bool = False) -> Iterator[str]:
     s = message.lower()
     n = 0
 
@@ -685,6 +710,13 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
     last_reply = next((t.get("content", "") for t in reversed(history) if t.get("role") == "assistant" and isinstance(t.get("content"), str)), "")
     refers = re.search(r"\b(these|those|them|they|it|this|that|its|first|second|third|both|same|one)\b", s)
     units = _mentioned_units(message) or (_mentioned_units(last_reply) if refers and not re.search(r"\b(find|search|looking|cheapest|another|other|new)\b", s) else [])
+    if re.search(r"\b(another|different|other|else|more options|next)\b", s) and not _mentioned_units(message):
+        units = []  # "show me a different one": rerun the last search, skipping homes already shown
+        if not any(f.values()):
+            prev_user = next((t["content"] for t in reversed(history) if t.get("role") == "user" and isinstance(t.get("content"), str)
+                              and (any(tools.parse_query_rules(t["content"]).values()) or re.search(r"cheap|villa|apartment|flat|house", t["content"].lower()))), "")
+            f = tools.parse_query_rules(prev_user)
+            s = s + " " + prev_user.lower()
     tak = re.search(rf"{tools.MONEY}\s*(?:tak|tk|se kam|ke andar)\b", s)  # Roman Urdu "up to"
     if tak and "max_price" not in f:
         f["max_price"] = tools._money(tak.group(1), tak.group(2))
@@ -711,7 +743,8 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
         "society": bool(re.search(r"\b(amenit|facilit|society|nearby|location|where|mosque|school|park)\b", s)) and not units,
     }
 
-    yield _event(type="thought", text="Demo mode: no AI key is set, so a rule-based planner picks the tools. The tools and data are real.")
+    yield _event(type="thought", text="Live AI unavailable: the offline backup planner picks the tools with rules. The tools and data are real."
+                 if fallback else "Demo mode: no AI key is set, so a rule-based planner picks the tools. The tools and data are real.")
 
     has_filters = any(f.get(k) is not None for k in ("type", "min_bedrooms", "max_bedrooms", "min_price", "max_price", "building", "view", "floor"))
     other = any(v for k, v in wants.items() if k not in ("society", "map"))
@@ -732,12 +765,12 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
     if near and not has_filters and not other:
         yield from call("society_info", {"topic": "location"})
         si = state["society_info"]
-        close = ", ".join(x.split(" (")[0] for x in si["nearby"][:4])
+        close = ", ".join(f"{d['place']} {d['km']:g} km (~{d['drive_min']} min)" for d in si["distances_from_main_gate"][1:5])
         if units and re.search(r"\b(these|they|them|it|this|those|that)\b", s):
             names = ", ".join(f"{u['name'].split(',')[0]} in {_bname(u)}" for u in units[:3])
             yield _event(type="answer", text=f"Yes. {names} {'are' if len(units) > 1 else 'is'} inside **Noor Vista Enclave**, which is about a "
                          f"**5-minute drive from Faisal Mosque** (E-7, at the Margalla foothills). Every home in the society is the same distance, "
-                         f"so location won't separate them; view and floor will.\n- Also close by: {close}.\n\nWant me to compare them on price per sqft and rental yield?")
+                         f"so location won't separate them; view and floor will.\n- Also close by (approximate): {close}.\n\nWant me to compare them on price per sqft and rental yield?")
             return
         if re.search(r"\b(want|find|looking|need|show|buy|get)\b", s):
             yield from call("search_homes", {"sort": "price_asc", "limit": 1})
@@ -758,7 +791,8 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
         return
 
     if not units and not has_filters and not any(wants.values()) and not re.search(r"\b(home|house|villa|apartment|flat|property|unit|bed|crore|lakh|cheap|best|show|find)\b", s):
-        yield _event(type="answer", text="I'm in demo mode (no AI key), so I understand property requests best. Try:\n- \"A 2 bed with a Margalla view under 4 crore\"\n"
+        yield _event(type="answer", text=("Live AI is unavailable for a moment, and the offline backup only understands property requests."
+                     if fallback else "I'm in demo mode (no AI key), so I understand property requests best.") + " Try:\n- \"A 2 bed with a Margalla view under 4 crore\"\n"
                      "- \"I earn 8 lakh a month, what can I afford?\"\n- \"Compare crest 5A and pinewood 2C\"\n- \"Book a viewing for the cheapest villa on Saturday\"")
         return
 
@@ -823,6 +857,14 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
             args.pop(drop); relaxed = drop
             yield from call("search_homes", args)
         found = state["search_homes"]["homes"]
+        if re.search(r"\b(another|different|other|else|more options|next)\b", s):  # never repeat a home already shown
+            seen = {u["id"] for u in _mentioned_units(" ".join(t.get("content", "") for t in history if t.get("role") == "assistant" and isinstance(t.get("content"), str)))}
+            fresh = [h for h in found if h["id"] not in seen]
+            if not fresh:
+                yield from call("search_homes", {**args, "limit": 12})
+                fresh = [h for h in state["search_homes"]["homes"] if h["id"] not in seen]
+            found = fresh or found
+            state["search_homes"] = {**state["search_homes"], "homes": found}
         if not found and "max_price" in args:
             budget = args.pop("max_price")
             yield from call("search_homes", {**args, "sort": "price_asc", "limit": 3})
@@ -997,8 +1039,10 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
             if step == 0:
                 raise
             # Never leave the user with a dead end: answer from what the tools already found.
-            yield _event(type="notice", text="The AI model hit its free-tier limit mid-task, so this answer is put together from the tool results.")
-            yield _event(type="answer", text=_answer_from_results(found))
+            text, src = _finish_with_backup(message, history, found)
+            yield _event(type="notice", text="Gemini hit its free-tier limit mid-task; Groq wrote the answer from the tool results." if src == "groq"
+                         else "Live AI hit its free-tier limit mid-task, so this answer is put together from the tool results.")
+            yield _event(type="answer", text=text)
             yield _event(type="usage", **usage)
             return
         um = data.get("usageMetadata", {})
@@ -1025,7 +1069,7 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
                 yield from _tool_events(fc["name"], fc.get("args") or {}, tid, session_id, out)
                 res = json.loads(out[0]["content"])
                 found.append((fc["name"], res, bool(out[0].get("is_error"))))
-                fr = {"name": fc["name"], "response": res if isinstance(res, dict) else {"result": res}}
+                fr = {"name": fc["name"], "response": _compact(res) if isinstance(res, dict) else {"result": res}}
                 if fc.get("id"):
                     fr["id"] = fc["id"]
                 responses.append({"functionResponse": fr})
@@ -1037,6 +1081,29 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
     else:
         yield _event(type="answer", text="I ran out of steps for this request. Try asking for one thing at a time.")
     yield _event(type="usage", **usage)
+
+
+def _finish_with_backup(message: str, history: list[dict], found: list[tuple[str, dict, bool]], exclude: str = "gemini") -> tuple[str, str]:
+    """When a provider stops mid-task, another live provider writes the final answer from the tool results gathered so far."""
+    good = [{"tool": n, "result": _compact(r)} for n, r, err in found if not err]
+    if good:
+        facts = json.dumps(good, ensure_ascii=False, default=str)[:9000]
+        turns = [t for t in history[-6:] if t.get("role") in ("user", "assistant") and isinstance(t.get("content"), str)]
+        for p in llm.chain():
+            if p == exclude:
+                continue
+            out, src = llm._text_one(p, SYSTEM_PROMPT, f"{message}\n\n[Tool results already gathered for this request]\n{facts}\n\n"
+                                     "Answer the user using only these results.", 1200, None, turns)
+            if out:
+                return out, src
+    return _answer_from_results(found), "template"
+
+
+def _compact(r: dict) -> dict:
+    r = dict(r)
+    if isinstance(r.get("homes"), list):
+        r["homes"] = [{k: h.get(k) for k in ("id", "name", "price", "area_sqft", "bedrooms", "floor", "view", "status", "price_per_sqft", "est_monthly_rent_pkr", "gross_yield_pct") if k in h} for h in r["homes"][:6]]
+    return r
 
 
 def _answer_from_results(found: list[tuple[str, dict, bool]]) -> str:
@@ -1057,8 +1124,14 @@ def _answer_from_results(found: list[tuple[str, dict, bool]]) -> str:
 
 
 # ---------------------------------------------------------------- Groq loop (OpenAI-compatible function calling)
-GROQ_TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
-              for t in TOOL_SCHEMAS]
+def _lean(schema: dict) -> dict:
+    """Groq's free tier counts every token per minute, so its tool list drops per-field descriptions."""
+    props = {k: {kk: vv for kk, vv in v.items() if kk != "description"} for k, v in schema.get("properties", {}).items()}
+    return {**{k: v for k, v in schema.items() if k != "additionalProperties"}, "properties": props}
+
+
+GROQ_TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"].split(". ")[0].rstrip(".") + ".",
+                                                "parameters": _lean(t["input_schema"])}} for t in TOOL_SCHEMAS]
 
 
 def _groq_run(message: str, history: list[dict], session_id: str) -> Iterator[str]:
@@ -1068,21 +1141,30 @@ def _groq_run(message: str, history: list[dict], session_id: str) -> Iterator[st
             msgs.append({"role": turn["role"], "content": turn["content"][:3000]})
     msgs.append({"role": "user", "content": message})
     usage = {"input": 0, "output": 0}
+    found_any = False
+    found: list[tuple[str, dict, bool]] = []
     for step in range(MAX_STEPS):
         try:
-            data = llm.groq_chat({"messages": msgs, "tools": GROQ_TOOLS, "tool_choice": "auto", "max_tokens": 2048})
+            data = llm.groq_chat({"messages": msgs, "tools": GROQ_TOOLS, "tool_choice": "auto", "max_tokens": 900})
         except llm.Unavailable as e:
-            if step == 0:
+            if not found_any:
                 raise _Unavailable(str(e)) from e
-            yield _event(type="error", message="The AI service stopped responding mid-task. Please try again.")
+            text, src = _finish_with_backup(message, history, found, exclude="groq")
+            yield _event(type="notice", text=f"Groq hit its free-tier limit mid-task; {AI_NAMES.get(src, 'the backup')} wrote the answer from the tool results."
+                         if src in AI_NAMES else "Live AI hit its free-tier limit mid-task, so this answer is put together from the tool results.")
+            yield _event(type="answer", text=text)
+            yield _event(type="usage", **usage)
             return
         u = data.get("usage") or {}
         usage["input"] += u.get("prompt_tokens", 0) or 0
         usage["output"] += u.get("completion_tokens", 0) or 0
         msg = data["choices"][0]["message"]
+        if msg.get("reasoning"):
+            yield _event(type="thought", text=str(msg["reasoning"]).strip()[:1200])
         calls = msg.get("tool_calls") or []
         if calls:
             msgs.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+            found_any = True
             for c in calls:
                 try:
                     args = json.loads(c["function"].get("arguments") or "{}")
@@ -1090,7 +1172,9 @@ def _groq_run(message: str, history: list[dict], session_id: str) -> Iterator[st
                     args = {}
                 out: list[dict] = []
                 yield from _tool_events(c["function"]["name"], args, c["id"], session_id, out)
-                msgs.append({"role": "tool", "tool_call_id": c["id"], "content": out[0]["content"]})
+                res = json.loads(out[0]["content"])
+                found.append((c["function"]["name"], res, bool(out[0].get("is_error"))))
+                msgs.append({"role": "tool", "tool_call_id": c["id"], "content": json.dumps(_compact(res), ensure_ascii=False, default=str)})
             continue
         yield _event(type="answer", text=(msg.get("content") or "").strip() or "Done.")
         break
@@ -1107,27 +1191,39 @@ def provider() -> tuple[str, str | None]:
 
 
 def run(message: str, history: list[dict] | None = None, session_id: str = "") -> Iterator[str]:
-    """Yields NDJSON events: start, thought, notice, tool_call, tool_result, answer, usage, error, done."""
+    """Yields NDJSON events: start, thought, notice, tool_call, tool_result, answer, usage, error, done.
+    Tries each live AI provider in turn (e.g. Gemini, then Groq); the offline planner is the last resort."""
     message = message.strip()[:MAX_MESSAGE_CHARS]
     history = history or []
     t0 = time.perf_counter()
-    mode, model = provider()
-    yield _event(type="start", mode=mode, model=model)
+    providers = llm.chain()
+    mode = "offline"
+    runners = {"claude": _claude_run, "gemini": _gemini_run, "groq": _groq_run}
     try:
-        if mode == "offline":
-            yield from _offline_run(message, history, session_id)
-        else:
+        for i, p in enumerate(providers):
+            mode = p
+            yield _event(type="start", mode=p, model=llm.model_for(p))
             try:
-                yield from {"claude": _claude_run, "gemini": _gemini_run, "groq": _groq_run}[mode](message, history, session_id)
+                yield from runners[p](message, history, session_id)
+                break
             except _Unavailable as e:
-                log.warning("%s unavailable (%s); using the offline planner", mode, e)
-                mode = "offline"
-                yield _event(type="notice", text="The AI model is unavailable right now, so demo mode (rule-based planner) is answering.")
-                yield from _offline_run(message, history, session_id)
+                log.warning("%s unavailable (%s)", p, e)
+                if i + 1 < len(providers):
+                    yield _event(type="notice", text=f"{AI_NAMES[p]} is busy right now (free-tier limit), so {AI_NAMES[providers[i + 1]]} took over.")
+        else:
+            mode = "offline"
+            yield _event(type="start", mode="offline", model=None)
+            if providers:
+                yield _event(type="notice", text="Live AI unavailable right now (every AI provider hit its free-tier limit). "
+                                                 "This reply comes from the offline backup planner, using the same real data.")
+            yield from _offline_run(message, history, session_id, fallback=bool(providers))
     except Exception:  # never leave the UI hanging
         log.exception("agent run failed")
         yield _event(type="error", message="Something went wrong while working on that. Please try again.")
     yield _event(type="done", mode=mode, seconds=round(time.perf_counter() - t0, 2))
+
+
+AI_NAMES = {"gemini": "Gemini", "groq": "Groq", "claude": "Claude"}
 
 
 def confirm_visit(vid: str) -> dict | None:

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowUp, Bookmark, Brain, Building2, CalendarCheck, Calculator, Check, ChevronDown, CircleAlert, Copy,
+  ArrowUp, Bookmark, Brain, MessageSquare, Trash2, CloudOff, Building2, CalendarCheck, Calculator, Check, ChevronDown, CircleAlert, Copy,
   Gauge, Home, Info, Landmark, Loader2, Map as MapIcon, Palette, RotateCcw, Scale, Search, Sparkles, Square, SquarePen,
   TrendingUp, Wallet, Wrench, ListChecks, Zap,
 } from 'lucide-react'
@@ -30,15 +30,35 @@ const STARTERS = [
   { icon: CalendarCheck, title: 'Find and book', text: 'Find the best value villa and book a visit for this Saturday.' },
 ]
 
+type Chat = { id: string; title: string; updated: number; turns: Turn[] }
+const STORE = 'nv-agent-chats'
+const loadChats = (): Chat[] => { try { return JSON.parse(localStorage.getItem(STORE) ?? '[]') } catch { return [] } }
+const saveChats = (c: Chat[]) => { try { localStorage.setItem(STORE, JSON.stringify(c.slice(0, 25))) } catch { /* storage full: history is a convenience */ } }
+const newId = () => Math.random().toString(36).slice(2, 10)
+
+/** What the agent showed in a turn, so the model remembers earlier results ("these", "the second one"). */
+function shownNote(t: AgentTurn): string {
+  const homes = new Map<string, string>()
+  for (const i of t.items) {
+    if (i.kind !== 'step' || i.step.status !== 'ok') continue
+    const d = i.step.data
+    const list: HomeCard[] = d?.homes ?? (d?.unit ? [d.unit] : d?.id ? [d] : [])
+    for (const h of list.slice(0, 5)) if (h?.id) homes.set(h.id, `${h.name} (${h.id}) ${h.price ?? ''}`.trim())
+  }
+  return homes.size ? `\n[Homes shown: ${[...homes.values()].join('; ')}]` : ''
+}
+
 const time = (t: number) => new Date(t).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })
 
 export default function Agent() {
   useTitle('Noor Vista AI Agent')
   const [turns, setTurns] = useState<Turn[]>([])
+  const [chats, setChats] = useState<Chat[]>(loadChats)
+  const [chatId, setChatId] = useState(newId)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [tools, setTools] = useState<ToolInfo[]>([])
-  const [mode, setMode] = useState<{ mode: string; model: string } | null | undefined>(undefined)
+  const [mode, setMode] = useState<{ mode: string; model: string; chain?: string[] } | null | undefined>(undefined)
   const [shortlist, setShortlist] = useState<HomeCard[]>([])
   const abort = useRef<AbortController | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -46,13 +66,19 @@ export default function Agent() {
 
   useEffect(() => {
     let tries = 0
-    const load = () => agentTools().then((t) => { setTools(t.tools); setMode({ mode: t.mode, model: t.model }) })
+    const load = () => agentTools().then((t) => { setTools(t.tools); setMode({ mode: t.mode, model: t.model, chain: t.chain }) })
       .catch(() => { setMode(null); if (++tries < 20) timer = setTimeout(load, 3000) })  // the server may still be starting
     let timer: ReturnType<typeof setTimeout> | undefined
     void load()
     getShortlist().then(setShortlist)
     return () => clearTimeout(timer)
   }, [])
+  useEffect(() => { // save the conversation to the history sidebar once a reply is complete
+    if (busy || turns.length === 0) return
+    const first = turns.find((t) => t.role === 'user')
+    const title = first && first.role === 'user' ? first.text.slice(0, 60) : 'New chat'
+    setChats((cs) => { const next = [{ id: chatId, title, updated: Date.now(), turns }, ...cs.filter((c) => c.id !== chatId)]; saveChats(next); return next })
+  }, [busy, turns, chatId])
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' }) }, [turns])
   useEffect(() => { // grow the composer with its text
     const el = box.current
@@ -91,7 +117,7 @@ export default function Agent() {
   async function send(text: string, base: Turn[] = turns) {
     const msg = text.trim()
     if (!msg || busy) return
-    const history = base.flatMap((t): { role: 'user' | 'assistant'; content: string }[] => t.role === 'user' ? [{ role: 'user', content: t.text }] : t.answer ? [{ role: 'assistant', content: t.answer }] : [])
+    const history = base.flatMap((t): { role: 'user' | 'assistant'; content: string }[] => t.role === 'user' ? [{ role: 'user', content: t.text }] : t.answer ? [{ role: 'assistant', content: t.answer + shownNote(t) }] : [])
     const now = Date.now()
     setTurns([...base, { role: 'user', text: msg, at: now }, { role: 'agent', items: [], at: now, prompt: msg }])
     setInput('')
@@ -110,7 +136,12 @@ export default function Agent() {
   }
   const retry = () => { if (last?.role === 'agent') void send(last.prompt, turns.slice(0, -2)) }
   const submit = (e: FormEvent) => { e.preventDefault(); void send(input) }
-  const newChat = () => { abort.current?.abort(); setTurns([]); setInput(''); box.current?.focus() }
+  const newChat = () => { abort.current?.abort(); setTurns([]); setChatId(newId()); setInput(''); box.current?.focus() }
+  const openChat = (c: Chat) => { if (busy) return; setTurns(c.turns); setChatId(c.id) }
+  const deleteChat = (id: string) => {
+    setChats((cs) => { const next = cs.filter((c) => c.id !== id); saveChats(next); return next })
+    if (id === chatId) { setTurns([]); setChatId(newId()) }
+  }
   const live = mode && mode.mode !== 'offline'
 
   return (
@@ -123,6 +154,18 @@ export default function Agent() {
           </button>
         </div>
         <div className="flex-1 space-y-6 overflow-y-auto px-4 pb-4">
+          <section>
+            <h2 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Recent chats</h2>
+            {chats.length === 0
+              ? <p className="mt-2 px-1 text-xs text-zinc-500">Your conversations are saved here, in this browser.</p>
+              : <ul className="mt-2 space-y-0.5">{chats.map((c) => (
+                  <li key={c.id} className={`group flex items-center rounded-lg ${c.id === chatId ? 'bg-white/[0.07]' : 'hover:bg-white/5'}`}>
+                    <button type="button" onClick={() => openChat(c)} className="flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-xs text-zinc-300">
+                      <MessageSquare size={13} className="shrink-0 text-zinc-500" /><span className="truncate">{c.title}</span>
+                    </button>
+                    <button type="button" onClick={() => deleteChat(c.id)} aria-label={`Delete chat: ${c.title}`} className="mr-1 rounded p-1 text-zinc-600 opacity-0 transition hover:text-red-300 group-hover:opacity-100 focus:opacity-100"><Trash2 size={12} /></button>
+                  </li>))}</ul>}
+          </section>
           <section>
             <h2 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Shortlist</h2>
             {shortlist.length === 0
@@ -163,7 +206,7 @@ export default function Agent() {
             <h1 className="text-sm font-semibold text-white">Noor Vista AI Agent</h1>
             <p className="truncate text-xs text-zinc-400">
               {mode === undefined ? 'Connecting…' : mode === null ? 'Offline: the agent server is not running'
-                : live ? <>Online · plans with {aiName(mode.mode)} and calls {tools.length} real tools</> : <>Demo mode · no AI key, rule-based planner</>}
+                : live ? <>Online · {aiName(mode.mode)}{mode.chain && mode.chain.length > 1 ? ` with ${mode.chain.slice(1).map(aiName).join(', ')} backup` : ''} · {tools.length} real tools</> : <>Demo mode · no AI key, rule-based planner</>}
             </p>
           </div>
           <button type="button" onClick={newChat} className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-zinc-300 hover:text-white lg:hidden"><SquarePen size={13} /> New</button>
@@ -174,7 +217,7 @@ export default function Agent() {
             {turns.length === 0 && <Welcome onPick={(t) => void send(t)} live={!!live} />}
             {turns.map((t, i) => t.role === 'user'
               ? <UserBubble key={i} text={t.text} at={t.at} />
-              : <AgentReply key={i} turn={t} live={busy && i === turns.length - 1} last={i === turns.length - 1 && !busy}
+              : <AgentReply key={i} turn={t} live={busy && i === turns.length - 1} last={i === turns.length - 1 && !busy} aiConfigured={!!live}
                   onRetry={retry} onFollow={(q) => void send(q)} />)}
           </div>
         </div>
@@ -220,13 +263,13 @@ function Welcome({ onPick, live }: { onPick: (t: string) => void; live: boolean 
 function UserBubble({ text, at }: { text: string; at: number }) {
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-end">
-      <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-gold/90 px-4 py-2.5 text-sm text-ink">{text}</p>
+      <p className="max-w-[85%] whitespace-pre-wrap rounded-3xl bg-white/[0.08] px-4 py-2.5 text-[15px] text-zinc-100">{text}</p>
       <span className="mt-1 text-[10px] text-zinc-600">{time(at)}</span>
     </motion.div>
   )
 }
 
-function AgentReply({ turn, live, last, onRetry, onFollow }: { turn: AgentTurn; live: boolean; last: boolean; onRetry: () => void; onFollow: (q: string) => void }) {
+function AgentReply({ turn, live, last, aiConfigured, onRetry, onFollow }: { turn: AgentTurn; live: boolean; last: boolean; aiConfigured: boolean; onRetry: () => void; onFollow: (q: string) => void }) {
   const steps = turn.items.flatMap((i) => i.kind === 'step' ? [i.step] : [])
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -241,29 +284,31 @@ function AgentReply({ turn, live, last, onRetry, onFollow }: { turn: AgentTurn; 
       <div className="min-w-0 flex-1 space-y-3">
         <p className="flex items-center gap-2 text-xs"><span className="font-semibold text-white">Noor Vista Agent</span><span className="text-zinc-600">{time(turn.at)}</span></p>
 
-        {(steps.length > 0 || (thinking && turn.items.length > 0)) && (
-          <div className="rounded-xl border border-line bg-panel/70">
+        {(steps.length > 0 || turn.items.length > 0) && (
+          <div>
             <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-400 hover:text-white">
-              {thinking ? <Loader2 size={13} className="animate-spin text-gold" /> : <Check size={13} className="text-emerald-400" />}
-              <span className="min-w-0 flex-1 truncate">
-                {thinking ? `${current?.label ?? 'Thinking'}…` : `Used ${steps.length} tool${steps.length === 1 ? '' : 's'}: ${[...new Set(steps.map((s) => s.label))].join(', ')}`}
+              className="group inline-flex max-w-full items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300">
+              {thinking ? <Loader2 size={12} className="animate-spin text-gold" /> : <Brain size={12} />}
+              <span className={`truncate ${thinking ? 'shimmer' : ''}`}>
+                {thinking ? `${current?.label ?? 'Thinking'}…`
+                  : `Thought for ${turn.seconds !== undefined ? `${Math.max(1, Math.round(turn.seconds))}s` : 'a moment'}${steps.length ? ` · ${steps.length} tool${steps.length === 1 ? '' : 's'}` : ''}`}
               </span>
-              {turn.seconds !== undefined && <span className="hidden text-[10px] text-zinc-500 sm:inline">{turn.seconds}s{turn.mode === 'offline' ? ' · demo' : ''}</span>}
-              <ChevronDown size={14} className={`shrink-0 transition ${open ? 'rotate-180' : ''}`} />
+              <ChevronDown size={12} className={`shrink-0 transition ${open ? 'rotate-180' : ''}`} />
             </button>
             <AnimatePresence initial={false}>
               {open && (
                 <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                  className="overflow-hidden border-t border-line px-3 py-2">
+                  className="mt-2 ml-1.5 overflow-hidden border-l border-line pl-4">
                   {turn.items.map((it, k) => <TraceItem key={k} item={it} />)}
-                  {turn.tokens ? <li className="pt-1 text-[10px] text-zinc-600">{turn.mode && turn.mode !== 'offline' ? `${aiName(turn.mode)} · ` : ''}{turn.tokens.toLocaleString()} tokens</li> : null}
+                  <li className="py-1 text-[10px] text-zinc-600">{turn.mode === 'offline' ? 'Offline planner' : turn.mode ? `${aiName(turn.mode)}${turn.model ? ` (${turn.model})` : ''}` : ''}{turn.tokens ? ` · ${turn.tokens.toLocaleString()} tokens` : ''}</li>
                 </motion.ol>
               )}
             </AnimatePresence>
           </div>
         )}
-
+        {turn.mode === 'offline' && aiConfigured && turn.answer && (
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[11px] text-amber-200"><CloudOff size={12} /> Live AI unavailable · offline backup answered with real data</p>
+        )}
         {thinking && steps.length === 0 && <Typing />}
         {notices.length > 0 && turn.answer && <p className="flex items-start gap-2 text-[11px] text-amber-300/80"><Info size={12} className="mt-0.5 shrink-0" /> {notices[notices.length - 1]}</p>}
         {turn.answer && <Answer text={turn.answer} animate={last || live} />}

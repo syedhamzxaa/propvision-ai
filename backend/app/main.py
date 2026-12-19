@@ -246,7 +246,7 @@ def run_agent(body: AgentRequest):
 @app.get("/api/agent/tools")
 def agent_tools():
     mode, model = agent.provider()
-    return {"tools": agent.tool_catalog(), "mode": mode, "model": model}
+    return {"tools": agent.tool_catalog(), "mode": mode, "model": model, "chain": llm.chain()}
 
 
 @app.post("/api/agent/visits/{vid}/confirm")

@@ -25,7 +25,10 @@ from pathlib import Path
 log = logging.getLogger("propvision.llm")
 
 CLAUDE_MODEL = "claude-opus-5-5"
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODELS = [m.strip() for m in os.getenv(
+    "GROQ_MODELS", os.getenv("GROQ_MODEL", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b")).split(",") if m.strip()]
+GROQ_MODEL = GROQ_MODELS[0]
+_groq_blocked: dict[str, float] = {}
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 # Tried in order. The free tier caps requests per model per day, so when one model is out of
@@ -75,7 +78,29 @@ def gemini_model() -> str | None:
 
 
 def model_name() -> str | None:
-    return {"claude": CLAUDE_MODEL, "groq": GROQ_MODEL, "gemini": gemini_model() or GEMINI_MODELS[0]}.get(provider())
+    return model_for(provider())
+
+
+def model_for(p: str) -> str | None:
+    return {"claude": CLAUDE_MODEL, "groq": groq_model() or GROQ_MODELS[0], "gemini": gemini_model() or GEMINI_MODELS[0]}.get(p)
+
+
+def chain() -> list[str]:
+    """Live providers to try, in order: the chosen one first, then every other provider that has a key.
+    With GEMINI_API_KEY and GROQ_API_KEY both set, Groq backs up Gemini (or the other way round)."""
+    first = provider()
+    if first == "demo":
+        return []
+    out = [first]
+    for p, k in (("gemini", "GEMINI_API_KEY"), ("groq", "GROQ_API_KEY"), ("claude", "ANTHROPIC_API_KEY")):
+        if p not in out and _key(k) and os.getenv("LLM_PROVIDER", "").strip().lower() not in ("demo", "off", "none"):
+            out.append(p)
+    return out
+
+
+def groq_model() -> str | None:
+    now = time.time()
+    return next((m for m in GROQ_MODELS if _groq_blocked.get(m, 0) <= now), None)
 
 
 def label() -> str:
@@ -86,7 +111,7 @@ def label() -> str:
 # ---------------------------------------------------------------- HTTP
 def _post(url: str, body: dict, headers: dict, timeout: float) -> dict:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", **headers})
+                                 headers={"Content-Type": "application/json", "User-Agent": "propvision-demo/1.0", **headers})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
@@ -139,16 +164,40 @@ def gemini_generate(body: dict, timeout: float = 45, prepare=None) -> tuple[dict
 
 
 def groq_chat(body: dict, timeout: float = 45) -> dict:
+    """Chat completion on the first Groq model with capacity left (falls through on 429 / model errors)."""
     key = _key("GROQ_API_KEY")
     if not key:
         raise Unavailable("no GROQ_API_KEY")
-    try:
-        return _post(GROQ_URL, {"model": GROQ_MODEL, **body}, {"Authorization": f"Bearer {key}"}, timeout)
-    except urllib.error.HTTPError as e:
-        log.warning("Groq HTTP %s: %s", e.code, e.read()[:300].decode(errors="replace"))
-        raise Unavailable(f"Groq HTTP {e.code}") from e
-    except (urllib.error.URLError, TimeoutError) as e:
-        raise Unavailable(f"Groq unreachable: {e}") from e
+    while (model := groq_model()):
+        for attempt in (1, 2):
+            try:
+                data = _post(GROQ_URL, {"model": model, **body}, {"Authorization": f"Bearer {key}"}, timeout)
+                data["_model"] = model
+                return data
+            except urllib.error.HTTPError as e:
+                raw = e.read()[:400].decode(errors="replace")
+                if e.code in (401, 403):
+                    log.warning("Groq HTTP %s: %s", e.code, raw)
+                    raise Unavailable(f"Groq HTTP {e.code} (check GROQ_API_KEY)") from e
+                if e.code == 400 and "tool_use_failed" in raw and attempt == 1:
+                    continue  # the model produced a malformed tool call: ask again once
+                wait = 60.0
+                if e.code == 429:
+                    try:
+                        wait = float(e.headers.get("retry-after") or 60)
+                    except ValueError:
+                        pass
+                    if wait <= 8 and attempt == 1:
+                        time.sleep(wait + 0.3)
+                        continue
+                log.warning("Groq %s HTTP %s (%s); trying the next model", model, e.code, raw[:200])
+                _groq_blocked[model] = time.time() + max(wait, 30)
+                break
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                log.warning("Groq %s unreachable: %s", model, e)
+                _groq_blocked[model] = time.time() + 60
+                break
+    raise Unavailable("no Groq model is available right now")
 
 
 # ---------------------------------------------------------------- images
@@ -170,10 +219,19 @@ def text(system: str, user: str, max_tokens: int = 1500, image: tuple[str, bytes
          history: list[dict] | None = None) -> tuple[str | None, str]:
     """One short answer from the configured model. Returns (text or None, source).
     source is 'gemini' | 'claude' | 'groq', or 'offline' when no model answered (the caller then uses rules)."""
-    p = provider()
     turns = [t for t in (history or []) if t.get("role") in ("user", "assistant") and isinstance(t.get("content"), str)]
     while turns and turns[0]["role"] != "user":
         turns.pop(0)
+    for p in chain():
+        if image and p == "groq":
+            continue  # Groq's models here read text only; a photo task needs Gemini or Claude
+        out, src = _text_one(p, system, user, max_tokens, image, turns)
+        if out:
+            return out, src
+    return None, "offline"
+
+
+def _text_one(p: str, system: str, user: str, max_tokens: int, image, turns: list[dict]) -> tuple[str | None, str]:
     try:
         if p == "gemini":
             parts: list[dict] = []
@@ -190,7 +248,7 @@ def text(system: str, user: str, max_tokens: int = 1500, image: tuple[str, bytes
         if p == "groq":
             msgs = [{"role": "system", "content": system}, *({"role": t["role"], "content": t["content"][:3000]} for t in turns),
                     {"role": "user", "content": user}]
-            data = groq_chat({"messages": msgs, "max_tokens": max_tokens})
+            data = groq_chat({"messages": msgs, "max_tokens": min(max_tokens + 800, 2000)})
             out = (data["choices"][0]["message"].get("content") or "").strip()
             return (out or None), ("groq" if out else "offline")
         if p == "claude":
