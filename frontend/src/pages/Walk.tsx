@@ -27,10 +27,15 @@ const WALK = {
   room: { width: 9, height: 3.6, depth: 13, eye: 1.55 },
   /** Depth range the photos are assumed to span (metres): nearest furniture … far wall. */
   depth: { near: 3, far: 14 },
-  /** Mesh is cut where neighbouring depths differ by more than this (log-metres). */
-  tear: 0.05,
+  /**
+   * How much of the AI depth is used (0 = flat room box, 1 = full depth). Full depth makes furniture
+   * pop off the walls and float; a little keeps it attached to the floor and walls without the box stretch.
+   */
+  relief: 0.3,
+  /** Mesh is cut where neighbouring depths differ by more than this (log-metres); off, so nothing floats. */
+  tear: 99,
   /** Stepping back shows past the photo's bottom edge, so back is kept short. */
-  move: { side: 0.7, forward: 0.8, back: 0.1, up: 0.3, down: 0.4 },
+  move: { side: 0.5, forward: 0.7, back: 0.1, up: 0.2, down: 0.3 },
   /** Beyond ~18° the view runs past the photo's edge (the dark smear), so turning stops there. */
   look: { yaw: 18, pitchUp: 10, pitchDown: 10 },
   /** Camera vertical FOV; ~50 matches an 80° wide 16:9 photo, so the start view is the photo itself. */
@@ -174,7 +179,11 @@ function buildDepthGeometry(depth: { w: number; h: number; d: Float32Array }, as
       const k = j * (GX + 1) + i
       const u = i / GX
       const v = j / GY
-      const z = zOf(u, v)
+      const dx = Math.abs((u - 0.5) * 2 * tanX)
+      const dy = (v - 0.5) * 2 * tanY
+      const { width, height, depth: roomDepth, eye } = WALK.room
+      const boxZ = Math.min(dx > 1e-4 ? width / 2 / dx : 1e9, dy < -1e-4 ? eye / -dy : dy > 1e-4 ? (height - eye) / dy : 1e9, roomDepth)
+      const z = Math.exp((1 - WALK.relief) * Math.log(boxZ) + WALK.relief * Math.log(zOf(u, v)))
       logZ[k] = Math.log(z)
       pos.set([(u - 0.5) * 2 * tanX * z, (v - 0.5) * 2 * tanY * z, -z], k * 3)
       uv.set([u, v], k * 2)
