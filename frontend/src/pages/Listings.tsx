@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, BedDouble, Building2, Maximize, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
+import { CardSkeletons, ErrorBox, SampleBadge } from '../components/ui'
 import { formatPKR } from '../lib/api'
 import { bedsLabel, fetchSociety, fetchUnits, interiorRooms, STATUS_STYLE, type Unit } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
 import { AI_LABEL } from '../lib/visuals'
+import { useTitle } from '../lib/useTitle'
 
 type Option = { label: string; value: string }
 
@@ -45,6 +46,7 @@ const PAGE = 24
 type ListedUnit = Unit & { building_name: string }
 
 export default function Listings() {
+  useTitle('Every home in Noor Vista')
   const [params, setParams] = useSearchParams()
   const key = params.toString()
   const { data, error, loading } = useAsync(() => fetchUnits(new URLSearchParams(key)), [key])
@@ -138,7 +140,7 @@ export default function Listings() {
       </div>
 
       <div className="mt-8">
-        {loading && !data && <Spinner label="Finding homes…" />}
+        {loading && !data && <CardSkeletons />}
         {error && <ErrorBox message={error} />}
         {!error && data && (
           <>

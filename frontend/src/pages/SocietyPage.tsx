@@ -7,6 +7,7 @@ import { formatPKR } from '../lib/api'
 import { SOCIETY_IMAGES, type Society } from '../lib/society'
 import { AI_LABEL } from '../lib/visuals'
 import SocietyExplorer, { enterBuilding } from '../society/SocietyExplorer'
+import { useTitle } from '../lib/useTitle'
 
 type Sort = 'map' | 'price' | 'price-desc' | 'free'
 
@@ -22,6 +23,7 @@ const LIFE = [
 ]
 
 export default function SocietyPage() {
+  useTitle('Noor Vista Enclave')
   const navigate = useNavigate()
   const [hovered, setHovered] = useState<string | null>(null)
   const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem('nv-sidebar') !== 'closed')

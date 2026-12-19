@@ -12,10 +12,12 @@ import { ButtonLink, ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import AskAI from '../components/AskAI'
 import { capitalize, fetchProperty, formatPKR, type Property } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
+import { useTitle } from '../lib/useTitle'
 
 export default function PropertyDetail() {
   const { id = '' } = useParams()
   const { data: p, error, loading } = useAsync(() => fetchProperty(id), [id])
+  useTitle(p?.name)
 
   if (loading) return <Spinner label="Loading property…" />
   if (error) return <div className="mx-auto max-w-3xl px-5 py-16"><ErrorBox message={error} /></div>

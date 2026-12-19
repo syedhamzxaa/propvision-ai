@@ -31,7 +31,7 @@ const COLS = [
 
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-panel/60">
+    <footer className="mt-12 border-t border-line bg-panel/60">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 py-12 sm:gap-10 sm:py-14 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Logo />
@@ -42,10 +42,10 @@ export default function Footer() {
         {COLS.map((c) => (
           <div key={c.title}>
             <p className="text-sm font-semibold text-white">{c.title}</p>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-3 space-y-0.5">
               {c.links.map((l) => (
                 <li key={l.label}>
-                  <Link to={l.to} className="text-sm text-zinc-400 transition hover:text-gold">
+                  <Link to={l.to} className="inline-block py-1.5 text-sm text-zinc-400 transition hover:text-gold">
                     {l.label}
                   </Link>
                 </li>
@@ -54,8 +54,20 @@ export default function Footer() {
           </div>
         ))}
       </div>
-      <div className="border-t border-line px-5 py-5 text-center text-xs text-zinc-500">
-        Hackathon prototype · Noor Vista Enclave is a fictional sample society. Homes, prices and images are for demonstration only.
+      <div className="mx-auto max-w-7xl px-5 pb-10">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-gold/20 bg-gradient-to-r from-gold/10 to-transparent p-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="font-display text-2xl text-white">See it for yourself</p>
+            <p className="mt-1 text-sm text-zinc-400">Take the society tour, then walk into any home.</p>
+          </div>
+          <Link to="/society" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">Explore Noor Vista</Link>
+        </div>
+      </div>
+      <div className="border-t border-line">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+          <span>© 2026 PropVision AI · Hackathon prototype</span>
+          <span>Noor Vista Enclave is a fictional sample society. Homes, prices and images (AI-generated) are for demonstration only.</span>
+        </div>
       </div>
     </footer>
   )

@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Keyboard, Map as Ma
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AI_LABEL, interiorSet, WALK_SETS, type Room } from '../lib/visuals'
 import { HOUSE_PLANS, roomPath, type Door } from '../lib/houseplan'
+import { useTitle } from '../lib/useTitle'
 
 /**
  * "Explore inside": look around flat (non-360°) interior photos, room by room.
@@ -163,7 +164,7 @@ function Scene({ room, pose, hots, onReady }: { room: Room; pose: React.RefObjec
     // place the doorway arrows on their doors
     const v = new THREE.Vector3()
     for (const h of hots.current) {
-      if (!h.el) continue
+      if (!h?.el) continue
       if (h.at[1] >= 80) { h.on = true; continue }
       v.set((h.at[0] / 100 - 0.5) * 2 * tanX, (0.5 - h.at[1] / 100) * 2 * (tanX / WALK.photoAspect), -1).project(cam)
       h.sx = (v.x + 1) / 2 * size.width
@@ -228,7 +229,9 @@ export default function Walk() {
   const [ready, setReady] = useState(false)
   const [locked, setLocked] = useState(false)
   const [help, setHelp] = useState(true)
-  const [mapOpen, setMapOpen] = useState(true)
+  // phones: rooms panel starts closed and doorways show as a row of buttons instead of on the photo
+  const [narrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches)
+  const [mapOpen, setMapOpen] = useState(!narrow)
   const pose = useRef<Pose>({ yaw: 0, pitch: -3, fov: WALK.fov.start, dYaw: 0, dPitch: 0, free: false, reserve: 0 })
   const plan = HOUSE_PLANS[set]
   const hots = useRef<Hot[]>([])
@@ -245,6 +248,7 @@ export default function Walk() {
   const swipe = useRef({ acc: 0, until: 0, mid: null as { x: number; d: number } | null, done: false })
   const lastInput = useRef(0)
   const room = rooms[index]
+  useTitle(room ? `Explore inside · ${room.name}` : 'Explore inside')
   // keep doorway arrows clear of the open rooms panel (wide screens only)
   useEffect(() => { pose.current.reserve = mapOpen ? 232 : 0 }, [mapOpen])
   useEffect(() => { indexRef.current = index }, [index])
@@ -255,7 +259,7 @@ export default function Walk() {
       .filter((x) => x.to >= 0)
       .map((x) => ({ ...x, name: rooms[x.to].name }))
   }, [plan, room, rooms])
-  useEffect(() => { hots.current.length = doors.filter((d) => d.at[1] < 80).length }, [doors])
+  useEffect(() => { hots.current.length = narrow ? 0 : doors.filter((d) => d.at[1] < 80).length }, [doors, narrow])
   useEffect(() => {
     if (import.meta.env.DEV) Object.assign(window, { __walk: { pose: pose.current, limits: WALK } })
   }, [])
@@ -471,7 +475,7 @@ export default function Walk() {
           if (locked) {
             // looking with the mouse: clicking near a doorway arrow (the dot) walks through it
             const w = wrap.current!.clientWidth / 2, hgt = wrap.current!.clientHeight / 2
-            const near = hots.current.filter((h) => h.el && h.on && h.at[1] < 80).sort((a, b) => Math.hypot(a.sx - w, a.sy - hgt) - Math.hypot(b.sx - w, b.sy - hgt))[0]
+            const near = hots.current.filter((h) => h?.el && h.on && h.at[1] < 80).sort((a, b) => Math.hypot(a.sx - w, a.sy - hgt) - Math.hypot(b.sx - w, b.sy - hgt))[0]
             if (near && Math.hypot(near.sx - w, near.sy - hgt) < 90) glideTo(near.to)
           }
           if (!locked && matchMedia('(pointer: fine)').matches) wrap.current?.requestPointerLock?.()
@@ -532,7 +536,7 @@ export default function Walk() {
 
       {/* doorway arrows, placed on the doors by the scene each frame */}
       <div ref={hotLayer} className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-300">
-        {doors.filter((d) => d.at[1] < 80).map((d, k) => (
+        {!narrow && doors.filter((d) => d.at[1] < 80).map((d, k) => (
           <button
             key={`${room.id}-${d.to}`}
             ref={(el) => { hots.current[k] = { ...d, el, sx: 0, sy: 0, on: false } }}
@@ -549,7 +553,12 @@ export default function Walk() {
         ))}
       </div>
       {/* doors behind the camera: a back arrow at the bottom */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-24 flex justify-center gap-2 sm:bottom-8">
+      <div className="pointer-events-none absolute inset-x-0 bottom-24 flex flex-wrap justify-center gap-2 px-3 sm:bottom-8">
+        {narrow && doors.filter((d) => d.at[1] < 80).map((d) => (
+          <button key={d.to} onClick={() => glideTo(d.to)} className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-gold/70 bg-black/60 py-1.5 pr-3 pl-1.5 text-xs font-semibold text-white shadow-[0_0_18px_rgba(212,175,106,0.45)] backdrop-blur">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-gold text-ink"><ArrowUpRight size={12} /></span> {d.name}
+          </button>
+        ))}
         {doors.filter((d) => d.at[1] >= 80).map((d) => (
           <button key={d.to} onClick={() => glideTo(d.to)} className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur transition hover:border-gold hover:text-gold">
             <ArrowDown size={14} /> Back to {d.name}
@@ -579,7 +588,7 @@ export default function Walk() {
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={exit} className={btn}><X size={16} /> Exit</button>
-          <span className="rounded-xl border border-amber-400/40 bg-black/55 px-3 py-2 text-xs font-semibold text-amber-300 backdrop-blur">
+          <span className="max-w-[55vw] truncate rounded-xl border border-amber-400/40 bg-black/55 px-3 py-2 text-[10px] font-semibold text-amber-300 backdrop-blur sm:max-w-none sm:text-xs">
             Explore inside · {AI_LABEL}
           </span>
         </div>
@@ -605,7 +614,7 @@ export default function Walk() {
       {/* room name + prev/next */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-6">
         <AnimatePresence mode="wait">
-          <motion.p key={room.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="font-display text-4xl text-white drop-shadow-lg sm:text-6xl">
+          <motion.p key={room.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="font-display text-3xl text-white drop-shadow-lg sm:text-6xl">
             {room.name}
           </motion.p>
         </AnimatePresence>

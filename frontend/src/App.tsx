@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import { Spinner } from './components/ui'
+import { motion } from 'framer-motion'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 
@@ -37,14 +37,30 @@ function ScrollManager() {
   return null
 }
 
+/** Shown while a page's code loads: the logo, breathing. */
+function PageLoader() {
+  return (
+    <div className="grid min-h-[70svh] place-items-center">
+      <div className="flex flex-col items-center gap-4">
+        <span className="grid h-12 w-12 animate-pulse place-items-center rounded-xl bg-gradient-to-br from-[#e6c487] to-[#b8863b] font-display text-xl font-bold text-ink">PV</span>
+        <span className="h-0.5 w-24 overflow-hidden rounded bg-white/10"><span className="block h-full w-1/3 animate-[loadbar_1.1s_ease-in-out_infinite] bg-gold" /></span>
+      </div>
+      <style>{'@keyframes loadbar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}'}</style>
+    </div>
+  )
+}
+
 export default function App() {
-  const immersive = /^\/(tour|walk)\//.test(useLocation().pathname)
+  const { pathname } = useLocation()
+  const immersive = /^\/(tour|walk)\//.test(pathname)
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollManager />
       {!immersive && <Navbar />}
       <main className="flex-1">
-        <Suspense fallback={<Spinner label="Loading…" />}>
+        <Suspense fallback={<PageLoader />}>
+          {/* each page fades in, so moving between pages feels like one app */}
+          <motion.div key={pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/listings" element={<Listings />} />
@@ -56,6 +72,7 @@ export default function App() {
             <Route path="/walk/:set" element={<Walk />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </motion.div>
         </Suspense>
       </main>
       {!immersive && <Footer />}

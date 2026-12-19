@@ -1,6 +1,8 @@
 import { ButtonLink } from '../components/ui'
+import { useTitle } from '../lib/useTitle'
 
 export default function NotFound() {
+  useTitle('Page not found')
   return (
     <div className="mx-auto max-w-xl px-5 py-32 text-center">
       <p className="text-6xl font-semibold text-gold">404</p>

@@ -8,12 +8,14 @@ import { formatPKR } from '../lib/api'
 import { bedsLabel, fetchBuilding, STATUS_STYLE, type Unit } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
 import { AI_LABEL, backdrop, expandHotspots, fetchHotspotFile, fetchHotspots, type Hotspot, type HotspotFile } from '../lib/visuals'
+import { useTitle } from '../lib/useTitle'
 
 /** Building view: its front image with floor/window hotspots (where traced) and every unit by floor. */
 export default function SocietyBuilding() {
   const { buildingId = '' } = useParams()
   const navigate = useNavigate()
   const { data: b, error, loading } = useAsync(() => fetchBuilding(buildingId), [buildingId])
+  useTitle(b?.name)
   const [file, setFile] = useState<HotspotFile | null>(null)
   const [ratio, setRatio] = useState(0.88)
   const [active, setActive] = useState<string | null>(null) // unit id

@@ -10,6 +10,7 @@ import { bedsLabel, fetchUnit, interiorRooms } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
 import { AI_LABEL, WALK_SETS } from '../lib/visuals'
 import { fetchSceneViews } from '../society/SocietyExplorer'
+import { useTitle } from '../lib/useTitle'
 
 const STATUS_BADGE = {
   available: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/40',
@@ -40,6 +41,7 @@ function SocietyLocator({ buildingId }: { buildingId: string }) {
 export default function SocietyUnit() {
   const { unitId = '' } = useParams()
   const { data: u, error, loading } = useAsync(() => fetchUnit(unitId), [unitId])
+  useTitle(u ? `${u.floor ? `Residence ${u.floor}${u.unit}` : `Villa ${u.unit.slice(1)}`} · ${u.building.name}` : null)
   const [gallery, setGallery] = useState<string | null>(null)
 
   if (loading) return <Spinner label="Loading residence…" />
@@ -64,8 +66,8 @@ export default function SocietyUnit() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-black/30 to-black/60" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-14">
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-            <Link to="/society" className="hover:text-gold">Noor Vista Enclave</Link> /
-            <Link to={`/society/${u.building_id}`} className="hover:text-gold">{u.building.name}</Link> /
+            <Link to="/society" className="py-1 hover:text-gold">Noor Vista Enclave</Link> /
+            <Link to={`/society/${u.building_id}`} className="py-1 hover:text-gold">{u.building.name}</Link> /
             <span className="text-white">{title}</span>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">

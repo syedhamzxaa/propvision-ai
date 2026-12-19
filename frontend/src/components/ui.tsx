@@ -46,6 +46,24 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
   )
 }
 
+/** Placeholder cards while a list loads. */
+export function CardSkeletons({ n = 6, ratio = 'aspect-[4/3]' }: { n?: number; ratio?: string }) {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading">
+      {Array.from({ length: n }, (_, i) => (
+        <div key={i} className="overflow-hidden rounded-2xl border border-line bg-panel">
+          <div className={`${ratio} animate-pulse bg-white/[0.04]`} />
+          <div className="space-y-2.5 p-5">
+            <div className="h-3 w-1/3 animate-pulse rounded bg-white/[0.06]" />
+            <div className="h-5 w-2/3 animate-pulse rounded bg-white/[0.06]" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.05]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function ErrorBox({ message }: { message: string }) {
   return (
     <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-sm text-red-200">

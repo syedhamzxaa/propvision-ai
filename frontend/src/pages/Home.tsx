@@ -5,10 +5,10 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SearchBar from '../components/SearchBar'
-import { ButtonLink, ErrorBox, SectionHeading, Spinner } from '../components/ui'
+import { ButtonLink, CardSkeletons, ErrorBox, SectionHeading } from '../components/ui'
 import { formatPKR } from '../lib/api'
 import { fetchSociety } from '../lib/society'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAsync } from '../lib/useAsync'
 import SocietyExplorer from '../society/SocietyExplorer'
 import { AI_LABEL, interiorSet } from '../lib/visuals'
@@ -30,13 +30,21 @@ const AI_FEATURES = [
 ]
 
 const STEPS = [
-  { icon: Compass, title: 'Explore', text: 'Fly over the society and pick a building that suits you.' },
-  { icon: Building2, title: 'Choose a home', text: 'Tap a floor or window to see each residence, its size and price.' },
-  { icon: Box, title: 'Step inside', text: 'Walk through every room in a cinematic gallery, or explore inside.' },
-  { icon: Sparkles, title: 'Ask AI', text: 'Get instant answers before you ever book a visit.' },
+  { icon: Compass, title: 'Explore the society', text: 'Walk round Noor Vista from five angles, or take the guided tour.', to: '/society' },
+  { icon: Building2, title: 'Choose a building', text: 'Towers, courtyard blocks and villas, each with prices and availability.', to: '/listings' },
+  { icon: MousePointerClick, title: 'Pick a home', text: 'Tap a window or floor to open that residence, its size, view and price.', to: '/society/crest' },
+  { icon: Box, title: 'Explore inside', text: 'Walk room to room through doorways, with a floor plan to guide you.', to: '/walk/crest' },
+  { icon: Sparkles, title: 'Ask AI', text: 'Get plain answers about the home before you book a visit.', to: '/#ai' },
+]
+
+const PROBLEMS = [
+  { title: 'Endless site visits', text: 'Families drive across the city to see homes that were never right for them.' },
+  { title: 'Flat brochures', text: 'Floor plans and a few photos say little about light, views or how rooms connect.' },
+  { title: 'Questions nobody answers', text: 'Price per sqft, facilities, what is nearby: buyers wait days for simple answers.' },
 ]
 
 export default function Home() {
+  useEffect(() => { document.title = 'PropVision AI — Step inside before you visit' }, [])
   const [hovered, setHovered] = useState<string | null>(null)
   const { data: society, error, loading } = useAsync(() => fetchSociety(), [])
   const featured = society?.buildings ?? []
@@ -94,6 +102,46 @@ export default function Home() {
         <SearchBar />
       </section>
 
+      {/* STATS (sample data) */}
+      {society && (
+        <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-5">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+            {[
+              [String(society.buildings.length), 'buildings'],
+              [String(society.buildings.reduce((a, b) => a + b.total_units, 0)), 'homes to explore'],
+              [String(society.buildings.reduce((a, b) => a + b.available_units, 0)), 'available now'],
+              [formatPKR(Math.min(...society.buildings.map((b) => b.price_from))), 'starting price'],
+            ].map(([n, l]) => (
+              <div key={l} className="bg-panel px-5 py-6 text-center">
+                <p className="font-display text-3xl text-gold sm:text-4xl">{n}</p>
+                <p className="mt-1 text-xs tracking-wide text-zinc-400 uppercase">{l}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-[11px] text-zinc-600">Fictional sample data for demonstration</p>
+        </section>
+      )}
+
+      {/* THE PROBLEM */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5 sm:pt-20">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-end">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">Why PropVision</p>
+            <h2 className="font-display mt-2 text-4xl text-white sm:text-5xl">Buying a home shouldn’t be a leap of faith</h2>
+            <p className="mt-4 text-zinc-400">PropVision lets you see the society, the building and every room, and ask questions, from your phone, before a single visit.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {PROBLEMS.map((p, i) => (
+              <motion.div key={p.title} {...fade} transition={{ duration: 0.5, delay: i * 0.08 }} className="rounded-2xl border border-line bg-panel p-5">
+                <p className="font-display text-4xl text-gold/40">0{i + 1}</p>
+                <h3 className="mt-2 font-semibold text-white">{p.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{p.text}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* BUILDINGS */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-5 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -105,7 +153,7 @@ export default function Home() {
           <ButtonLink to="/listings" variant="ghost">Browse every home <ArrowRight size={16} /></ButtonLink>
         </div>
         <div className="mt-10">
-          {loading && <Spinner label="Loading the society…" />}
+          {loading && <CardSkeletons n={3} ratio="aspect-[4/5]" />}
           {error && <ErrorBox message={error} />}
           {!loading && !error && (
             <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
@@ -184,7 +232,7 @@ export default function Home() {
 
       {/* AI FEATURES */}
       <section id="ai" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-5 sm:py-16">
-        <SectionHeading eyebrow="AI assistant" title="Answers in seconds, not site visits" sub="Built to help first-time buyers, families and overseas Pakistanis make confident decisions." />
+        <SectionHeading eyebrow="AI assistant" title="Answers in seconds, not site visits" sub="Built to help first-time buyers, families and overseas Pakistanis make confident decisions. Open the assistant on any home page." />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {AI_FEATURES.map(({ icon: Icon, title, text }, i) => (
             <motion.div key={title} {...fade} transition={{ duration: 0.5, delay: i * 0.08 }} className="rounded-2xl border border-line bg-panel p-6">
@@ -194,19 +242,22 @@ export default function Home() {
             </motion.div>
           ))}
         </div>
+        <p className="mt-4 text-[11px] text-zinc-600">This prototype’s assistant runs in demo mode with sample answers until a live AI model is connected.</p>
       </section>
 
       {/* HOW IT WORKS */}
       <section id="how" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-5 sm:py-16">
-        <SectionHeading eyebrow="How it works" title="From search to shortlist in four steps" />
-        <div className="relative mt-14 grid gap-8 md:grid-cols-4">
+        <SectionHeading eyebrow="How it works" title="From the gate to the bedroom in five steps" />
+        <div className="relative mt-14 grid gap-8 sm:grid-cols-2 md:grid-cols-5">
           <div className="absolute top-6 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-transparent via-line to-transparent md:block" />
-          {STEPS.map(({ icon: Icon, title, text }, i) => (
+          {STEPS.map(({ icon: Icon, title, text, to }, i) => (
             <motion.div key={title} {...fade} transition={{ duration: 0.5, delay: i * 0.1 }} className="relative text-center">
-              <span className="relative mx-auto grid h-12 w-12 place-items-center rounded-full border border-gold/40 bg-ink text-gold"><Icon size={20} /></span>
-              <p className="mt-4 text-xs text-zinc-500">Step {i + 1}</p>
-              <h3 className="mt-1 font-semibold text-white">{title}</h3>
-              <p className="mt-2 text-sm text-zinc-400">{text}</p>
+              <Link to={to} className="group block rounded-2xl p-2 transition hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-gold">
+                <span className="relative mx-auto grid h-12 w-12 place-items-center rounded-full border border-gold/40 bg-ink text-gold transition group-hover:bg-gold group-hover:text-ink"><Icon size={20} /></span>
+                <p className="mt-4 text-xs text-zinc-500">Step {i + 1}</p>
+                <h3 className="mt-1 font-semibold text-white">{title}</h3>
+                <p className="mt-2 text-sm text-zinc-400">{text}</p>
+              </Link>
             </motion.div>
           ))}
         </div>
