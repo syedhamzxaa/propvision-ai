@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, BedDouble, ChevronLeft, ChevronRight, Maximize, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BedDouble, Box, ChevronLeft, ChevronRight, LayoutGrid, Maximize, Sparkles } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useFit } from '../components/BuildingViewer'
 import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
@@ -374,13 +374,20 @@ export default function SocietyBuilding() {
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
                 <p className="text-lg font-semibold text-gold">{formatPKR(activeUnit.price_pkr)}</p>
-                <button onClick={() => open(activeUnit)} className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-semibold text-ink transition hover:bg-[#e6c487]">
-                  Enter <ArrowRight size={13} />
-                </button>
+                <div className="flex gap-2">
+                  <Link to={`/home3d/${activeUnit.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-gold/60 px-3 py-2 text-xs font-semibold text-gold transition hover:bg-gold/10">
+                    <Box size={13} /> 3D walk
+                  </Link>
+                  <button onClick={() => open(activeUnit)} className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-semibold text-ink transition hover:bg-[#e6c487]">
+                    Enter <ArrowRight size={13} />
+                  </button>
+                </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+
+        <PlanTypes units={b.units} />
 
         <div className="flex-1 space-y-1 overflow-y-auto p-4 lg:max-h-none">
           {floors.map((f) => {
@@ -412,5 +419,23 @@ export default function SocietyBuilding() {
         </p>
       </aside>
     </motion.div>
+  )
+}
+
+/** One entry per home type in the building: its measured floor plan and the 3D walk-through built from it. */
+function PlanTypes({ units }: { units: Unit[] }) {
+  const types = [...new Map(units.map((u) => [`${u.bedrooms}-${u.area_sqft}`, u])).values()].sort((a, b) => a.area_sqft - b.area_sqft)
+  return (
+    <div className="border-b border-white/5 p-4">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.2em] text-gold uppercase"><LayoutGrid size={13} /> Floor plans &amp; 3D walk-through</p>
+      <div className="mt-2.5 grid gap-1.5">
+        {types.map((u) => (
+          <Link key={u.id} to={`/home3d/${u.id}`} className="group flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 transition hover:border-gold/50">
+            <span className="text-xs text-zinc-200"><span className="font-semibold text-white">{bedsLabel(u.bedrooms)}</span> · {u.area_sqft.toLocaleString()} sqft{u.floors && u.floors > 1 ? ` · ${u.floors} storeys` : ''}</span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gold">Plan &amp; 3D <ArrowRight size={12} className="transition group-hover:translate-x-0.5" /></span>
+          </Link>
+        ))}
+      </div>
+    </div>
   )
 }
