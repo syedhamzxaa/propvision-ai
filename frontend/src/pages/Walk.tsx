@@ -9,10 +9,12 @@ import { AI_LABEL, interiorSet, WALK_SETS, type Room } from '../lib/visuals'
 /**
  * WASD walk through flat (non-360°) interior photos, as 2.5D.
  *
- * Each photo is projected from its camera point onto a room-shaped box (back wall, side walls,
- * floor, ceiling), so moving the camera inside the box gives real parallax: the floor slides under
- * you, walls turn as you strafe. The further you move from the photo's camera point, the more the
- * box assumption shows (stretching), which is why movement and rotation are clamped by WALK below.
+ * Each photo has a per-pixel depth map (<room>-depth.png, made offline by scripts/interior_depth.py
+ * with Depth Anything V2). The photo is drawn on a mesh displaced by that depth, so furniture stands
+ * at its own distance and moves correctly as you walk. Where depth jumps (the edge of a chair in front
+ * of a wall) the mesh is cut, and the gap shows a room-shaped box projection of the same photo behind
+ * it instead of a rubber-sheet stretch. Movement and turning are still clamped (WALK) because a photo
+ * only shows what its camera saw.
  */
 
 const DEG = Math.PI / 180
@@ -22,9 +24,13 @@ const FADE_MS = 700
 const WALK = {
   /** Horizontal field of view the photos were taken with (AI renders are wide, ~75–85°). */
   photoFov: 80,
-  room: { width: 6.4, height: 3.2, depth: 7, eye: 1.55 },
-  /** Kept short: furniture is flat on the box walls, so it warps the further you move; stepping back shows past the photo's bottom edge. */
-  move: { side: 0.6, forward: 0.9, back: 0.1, up: 0.2, down: 0.3 },
+  room: { width: 9, height: 3.6, depth: 13, eye: 1.55 },
+  /** Depth range the photos are assumed to span (metres): nearest furniture … far wall. */
+  depth: { near: 3, far: 14 },
+  /** Mesh is cut where neighbouring depths differ by more than this (log-metres). */
+  tear: 0.05,
+  /** Stepping back shows past the photo's bottom edge, so back is kept short. */
+  move: { side: 0.7, forward: 0.8, back: 0.1, up: 0.3, down: 0.4 },
   /** Beyond ~18° the view runs past the photo's edge (the dark smear), so turning stops there. */
   look: { yaw: 18, pitchUp: 10, pitchDown: 10 },
   /** Camera vertical FOV; ~50 matches an 80° wide 16:9 photo, so the start view is the photo itself. */
@@ -98,22 +104,152 @@ function RoomBox({ tex, opacity, order }: { tex: THREE.Texture; opacity: number;
   return <mesh geometry={geo} material={mat} position={[0, height / 2 - eye, -(depth - 1.5) / 2]} renderOrder={order} />
 }
 
+const MESH_VERT = /* glsl */ `
+attribute float aTear;
+varying vec2 vUv;
+varying float vTear;
+void main() {
+  vUv = uv;
+  vTear = aTear;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`
+const MESH_FRAG = /* glsl */ `
+uniform sampler2D uMap;
+uniform float uOpacity;
+uniform float uTear;
+varying vec2 vUv;
+varying float vTear;
+void main() {
+  if (vTear > uTear) discard;
+  gl_FragColor = vec4(texture2D(uMap, vUv).rgb, uOpacity);
+  #include <colorspace_fragment>
+}`
+
+const depthCache = new Map<string, Promise<{ w: number; h: number; d: Float32Array } | null>>()
+/** Reads <room>-depth.png into a 0..1 array (1 = near). Null when a photo has no depth map. */
+function loadDepth(src: string) {
+  const url = src.replace(/\.jpg$/, '-depth.png')
+  let p = depthCache.get(url)
+  if (!p) {
+    p = new Promise((resolve) => {
+      const img = new Image()
+      img.onload = () => {
+        const c = document.createElement('canvas')
+        c.width = img.width
+        c.height = img.height
+        const ctx = c.getContext('2d', { willReadFrequently: true })!
+        ctx.drawImage(img, 0, 0)
+        const px = ctx.getImageData(0, 0, c.width, c.height).data
+        const d = new Float32Array(c.width * c.height)
+        for (let i = 0; i < d.length; i++) d[i] = px[i * 4] / 255
+        resolve({ w: c.width, h: c.height, d })
+      }
+      img.onerror = () => resolve(null)
+      img.src = url
+    })
+    depthCache.set(url, p)
+  }
+  return p
+}
+
+/** Grid mesh: each vertex sits along its pixel's camera ray, at the depth the model estimated. */
+function buildDepthGeometry(depth: { w: number; h: number; d: Float32Array }, aspect: number) {
+  const GX = 200
+  const GY = Math.round(GX / aspect)
+  const tanX = Math.tan((WALK.photoFov / 2) * DEG)
+  const tanY = tanX / aspect
+  const { near, far } = WALK.depth
+  const zOf = (u: number, v: number) => {
+    const x = Math.min(depth.w - 1, Math.round(u * (depth.w - 1)))
+    const y = Math.min(depth.h - 1, Math.round((1 - v) * (depth.h - 1)))
+    const disp = depth.d[y * depth.w + x]
+    return 1 / (disp * (1 / near - 1 / far) + 1 / far)
+  }
+  const n = (GX + 1) * (GY + 1)
+  const pos = new Float32Array(n * 3)
+  const uv = new Float32Array(n * 2)
+  const logZ = new Float32Array(n)
+  for (let j = 0; j <= GY; j++) {
+    for (let i = 0; i <= GX; i++) {
+      const k = j * (GX + 1) + i
+      const u = i / GX
+      const v = j / GY
+      const z = zOf(u, v)
+      logZ[k] = Math.log(z)
+      pos.set([(u - 0.5) * 2 * tanX * z, (v - 0.5) * 2 * tanY * z, -z], k * 3)
+      uv.set([u, v], k * 2)
+    }
+  }
+  const tear = new Float32Array(n)
+  for (let j = 0; j <= GY; j++) {
+    for (let i = 0; i <= GX; i++) {
+      const k = j * (GX + 1) + i
+      let m = 0
+      if (i < GX) m = Math.max(m, Math.abs(logZ[k] - logZ[k + 1]))
+      if (i > 0) m = Math.max(m, Math.abs(logZ[k] - logZ[k - 1]))
+      if (j < GY) m = Math.max(m, Math.abs(logZ[k] - logZ[k + GX + 1]))
+      if (j > 0) m = Math.max(m, Math.abs(logZ[k] - logZ[k - GX - 1]))
+      tear[k] = m
+    }
+  }
+  const idx = new Uint32Array(GX * GY * 6)
+  let t = 0
+  for (let j = 0; j < GY; j++) {
+    for (let i = 0; i < GX; i++) {
+      const a = j * (GX + 1) + i
+      const b = a + 1
+      const c = a + GX + 1
+      const d = c + 1
+      idx.set([a, b, d, a, d, c], t)
+      t += 6
+    }
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  geo.setAttribute('aTear', new THREE.BufferAttribute(tear, 1))
+  geo.setIndex(new THREE.BufferAttribute(idx, 1))
+  return geo
+}
+
+function DepthMesh({ tex, depth, opacity, order }: { tex: THREE.Texture; depth: { w: number; h: number; d: Float32Array }; opacity: number; order: number }) {
+  const img = tex.image as { width: number; height: number } | undefined
+  const aspect = img ? img.width / img.height : 16 / 9
+  const geo = useMemo(() => buildDepthGeometry(depth, aspect), [depth, aspect])
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { uMap: { value: tex }, uOpacity: { value: 1 }, uTear: { value: WALK.tear } },
+        vertexShader: MESH_VERT,
+        fragmentShader: MESH_FRAG,
+        transparent: true,
+      }),
+    [tex],
+  )
+  mat.uniforms.uOpacity.value = opacity
+  // While fading in, ignore the other room's depth so the crossfade is clean.
+  mat.depthTest = opacity >= 1
+  useEffect(() => () => { geo.dispose(); mat.dispose() }, [geo, mat])
+  return <mesh geometry={geo} material={mat} renderOrder={order} frustumCulled={false} />
+}
+
 interface Pose { x: number; y: number; z: number; yaw: number; pitch: number; fov: number }
 
 function Scene({ room, pose, onReady }: { room: Room; pose: React.RefObject<Pose>; onReady: () => void }) {
   const { gl, camera } = useThree()
-  const [cur, setCur] = useState<{ src: string; tex: THREE.Texture } | null>(null)
-  const [prev, setPrev] = useState<{ src: string; tex: THREE.Texture } | null>(null)
+  type Loaded = { src: string; tex: THREE.Texture; depth: { w: number; h: number; d: Float32Array } | null }
+  const [cur, setCur] = useState<Loaded | null>(null)
+  const [prev, setPrev] = useState<Loaded | null>(null)
   const [fade, setFade] = useState(1)
   const fadeStart = useRef(0)
   const curRef = useRef(cur)
 
   useEffect(() => {
     let alive = true
-    loadTex(room.src, gl).then((tex) => {
+    Promise.all([loadTex(room.src, gl), loadDepth(room.src)]).then(([tex, depth]) => {
       if (!alive) return
       setPrev(curRef.current)
-      curRef.current = { src: room.src, tex }
+      curRef.current = { src: room.src, tex, depth }
       setCur(curRef.current)
       fadeStart.current = performance.now()
       setFade(0)
@@ -134,8 +270,11 @@ function Scene({ room, pose, onReady }: { room: Room; pose: React.RefObject<Pose
   if (!cur) return null
   return (
     <>
+      {/* the box fills the gaps where the depth mesh is cut at furniture edges */}
       {prev && fade < 1 && <RoomBox key={prev.src} tex={prev.tex} opacity={1} order={0} />}
-      <RoomBox key={cur.src} tex={cur.tex} opacity={prev ? fade : 1} order={1} />
+      {prev && fade < 1 && prev.depth && <DepthMesh key={`${prev.src}-d`} tex={prev.tex} depth={prev.depth} opacity={1} order={1} />}
+      <RoomBox key={cur.src} tex={cur.tex} opacity={prev ? fade : 1} order={2} />
+      {cur.depth && <DepthMesh key={`${cur.src}-d`} tex={cur.tex} depth={cur.depth} opacity={prev ? fade : 1} order={3} />}
     </>
   )
 }
@@ -331,7 +470,7 @@ export default function Walk() {
                   <b className="text-white">Click</b> to look with the mouse, <b className="text-white">Esc</b> to free it. <b className="text-white">Scroll</b> to zoom. On touch, drag to look.
                 </div>
               </div>
-              <p className="mt-4 text-[11px] text-zinc-500">Each room is one flat photo shown in 2.5D, so walking is limited to about a metre around where it was taken.</p>
+              <p className="mt-4 text-[11px] text-zinc-500">Each room is one photo given depth by AI, so furniture stands in 3D, but walking is limited to about a metre around where it was taken.</p>
             </div>
           </motion.div>
         )}
