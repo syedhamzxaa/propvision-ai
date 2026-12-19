@@ -1,15 +1,15 @@
 {
-  "image": "/generated/b6.jpg",
+  "image": "/generated/society/closeups/orchid.jpg",
   "mode": "floors",
   "grid": {
-    "top": 10.5,
-    "bottom": 70.5,
+    "top": 17,
+    "bottom": 65,
     "floors": 6,
     "units": [
       {
         "unit": "A",
-        "x": 18,
-        "w": 26,
+        "x": 9,
+        "w": 27,
         "beds": 2,
         "sqft": 900,
         "priceFactor": 1.65,
@@ -17,8 +17,8 @@
       },
       {
         "unit": "B",
-        "x": 51,
-        "w": 9.5,
+        "x": 36,
+        "w": 28,
         "beds": 1,
         "sqft": 520,
         "priceFactor": 1.0,
@@ -26,8 +26,8 @@
       },
       {
         "unit": "C",
-        "x": 67,
-        "w": 18,
+        "x": 64,
+        "w": 27,
         "beds": 1,
         "sqft": 620,
         "priceFactor": 1.15,
@@ -40,5 +40,5 @@
     "unit": "B"
   },
   "hotspots": [],
-  "note": "Coordinates are percentages of the image (x, y = top-left). Edit freely; open the property page with ?edit=1 to draw new boxes."
+  "note": "Window grid from the society close-up (orchid); unit sizes and prices are this listing's. Coordinates are percentages of the image (x, y = top-left). Edit freely; open the property page with ?edit=1 to draw new boxes."
 }

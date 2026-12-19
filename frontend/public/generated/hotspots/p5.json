@@ -1,15 +1,15 @@
 {
-  "image": "/generated/b5.jpg",
+  "image": "/generated/society/closeups/pinewood.jpg",
   "mode": "floors",
   "grid": {
-    "top": 9,
-    "bottom": 70.5,
-    "floors": 7,
+    "top": 15.5,
+    "bottom": 79,
+    "floors": 8,
     "units": [
       {
         "unit": "A",
-        "x": 20,
-        "w": 24.5,
+        "x": 23.5,
+        "w": 21.5,
         "beds": 3,
         "sqft": 1600,
         "priceFactor": 1.0,
@@ -17,8 +17,8 @@
       },
       {
         "unit": "B",
-        "x": 44.5,
-        "w": 11,
+        "x": 45,
+        "w": 10.5,
         "beds": 1,
         "sqft": 700,
         "priceFactor": 0.48,
@@ -27,7 +27,7 @@
       {
         "unit": "C",
         "x": 55.5,
-        "w": 24.5,
+        "w": 21,
         "beds": 3,
         "sqft": 1600,
         "priceFactor": 1.0,
@@ -40,5 +40,5 @@
     "unit": "A"
   },
   "hotspots": [],
-  "note": "Coordinates are percentages of the image (x, y = top-left). Edit freely; open the property page with ?edit=1 to draw new boxes."
+  "note": "Window grid from the society close-up (pinewood); unit sizes and prices are this listing's. Coordinates are percentages of the image (x, y = top-left). Edit freely; open the property page with ?edit=1 to draw new boxes."
 }

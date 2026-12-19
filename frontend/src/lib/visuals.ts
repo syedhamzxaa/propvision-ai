@@ -20,8 +20,6 @@ export interface Visuals {
   walk?: string
 }
 
-const g = (f: string) => `/generated/${f}.jpg`
-
 /** Full-size AI-generated interior sets (public/generated/interiors/<set>/<room>.jpg). */
 function setRooms(set: string, names: Partial<Record<string, string>> = {}): Room[] {
   const base: [string, string][] = [
@@ -71,15 +69,17 @@ export function interiorSet(set: string): Room[] {
   return own.map(([room, name]) => ({ id: room, name, src: `/generated/interiors/${set}/${room}.jpg` }))
 }
 
+/** The listings show the same building close-ups as the society (window grids traced on them). */
+const CLOSEUP = (id: string) => `/generated/society/closeups/${id}.jpg`
+
 export const VISUALS: Record<string, Visuals> = {
   p1: {
-    building: g('b1'),
-    hero: g('p1-tower'),
+    building: CLOSEUP('crest'),
     rooms: interiorSet('crest'),
     walk: 'crest',
   },
-  p5: { building: g('b5'), rooms: interiorSet('pinewood'), walk: 'pinewood' },
-  p6: { building: g('b6'), rooms: interiorSet('lavender'), walk: 'lavender' },
+  p5: { building: CLOSEUP('pinewood'), rooms: interiorSet('pinewood'), walk: 'pinewood' },
+  p6: { building: CLOSEUP('orchid'), rooms: interiorSet('lavender'), walk: 'lavender' },
 }
 
 export function visualsFor(id: string): Visuals | undefined {
