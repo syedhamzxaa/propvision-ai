@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  ArrowLeft, ArrowRight, Bath, BedDouble, Box, Building, Check, Info, MapPin, Maximize, Tag,
+  ArrowLeft, ArrowRight, Bath, BedDouble, Box, Building, Check, Footprints, Info, MapPin, Maximize, Tag,
 } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
@@ -128,8 +128,13 @@ export default function PropertyDetail() {
           <p className="text-sm text-zinc-500">Asking price</p>
           <p className="text-3xl font-semibold text-gold">{formatPKR(p.price_pkr)}</p>
           <p className="text-xs text-zinc-500">PKR {p.price_pkr.toLocaleString()}</p>
-          <ButtonLink to={`/tour/${p.id}`} className="w-full">
-            <Box size={16} /> {p.has_3d_tour ? 'Start 3D Tour' : 'Preview 3D Tour'}
+          {visuals?.walk && (
+            <ButtonLink to={`/walk/${visuals.walk}`} className="w-full">
+              <Footprints size={16} /> Walk inside (WASD)
+            </ButtonLink>
+          )}
+          <ButtonLink to={`/tour/${p.id}`} variant={visuals?.walk ? 'ghost' : 'primary'} className="w-full">
+            <Box size={16} /> 360° tour
           </ButtonLink>
           {p.society_unit && (
             <ButtonLink to={`/listings?building=${p.society_unit.building_id}`} variant="ghost" className="w-full">
@@ -173,6 +178,7 @@ function Interiors({ property }: { property: Property }) {
             title={property.name}
             subtitle={`${property.location}, ${property.city}`}
             tourId={property.has_3d_tour ? property.id : undefined}
+            walkSet={visualsFor(property.id)?.walk}
             onClose={() => setOpen(null)}
           />
         )}

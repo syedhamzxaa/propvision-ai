@@ -23,13 +23,13 @@ const WALK = {
   /** Horizontal field of view the photos were taken with (AI renders are wide, ~75–85°). */
   photoFov: 80,
   room: { width: 6.4, height: 3.2, depth: 7, eye: 1.55 },
-  /** Stepping back from the photo's camera point shows past its bottom edge, so back is kept short. */
-  move: { side: 1.2, forward: 1.6, back: 0.1, up: 0.3, down: 0.5 },
+  /** Kept short: furniture is flat on the box walls, so it warps the further you move; stepping back shows past the photo's bottom edge. */
+  move: { side: 0.6, forward: 0.9, back: 0.1, up: 0.2, down: 0.3 },
   /** Beyond ~18° the view runs past the photo's edge (the dark smear), so turning stops there. */
   look: { yaw: 18, pitchUp: 10, pitchDown: 10 },
   /** Camera vertical FOV; ~50 matches an 80° wide 16:9 photo, so the start view is the photo itself. */
-  fov: { min: 32, max: 60, start: 48 },
-  speed: 1.4,
+  fov: { min: 38, max: 54, start: 48 },
+  speed: 0.9,
 }
 
 const VERT = /* glsl */ `

@@ -16,6 +16,8 @@ export interface Visuals {
   /** Wider, more cinematic shot used for heroes where one exists. */
   hero?: string
   rooms: Room[]
+  /** Interior set of the 2.5D WASD walk for this listing. */
+  walk?: string
 }
 
 const g = (f: string) => `/generated/${f}.jpg`
@@ -63,7 +65,7 @@ export const BUILDING_INTERIORS: Record<string, [string, string][]> = {
 }
 
 /** Interior sets with a 2.5D WASD walk (/walk/<set>). Add a set id to enable it for that building. */
-export const WALK_SETS = ['manor']
+export const WALK_SETS = ['manor', 'crest', 'pinewood', 'hillview', 'terracotta', 'garden-east', 'garden', 'city', 'hills', 'lavender']
 
 /** Rooms of an interior set: a building's own set, else the standard five rooms. */
 export function interiorSet(set: string): Room[] {
@@ -77,9 +79,10 @@ export const VISUALS: Record<string, Visuals> = {
     building: g('b1'),
     hero: g('p1-tower'),
     rooms: interiorSet('crest'),
+    walk: 'crest',
   },
-  p5: { building: g('b5'), rooms: interiorSet('pinewood') },
-  p6: { building: g('b6'), rooms: setRooms('lavender', { bedroom: 'Studio bedroom' }) },
+  p5: { building: g('b5'), rooms: interiorSet('pinewood'), walk: 'pinewood' },
+  p6: { building: g('b6'), rooms: setRooms('lavender', { bedroom: 'Studio bedroom' }), walk: 'lavender' },
 }
 
 export function visualsFor(id: string): Visuals | undefined {
