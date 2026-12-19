@@ -46,6 +46,7 @@ export interface Society {
   description: string
   amenities: string[]
   nearby: string[]
+  distances?: { place: string; km: number; drive_min: number }[]
   buildings: BuildingSummary[]
 }
 

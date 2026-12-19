@@ -25,7 +25,7 @@ const COLS = [
       { to: '/#tours', label: 'Explore inside' },
       { to: '/agent', label: 'AI agent' },
       { to: '/tools', label: 'AI tools' },
-      { to: '/#ai', label: 'AI assistant' },
+      { to: '/#ai', label: 'What the AI does' },
       { to: '/#how', label: 'How it works' },
     ],
   },
@@ -38,7 +38,7 @@ export default function Footer() {
         <div className="col-span-2 md:col-span-1">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-            Explore Noor Vista Enclave in immersive 3D, step inside every home and get instant answers from an AI assistant.
+            Explore Noor Vista Enclave in immersive 3D, step inside every home and let an AI agent find, compare and book the right one.
           </p>
         </div>
         {COLS.map((c) => (

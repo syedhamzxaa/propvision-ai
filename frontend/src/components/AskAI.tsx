@@ -54,7 +54,7 @@ export default function AskAI({ property, title = 'Ask AI about this property' }
         </div>
         {source && (
           <span className={`rounded-full px-2.5 py-0.5 text-[11px] ${source !== 'offline' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-zinc-700/50 text-zinc-400'}`}>
-            {source !== 'offline' ? `AI answers by ${aiName(source)}` : 'Demo mode: offline answers (no AI key)'}
+            {source !== 'offline' ? `AI answers by ${aiName(source)}` : 'Offline answers (live AI unavailable)'}
           </span>
         )}
       </div>

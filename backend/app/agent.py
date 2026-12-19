@@ -239,17 +239,8 @@ def t_society_info(topic: str = "overview") -> dict:
             "note": "Fictional sample society for demonstration only; distances and drive times are approximate and illustrative."}
 
 
-# Approximate, illustrative distances from the (fictional) society's main gate.
-DISTANCES = [
-    {"place": "Faisal Mosque", "km": 2.5, "drive_min": 5},
-    {"place": "Margalla Hills Trail 3 (start point)", "km": 1.5, "drive_min": 4},
-    {"place": "F-7 Jinnah Super Market", "km": 4, "drive_min": 10},
-    {"place": "Blue Area (business district)", "km": 6, "drive_min": 12},
-    {"place": "Centaurus Mall", "km": 7, "drive_min": 15},
-    {"place": "Daman-e-Koh viewpoint", "km": 7, "drive_min": 15},
-    {"place": "PIMS hospital", "km": 6, "drive_min": 13},
-    {"place": "Islamabad International Airport", "km": 30, "drive_min": 35},
-]
+# Approximate, illustrative distances from the (fictional) society's main gate (data/society.json).
+DISTANCES = society.SOCIETY.get("distances", [])
 
 
 def t_design_ideas(style: str, room: str = "living room", room_sqft: float = 200, wishes: str = "") -> dict:

@@ -164,7 +164,8 @@ def list_units(building: str | None = None, type: str | None = None, bedrooms: i
     if building:
         items = [u for u in items if u["building_id"] == building]
     if type:
-        items = [u for u in items if u["type"] == type]
+        t = {"villa": "house", "villas": "house", "flat": "apartment", "apartments": "apartment"}.get(type.lower(), type.lower())
+        items = [u for u in items if u["type"] == t]
     if bedrooms is not None:
         items = [u for u in items if (u["bedrooms"] >= bedrooms if bedrooms >= 5 else u["bedrooms"] == bedrooms)]
     if min_price is not None:

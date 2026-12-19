@@ -294,5 +294,47 @@
       "image": "/generated/society/closeups/garden-east.jpg",
       "blurb": "Two modern flat-roofed family villas with big glass walls, on a quiet lane by the woods near Hillview."
     }
+  ],
+  "distances": [
+    {
+      "place": "Faisal Mosque",
+      "km": 2.5,
+      "drive_min": 5
+    },
+    {
+      "place": "Margalla Hills Trail 3",
+      "km": 1.5,
+      "drive_min": 4
+    },
+    {
+      "place": "F-7 Jinnah Super Market",
+      "km": 4,
+      "drive_min": 10
+    },
+    {
+      "place": "Blue Area",
+      "km": 6,
+      "drive_min": 12
+    },
+    {
+      "place": "PIMS hospital",
+      "km": 6,
+      "drive_min": 13
+    },
+    {
+      "place": "Centaurus Mall",
+      "km": 7,
+      "drive_min": 15
+    },
+    {
+      "place": "Daman-e-Koh viewpoint",
+      "km": 7,
+      "drive_min": 15
+    },
+    {
+      "place": "Islamabad International Airport",
+      "km": 30,
+      "drive_min": 35
+    }
   ]
 }

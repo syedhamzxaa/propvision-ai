@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Bath, BedDouble, Building2, Check, Compass, Footprints, Images, Info, Layers, Maximize, Tag } from 'lucide-react'
+import { ArrowLeft, Bath, BedDouble, Building2, CalendarCheck, Check, Compass, Footprints, Gauge, Images, Info, Landmark, Layers, Map as MapIcon, Maximize, Sparkles, Tag } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import AskAI from '../components/AskAI'
 import InteriorGallery from '../components/InteriorGallery'
@@ -20,12 +20,12 @@ const STATUS_BADGE = {
 }
 
 /** Where the building sits in the society: the aerial with its outline. */
-function SocietyLocator({ buildingId }: { buildingId: string }) {
+function SocietyLocator({ buildingId, unitId }: { buildingId: string; unitId: string }) {
   const { data: views } = useAsync(() => fetchSceneViews(), [])
   const meta = views?.[0]
   const b = meta?.buildings.find((x) => x.id === buildingId)
   return (
-    <Link to="/society" className="group relative block overflow-hidden rounded-2xl border border-line">
+    <Link to={`/society/${buildingId}?unit=${unitId}`} className="group relative block overflow-hidden rounded-2xl border border-line">
       <img src="/generated/society/aerial.jpg" alt={`Noor Vista Enclave — ${AI_LABEL}`} className="aspect-[16/9] w-full object-cover opacity-80 transition group-hover:opacity-100" />
       {b && (
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
@@ -34,7 +34,7 @@ function SocietyLocator({ buildingId }: { buildingId: string }) {
           ))}
         </svg>
       )}
-      <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] text-zinc-300 backdrop-blur">In the society · open map</span>
+      <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] text-zinc-300 backdrop-blur"><MapIcon size={11} /> Show this home on the building</span>
     </Link>
   )
 }
@@ -50,6 +50,7 @@ export default function SocietyUnit() {
 
   const rooms = interiorRooms(u.interior)
   const title = u.floor ? `Residence ${u.floor}${u.unit}` : `Villa ${u.unit.slice(1)}`
+  const unitName = `${title}, ${u.building.name}`
   const specs = [
     { icon: BedDouble, label: 'Bedrooms', value: bedsLabel(u.bedrooms) },
     { icon: Bath, label: 'Bathrooms', value: u.bathrooms },
@@ -143,13 +144,27 @@ export default function SocietyUnit() {
               <p className="text-sm text-zinc-500">Asking price</p>
               <p className="text-3xl font-semibold text-gold">{formatPKR(u.price_pkr)}</p>
               <p className="text-xs text-zinc-500">PKR {u.price_pkr.toLocaleString()}</p>
+              <div className="mt-5 border-t border-line pt-4">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-white"><Sparkles size={13} className="text-gold" /> Ask the AI agent</p>
+                <div className="mt-2.5 grid gap-2">
+                  {[
+                    { icon: Gauge, label: 'Is this a fair price?', q: `Is ${unitName} (${u.id}) fairly priced? Compare it with similar homes.` },
+                    { icon: Landmark, label: 'Monthly instalments', q: `What would the monthly instalments be on ${unitName} (${u.id}) with 20% down?` },
+                    { icon: CalendarCheck, label: 'Book a viewing', q: `Book a viewing for ${unitName} (${u.id}) this Saturday.` },
+                  ].map(({ icon: Icon, label, q }) => (
+                    <Link key={label} to={`/agent?q=${encodeURIComponent(q)}`} className="flex items-center gap-2.5 rounded-xl border border-line bg-ink/50 px-3 py-2 text-sm text-zinc-200 transition hover:border-gold/50 hover:text-white">
+                      <Icon size={15} className="text-gold" /> {label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
               {u.listing_id && (
                 <Link to={`/property/${u.listing_id}`} className="mt-4 flex items-center gap-2 text-sm text-gold hover:underline">
                   <Building2 size={15} /> Also on the Listings page
                 </Link>
               )}
             </div>
-            <SocietyLocator buildingId={u.building_id} />
+            <SocietyLocator buildingId={u.building_id} unitId={u.id} />
           </aside>
         </div>
       </div>

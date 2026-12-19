@@ -84,7 +84,7 @@ function SocietyEstimator() {
               <p className="mt-1 text-sm text-zinc-400">Likely range {pkr(res.low_pkr)} – {pkr(res.high_pkr)} · {pkr(res.per_sqft_pkr)} per sqft</p>
               <RangeBar low={res.low_pkr} mid={res.estimate_pkr} high={res.high_pkr} />
               <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-4">
-                <p className="text-xs font-semibold text-gold">{res.explained_by === 'offline' ? 'Explanation (demo mode: template, no AI key)' : `AI explanation by ${res.explained_by === 'claude' ? 'Claude' : res.explained_by === 'groq' ? 'Groq' : 'Gemini'}`}</p>
+                <p className="text-xs font-semibold text-gold">{res.explained_by === 'offline' ? 'Explanation (offline template: live AI unavailable)' : `AI explanation by ${res.explained_by === 'claude' ? 'Claude' : res.explained_by === 'groq' ? 'Groq' : 'Gemini'}`}</p>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-200">{res.explanation}</p>
               </div>
             </Panel>

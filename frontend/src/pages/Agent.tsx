@@ -5,7 +5,7 @@ import {
   Gauge, Home, Info, Landmark, Loader2, Map as MapIcon, Palette, RotateCcw, Scale, Search, Sparkles, Square, SquarePen,
   TrendingUp, Wallet, Wrench, ListChecks, Zap,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { imgSet } from '../lib/img'
 import { pkr } from '../lib/tools'
 import { useTitle } from '../lib/useTitle'
@@ -63,6 +63,8 @@ export default function Agent() {
   const abort = useRef<AbortController | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
+  const [params, setParams] = useSearchParams()
+  const asked = useRef(false)
 
   useEffect(() => {
     let tries = 0
@@ -134,6 +136,15 @@ export default function Agent() {
       box.current?.focus()
     }
   }
+  useEffect(() => { // /agent?q=… (e.g. from a home page's "Ask the AI agent" buttons) starts a new chat with that question
+    const q = params.get('q')
+    if (!q || asked.current || mode === undefined) return
+    asked.current = true
+    setParams({}, { replace: true })
+    setChatId(newId())
+    void send(q, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, mode])
   const retry = () => { if (last?.role === 'agent') void send(last.prompt, turns.slice(0, -2)) }
   const submit = (e: FormEvent) => { e.preventDefault(); void send(input) }
   const newChat = () => { abort.current?.abort(); setTurns([]); setChatId(newId()); setInput(''); box.current?.focus() }
@@ -436,8 +447,9 @@ function Answer({ text, animate }: { text: string; animate: boolean }) {
 }
 
 function inline(s: string): ReactNode {
-  return s.split(/(\*\*[^*]+\*\*)/g).map((seg, i) => {
+  return s.split(/(\*\*[^*]+\*\*|(?<![*\w])\*[^*\s][^*]*\*(?![*\w]))/g).map((seg, i) => {
     if (/^\*\*[^*]+\*\*$/.test(seg)) return <strong key={i} className="font-semibold text-white">{linkify(seg.slice(2, -2))}</strong>
+    if (/^\*[^*]+\*$/.test(seg)) return <em key={i} className="text-zinc-400">{linkify(seg.slice(1, -1))}</em>
     return <Fragment key={i}>{linkify(seg.replace(/\*\*/g, ''))}</Fragment>
   })
 }

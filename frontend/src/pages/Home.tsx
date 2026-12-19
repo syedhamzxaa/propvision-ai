@@ -13,6 +13,7 @@ import { useAsync } from '../lib/useAsync'
 import SocietyExplorer from '../society/SocietyExplorer'
 import { AI_LABEL, interiorSet } from '../lib/visuals'
 import { imgSet } from '../lib/img'
+import { agentTools } from '../lib/agent'
 
 const STRIP = interiorSet('crest')
 
@@ -24,10 +25,10 @@ const fade = {
 }
 
 const AI_FEATURES = [
-  { icon: MessageSquareText, title: 'Ask anything about a home', text: 'Chat with an AI assistant about facilities, area, nearby amenities and suitability for your family.' },
-  { icon: Calculator, title: 'Budget & affordability help', text: 'Get plain-language explanations of price per sqft and how a listing fits your budget in PKR.' },
-  { icon: ScanSearch, title: 'Compare units', text: 'Ask how two residences differ in size, view, floor and price per sqft.' },
-  { icon: ShieldCheck, title: 'Honest by design', text: 'The assistant answers only from the home\'s data and clearly says when it does not know.' },
+  { icon: MessageSquareText, title: 'Plans and acts', text: 'Give it a goal. The agent plans its own steps and calls 14 real tools on the society\'s data: search, compare, availability, the 3D map.' },
+  { icon: Calculator, title: 'Does the maths', text: 'Affordability from your income, monthly instalments, rental yield and ROI, and a price model trained on all 152 homes.' },
+  { icon: ScanSearch, title: 'Remembers the conversation', text: 'Follow up with “are these near Faisal Mosque?” or “show me a different one”. English, Urdu or Roman Urdu.' },
+  { icon: ShieldCheck, title: 'Asks before acting', text: 'Viewings are drafted for you to confirm, every step is shown, and it never invents a price or a home.' },
 ]
 
 const STEPS = [
@@ -35,7 +36,7 @@ const STEPS = [
   { icon: Building2, title: 'Choose a building', text: 'Towers, courtyard blocks and villas, each with prices and availability.', to: '/listings' },
   { icon: MousePointerClick, title: 'Pick a home', text: 'Tap a window or floor to open that residence, its size, view and price.', to: '/society/crest' },
   { icon: Box, title: 'Explore inside', text: 'Walk room to room through doorways, with a floor plan to guide you.', to: '/walk/crest' },
-  { icon: Sparkles, title: 'Ask AI', text: 'Get plain answers about the home before you book a visit.', to: '/#ai' },
+  { icon: Sparkles, title: 'Ask the AI agent', text: 'It finds homes for your budget, does the maths and books the visit.', to: '/agent' },
 ]
 
 const PROBLEMS = [
@@ -164,7 +165,7 @@ export default function Home() {
                     <img {...imgSet(b.image)} alt={`${b.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover transition duration-[1.6s] ease-out group-hover:scale-[1.06]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-6">
-                      <span className="text-[10px] font-semibold tracking-[0.3em] text-gold uppercase">{b.kind === 'villa' ? `${b.total_units} villas` : `${b.floors} floors · ${b.total_units} homes`}</span>
+                      <span className="text-[10px] font-semibold tracking-[0.3em] text-gold uppercase">{b.kind === 'villa' ? `${b.total_units} villa${b.total_units === 1 ? '' : 's'}` : `${b.floors} floors · ${b.total_units} homes`}</span>
                       <span className="font-display mt-1.5 block text-2xl leading-tight text-white sm:text-3xl">{b.name}</span>
                       <span className="mt-3 flex items-end justify-between gap-3 border-t border-white/10 pt-3 text-xs">
                         <span className="text-emerald-300">{b.available_units} available</span>
@@ -233,7 +234,7 @@ export default function Home() {
 
       {/* AI FEATURES */}
       <section id="ai" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-5 sm:py-16">
-        <SectionHeading eyebrow="AI assistant" title="Answers in seconds, not site visits" sub="Built to help first-time buyers, families and overseas Pakistanis make confident decisions. Open the assistant on any home page." />
+        <SectionHeading eyebrow="AI agent" title="An agent that does the legwork, not just answers" sub="Built for first-time buyers, families and overseas Pakistanis. Tell it what you need; it searches, checks prices, runs the numbers and books the viewing, showing every step." />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {AI_FEATURES.map(({ icon: Icon, title, text }, i) => (
             <motion.div key={title} {...fade} transition={{ duration: 0.5, delay: i * 0.08 }} className="rounded-2xl border border-line bg-panel p-6">
@@ -247,7 +248,7 @@ export default function Home() {
           <ButtonLink to="/agent">Ask the AI agent <ArrowRight size={16} /></ButtonLink>
           <ButtonLink to="/tools" variant="ghost">Try the AI tools</ButtonLink>
         </div>
-        <p className="mt-4 text-[11px] text-zinc-500">This prototype’s assistant and tools run in demo mode with sample answers until a live AI model is connected.</p>
+        <AiStatus />
       </section>
 
       {/* HOW IT WORKS */}
@@ -272,4 +273,15 @@ export default function Home() {
       </section>
     </>
   )
+}
+
+/** Says honestly whether the AI is live (and on which provider) or in demo mode. */
+function AiStatus() {
+  const [m, setM] = useState<{ mode: string; chain?: string[] } | null>(null)
+  useEffect(() => { agentTools().then(setM).catch(() => setM(null)) }, [])
+  if (!m) return null
+  const name = (x: string) => ({ gemini: 'Gemini', groq: 'Groq', claude: 'Claude' } as Record<string, string>)[x] ?? x
+  return m.mode === 'offline'
+    ? <p className="mt-4 text-[11px] text-zinc-500">Demo mode: no AI key is connected, so the agent uses a rule-based planner on the same real data.</p>
+    : <p className="mt-4 flex items-center gap-2 text-[11px] text-zinc-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Live AI: {name(m.mode)}{m.chain && m.chain.length > 1 ? ` with ${m.chain.slice(1).map(name).join(', ')} backup` : ''}, using real function calling.</p>
 }

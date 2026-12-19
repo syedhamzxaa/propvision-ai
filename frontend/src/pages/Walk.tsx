@@ -567,7 +567,7 @@ export default function Walk() {
         ))}
         {doors.filter((d) => d.at[1] >= 80).map((d) => (
           <button key={d.to} onClick={() => glideTo(d.to)} className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur transition hover:border-gold hover:text-gold">
-            <ArrowDown size={14} /> Back to {d.name}
+            <ArrowDown size={14} /> Behind you: {d.name}
           </button>
         ))}
       </div>

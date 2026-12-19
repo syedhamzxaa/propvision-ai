@@ -207,7 +207,7 @@ export default function SocietyPage() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-5 sm:py-20">
         <div className="flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
           <Info size={18} className="mt-0.5 shrink-0" />
-          FICTIONAL SAMPLE SOCIETY: Noor Vista Enclave, its buildings, units and prices are invented for this demo. Images are {AI_LABEL.toLowerCase()}s, not photos of a real project.
+          FICTIONAL SAMPLE SOCIETY: Noor Vista Enclave, its buildings, units and prices are invented for this demo. Images are AI-generated visualisations, not photos of a real project.
         </div>
 
         {society && (
@@ -228,8 +228,17 @@ export default function SocietyPage() {
               <figure className="overflow-hidden rounded-2xl border border-line">
                 <img src={SOCIETY_IMAGES.mosque} alt={`Faisal Mosque — ${AI_LABEL}`} loading="lazy" className="aspect-[16/10] w-full object-cover" />
                 <figcaption className="bg-panel px-4 py-3 text-xs text-zinc-400">
-                  <span className="text-zinc-200">Nearby: </span>{society.nearby.join(' · ')}
-                  <span className="mt-1 block text-zinc-500">Faisal Mosque shown as an {AI_LABEL.toLowerCase()}; distances are illustrative.</span>
+                  {society.distances?.length ? (
+                    <>
+                      <span className="text-zinc-200">Distances from the main gate</span>
+                      <span className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+                        {society.distances.map((d) => (
+                          <span key={d.place} className="flex justify-between gap-3"><span>{d.place}</span><span className="whitespace-nowrap text-zinc-300">{d.km} km · ~{d.drive_min} min</span></span>
+                        ))}
+                      </span>
+                    </>
+                  ) : <><span className="text-zinc-200">Nearby: </span>{society.nearby.join(' · ')}</>}
+                  <span className="mt-2 block text-zinc-500">Faisal Mosque shown as an AI-generated visualisation; distances and drive times are approximate and illustrative.</span>
                 </figcaption>
               </figure>
             </section>

@@ -91,7 +91,7 @@ export default function Design() {
               <Panel>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-semibold text-white capitalize">{res.style} {room}</h2>
-                  <span className="text-xs text-zinc-500">{res.source === 'rules' ? 'Demo mode: design rules (no AI key)' : `${res.used_photo ? 'Read from your photo by' : 'Ideas by'} ${res.source === 'claude' ? 'Claude' : res.source === 'groq' ? 'Groq' : 'Gemini'}`}</span>
+                  <span className="text-xs text-zinc-500">{res.source === 'rules' ? 'Offline design rules (live AI unavailable)' : `${res.used_photo ? 'Read from your photo by' : 'Ideas by'} ${res.source === 'claude' ? 'Claude' : res.source === 'groq' ? 'Groq' : 'Gemini'}`}</span>
                 </div>
                 {res.seen && (
                   <div className="mt-4 rounded-xl border border-gold/20 bg-gold/5 p-3 text-sm">

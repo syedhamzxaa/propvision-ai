@@ -76,7 +76,7 @@ export default function Recommend() {
             <span className="text-zinc-400">Understood as:</span>
             {describe(res.filters).length === 0 && <span className="text-zinc-500">no specific filters — showing everything</span>}
             {describe(res.filters).map((t) => <span key={t} className="rounded-full bg-gold/10 px-2.5 py-0.5 text-gold">{t}</span>)}
-            <span className="ml-auto text-xs text-zinc-500">{res.parser !== 'rules' ? `Read by ${res.parser === 'claude' ? 'Claude' : res.parser === 'groq' ? 'Groq' : 'Gemini'}` : 'Demo mode: read by rule-based parser'}</span>
+            <span className="ml-auto text-xs text-zinc-500">{res.parser !== 'rules' ? `Read by ${res.parser === 'claude' ? 'Claude' : res.parser === 'groq' ? 'Groq' : 'Gemini'}` : 'Read by the offline parser (live AI unavailable)'}</span>
           </div>
           <div className="mt-5 space-y-4">
             {res.results.map(({ property: p, match_pct, reasons, trade_offs }, i) => (

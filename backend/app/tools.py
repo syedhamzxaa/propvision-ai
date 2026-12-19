@@ -364,6 +364,9 @@ def _bname(p: dict) -> str:
 
 def recommend(q: str, properties: list[dict], limit: int = 12) -> dict:
     f, parser = parse_query(q)
+    # Every home is in Noor Vista, Islamabad: an "area" or city that just names the society tells the buyer nothing.
+    if re.search(r"noor|vista|enclave|faisal|islamabad", str(f.get("area", "")), re.I):
+        f.pop("area")
     top_floor: dict = {}
     for p in properties:
         if p.get("floor"):
@@ -406,8 +409,9 @@ def recommend(q: str, properties: list[dict], limit: int = 12) -> dict:
         if f.get("max_bedrooms") and p["bedrooms"] > f["max_bedrooms"]:
             score -= 1; miss.append(f"{p['bedrooms']} bedrooms, more than you asked for")
         for fac in f.get("facilities", []) or []:
-            if any(fac.lower() in x.lower() for x in p["facilities"]):
-                score += 1; why.append(f"Has {fac}")
+            want = fac.lower().replace("swimming ", "")  # "Swimming Pool" matches a listed "Pool"
+            if any(want in x.lower() or x.lower() in want for x in p["facilities"]):
+                score += 2; why.append(f"Has {fac}")
             else:
                 miss.append(f"no {fac.lower()} listed")
         if f.get("goal") == "investment":

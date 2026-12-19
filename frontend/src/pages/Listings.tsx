@@ -83,7 +83,7 @@ export default function Listings() {
 
   const selects: { label: string; value: string; options: Option[]; onChange: (v: string) => void }[] = [
     { label: 'Building', value: params.get('building') ?? '', options: buildings, onChange: (v) => set({ building: v }) },
-    { label: 'Type', value: params.get('type') ?? '', options: TYPE, onChange: (v) => set({ type: v }) },
+    { label: 'Type', value: ({ villa: 'house', villas: 'house', flat: 'apartment' } as Record<string, string>)[params.get('type') ?? ''] ?? params.get('type') ?? '', options: TYPE, onChange: (v) => set({ type: v }) },
     { label: 'Bedrooms', value: params.get('bedrooms') ?? '', options: BEDS, onChange: (v) => set({ bedrooms: v }) },
     {
       label: 'Budget', value: budget, options: BUDGET,
@@ -194,9 +194,10 @@ function UnitCard({ unit: u, index }: { unit: ListedUnit; index: number }) {
         <div className="relative aspect-[16/10] overflow-hidden bg-black">
           <img {...imgSet(cover.src)} alt={`${cover.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-[1.06]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <span className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/55 to-transparent" />
           <div className="absolute top-3 left-3 flex gap-2">
-            <SampleBadge />
-            <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_STYLE[u.status]}`}>{u.status}</span>
+            <span className="rounded-full bg-black/60 backdrop-blur"><SampleBadge className="block" /></span>
+            <span className="rounded-full bg-black/60 backdrop-blur"><span className={`block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_STYLE[u.status]}`}>{u.status}</span></span>
           </div>
           <span className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-full border border-white/20 bg-black/40 text-white opacity-0 backdrop-blur transition group-hover:border-gold group-hover:text-gold group-hover:opacity-100">
             <ArrowUpRight size={15} />
