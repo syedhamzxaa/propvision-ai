@@ -20,7 +20,13 @@ interface Props {
 export default function InteriorGallery({ rooms, startRoom, title, subtitle, walkSet, onClose }: Props) {
   const [index, setIndex] = useState(() => Math.max(0, rooms.findIndex((r) => r.id === startRoom)))
   const room = rooms[index]
-  const go = useCallback((d: number) => setIndex((i) => (i + d + rooms.length) % rooms.length), [rooms.length])
+  // every change gets its own key: flicking A -> B -> A quickly would otherwise give the fading-out and
+  // fading-in photos the same key (React duplicate-key error, photo stuck)
+  const [step, setStep] = useState(0)
+  const go = useCallback((d: number) => {
+    setIndex((i) => (i + d + rooms.length) % rooms.length)
+    setStep((n) => n + 1)
+  }, [rooms.length])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -72,7 +78,7 @@ export default function InteriorGallery({ rooms, startRoom, title, subtitle, wal
       >
         <AnimatePresence mode="sync">
           <motion.div
-            key={room.src}
+            key={`${step}-${room.src}`}
             className="absolute inset-0"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -138,6 +144,7 @@ export default function InteriorGallery({ rooms, startRoom, title, subtitle, wal
               onClick={() => {
                 setAuto(false)
                 setIndex(i)
+                setStep((n) => n + 1)
               }}
               className={`group relative h-14 w-24 shrink-0 overflow-hidden rounded-md border transition ${i === index ? 'border-gold' : 'border-white/10 opacity-60 hover:opacity-100'}`}
               aria-label={r.name}
