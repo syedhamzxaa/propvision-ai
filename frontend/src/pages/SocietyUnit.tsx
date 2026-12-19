@@ -78,7 +78,7 @@ export default function SocietyUnit() {
           <div className="mt-8 flex flex-wrap gap-3">
             {WALK_SETS.includes(u.interior) && (
               <Link to={`/walk/${u.interior}`} className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
-                <Footprints size={16} /> Walk inside (WASD)
+                <Footprints size={16} /> Explore inside
               </Link>
             )}
             <Link to={`/tour/${u.tour_id}`} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition ${WALK_SETS.includes(u.interior) ? 'border border-white/25 bg-black/40 text-white backdrop-blur hover:border-gold' : 'bg-gold text-ink hover:bg-[#e6c487]'}`}>

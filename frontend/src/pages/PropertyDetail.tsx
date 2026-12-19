@@ -130,7 +130,7 @@ export default function PropertyDetail() {
           <p className="text-xs text-zinc-500">PKR {p.price_pkr.toLocaleString()}</p>
           {visuals?.walk && (
             <ButtonLink to={`/walk/${visuals.walk}`} className="w-full">
-              <Footprints size={16} /> Walk inside (WASD)
+              <Footprints size={16} /> Explore inside
             </ButtonLink>
           )}
           <ButtonLink to={`/tour/${p.id}`} variant={visuals?.walk ? 'ghost' : 'primary'} className="w-full">

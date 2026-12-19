@@ -155,7 +155,7 @@ export default function InteriorGallery({ rooms, startRoom, title, subtitle, tou
             to={`/walk/${walkSet}`}
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]"
           >
-            <Footprints size={16} /> Walk inside (WASD)
+            <Footprints size={16} /> Explore inside
           </Link>
         )}
         {tourId && !walkSet && (
