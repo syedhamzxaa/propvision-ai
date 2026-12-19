@@ -33,8 +33,10 @@ const WALK = {
    * so zooming in gives more room to look around); slack is how far past it the vignette hides.
    */
   look: { yaw: 20, pitchUp: 14, pitchDown: 14, slack: 0.5 },
-  /** Camera vertical FOV; the photo is ~50° tall, so the start view shows nearly all of it. */
-  fov: { min: 26, max: 48, start: 44 },
+  /** Camera vertical FOV; the photo is ~50° tall. Starting a little zoomed in leaves room to turn and tilt. */
+  fov: { min: 26, max: 48, start: 36 },
+  /** A/D turn and W/S tilt speed, degrees per second. */
+  keyTurn: 28,
   /** Room-to-room glide: zoom-in amount (degrees of FOV) and duration before the crossfade. */
   glide: { zoom: 12, ms: 380 },
   /** Gentle sway after a few idle seconds (degrees). */
@@ -217,9 +219,12 @@ export default function Walk() {
   }
 
   useEffect(() => {
-    const NEXT = ['KeyW', 'KeyD', 'ArrowUp', 'ArrowRight', 'BracketRight', 'KeyN', 'PageDown']
-    const PREV = ['KeyS', 'KeyA', 'ArrowDown', 'ArrowLeft', 'BracketLeft', 'KeyP', 'PageUp']
+    const held = new Set<string>()
+    const NEXT = ['KeyE', 'BracketRight', 'KeyN', 'PageDown', 'Enter']
+    const PREV = ['KeyQ', 'BracketLeft', 'KeyP', 'PageUp']
+    const TURN = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
     const down = (e: KeyboardEvent) => {
+      if (TURN.includes(e.code)) { e.preventDefault(); held.add(e.code); setHelp(false); touch(); return }
       if (e.repeat && (NEXT.includes(e.code) || PREV.includes(e.code))) { e.preventDefault(); return }
       if (NEXT.includes(e.code)) { e.preventDefault(); setHelp(false); touch(); glideTo(index + 1) }
       if (PREV.includes(e.code)) { e.preventDefault(); setHelp(false); touch(); glideTo(index - 1) }
@@ -229,16 +234,33 @@ export default function Walk() {
       if (e.code === 'Equal' || e.code === 'NumpadAdd') zoom(-4)
       if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoom(4)
     }
+    const up = (e: KeyboardEvent) => held.delete(e.code)
+    const blur = () => held.clear()
     const onLock = () => setLocked(document.pointerLockElement === wrap.current)
     const onMouse = (e: MouseEvent) => {
       if (document.pointerLockElement === wrap.current) look(e.movementX, e.movementY, 0.08)
     }
     lastInput.current = performance.now()
     window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
     document.addEventListener('pointerlockchange', onLock)
     document.addEventListener('mousemove', onMouse)
     let raf = 0
+    let last = performance.now()
     const tick = (t: number) => {
+      // A/D (←/→) turn, W/S (↑/↓) tilt, from the fixed camera point; the scene clamps to the photo
+      const dt = Math.min(0.05, (t - last) / 1000)
+      last = t
+      const h = (c: string) => Number(held.has(c))
+      const turn = h('KeyD') + h('ArrowRight') - h('KeyA') - h('ArrowLeft')
+      const tilt = h('KeyW') + h('ArrowUp') - h('KeyS') - h('ArrowDown')
+      if (turn || tilt) {
+        touch()
+        const p0 = pose.current
+        p0.yaw = clamp(p0.yaw + Math.sign(turn) * WALK.keyTurn * dt, -WALK.look.yaw, WALK.look.yaw)
+        p0.pitch = clamp(p0.pitch + Math.sign(tilt) * WALK.keyTurn * 0.7 * dt, -WALK.look.pitchDown, WALK.look.pitchUp)
+      }
       // idle drift: a slow sway, eased in so it never jumps
       const idle = t - lastInput.current - WALK.drift.afterMs
       const p = pose.current
@@ -252,6 +274,8 @@ export default function Walk() {
     raf = requestAnimationFrame(tick)
     return () => {
       window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
       document.removeEventListener('pointerlockchange', onLock)
       document.removeEventListener('mousemove', onMouse)
       cancelAnimationFrame(raf)
@@ -368,7 +392,7 @@ export default function Walk() {
               <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-xl border border-line bg-ink p-3">
                   <Keyboard size={16} className="mb-2 text-gold" />
-                  <b className="text-white">W / D / →</b> next room · <b className="text-white">S / A / ←</b> previous · <b className="text-white">1–{rooms.length}</b> jump to a room · <b className="text-white">+ / −</b> zoom · <b className="text-white">R</b> reset view
+                  <b className="text-white">A / D</b> turn · <b className="text-white">W / S</b> look up / down · <b className="text-white">Q / E</b> or <b className="text-white">1–{rooms.length}</b> change room · <b className="text-white">+ / −</b> zoom · <b className="text-white">R</b> reset view
                 </div>
                 <div className="rounded-xl border border-line bg-ink p-3">
                   <MousePointer2 size={16} className="mb-2 text-gold" />
