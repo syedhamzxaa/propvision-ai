@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode }
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowUp, BadgeCheck, Bookmark, Bot, Brain, Building2, CalendarCheck, Calculator, Check, ChevronDown, CircleAlert,
-  Cpu, Gauge, Home, Info, Loader2, Palette, Scale, Search, Square, Wallet, Wrench,
+  Cpu, Gauge, Home, Info, Landmark, Loader2, Map as MapIcon, Palette, Scale, Search, Square, TrendingUp, Wallet, Wrench, ListChecks,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { imgSet } from '../lib/img'
@@ -19,6 +19,7 @@ type Turn = { role: 'user'; text: string } | AgentTurn
 const ICONS: Record<string, typeof Search> = {
   search_homes: Search, get_unit_details: Home, compare_units: Scale, fair_price_check: Gauge, investment_analysis: Calculator,
   affordability_check: Wallet, society_info: Building2, design_ideas: Palette, save_to_shortlist: Bookmark, request_visit: CalendarCheck,
+  estimate_price: TrendingUp, mortgage_calculator: Landmark, check_availability: ListChecks, open_on_map: MapIcon,
 }
 
 const EXAMPLES = [
@@ -165,7 +166,7 @@ export default function Agent() {
           <div className="rounded-2xl border border-line bg-panel p-5 text-xs leading-relaxed text-zinc-400">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-white"><Info size={15} className="text-gold" /> How it works</h2>
             <ol className="mt-2 list-decimal space-y-1 pl-4">
-              <li>The AI model reads your goal and plans the steps.</li>
+              <li>The AI model (Gemini, with function calling) reads your goal and plans the steps.</li>
               <li>It calls tools on the society’s data (152 homes) and reads the results.</li>
               <li>It keeps going (relaxing filters, comparing, checking prices) until it can answer.</li>
               <li>Actions like booking a visit wait for your confirmation.</li>
@@ -180,9 +181,9 @@ export default function Agent() {
 
 function ModeBadge({ mode }: { mode: { mode: string; model: string } | null }) {
   if (!mode) return <span className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs text-red-200">Agent server offline</span>
-  return mode.mode === 'claude' || mode.mode === 'gemini'
-    ? <span className="flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-200"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> Live AI: {mode.mode === 'claude' ? 'Claude' : 'Gemini'} ({mode.model})</span>
-    : <span className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-200" title="No AI model is connected on the server. A rule-based planner picks the tools; the tools and data are the same."><Cpu size={13} /> Offline planner (no API key)</span>
+  return mode.mode !== 'offline'
+    ? <span className="flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-200"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> Live AI: {aiName(mode.mode)} ({mode.model})</span>
+    : <span className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-200" title="No AI model is connected on the server. A rule-based planner picks the tools; the tools and data are the same."><Cpu size={13} /> Demo mode (no AI key)</span>
 }
 
 function Welcome({ onPick }: { onPick: (t: string) => void }) {
@@ -222,7 +223,7 @@ function AgentReply({ turn, live }: { turn: AgentTurn; live: boolean }) {
               {thinking ? <Loader2 size={13} className="animate-spin text-gold" /> : <BadgeCheck size={13} className="text-emerald-400" />}
               <span className="flex-1">{thinking ? (steps.find((s) => s.status === 'running')?.label ?? 'Planning') + '…' : `Agent trace · ${steps.length} tool call${steps.length === 1 ? '' : 's'}`}
                 {turn.seconds !== undefined && ` · ${turn.seconds}s`}{turn.tokens ? ` · ${turn.tokens.toLocaleString()} tokens` : ''}</span>
-              <span className="hidden text-[10px] text-zinc-500 sm:inline">{turn.mode === 'claude' ? 'Claude' : turn.mode === 'gemini' ? 'Gemini' : turn.mode === 'offline' ? 'Offline planner' : ''}</span>
+              <span className="hidden text-[10px] text-zinc-500 sm:inline">{turn.mode === 'offline' ? 'Demo mode' : turn.mode ? aiName(turn.mode) : ''}</span>
               <ChevronDown size={14} className={`transition ${open ? 'rotate-180' : ''}`} />
             </button>
             <AnimatePresence initial={false}>
@@ -312,13 +313,20 @@ function Results({ steps }: { steps: Step[] }) {
   const lastOf = (n: string) => [...ok].reverse().find((s) => s.name === n)?.data
   const compare = lastOf('compare_units')
   const search = lastOf('search_homes')
-  const details = ok.filter((s) => s.name === 'get_unit_details').map((s) => s.data as HomeCard)
+  const details = [...new Map(ok.filter((s) => s.name === 'get_unit_details' || (s.name === 'check_availability' && s.data.unit)).map((s) => {
+    const h = (s.name === 'get_unit_details' ? s.data : s.data.unit) as HomeCard
+    return [h.id, h]
+  })).values()]
   const homes: HomeCard[] = compare ? [] : (search?.homes ?? details).slice(0, 4)
   const fairs = [...new Map(ok.filter((s) => s.name === 'fair_price_check').map((s) => [s.data.unit.id, s.data])).values()]
   const inv = lastOf('investment_analysis')
   const aff = lastOf('affordability_check')
   const design = lastOf('design_ideas')
   const visit = lastOf('request_visit')
+  const mortgage = lastOf('mortgage_calculator')
+  const est = lastOf('estimate_price')
+  const avail = lastOf('check_availability')
+  const maps = [...new Map(ok.filter((s) => s.name === 'open_on_map').map((s) => [s.data.unit.id, s.data])).values()]
 
   return (
     <div className="space-y-3">
@@ -338,7 +346,36 @@ function Results({ steps }: { steps: Step[] }) {
           <div className="mt-2 flex gap-2">{design.palette.map((c: string) => <span key={c} title={c} className="h-8 flex-1 rounded-md border border-white/10" style={{ background: c }} />)}</div>
         </div>
       )}
+      {est && <StatRow title={`Price model · ${est.inputs.building}`} icon={TrendingUp} items={[
+        ['Estimate', pkr(est.estimate_pkr)], ['Likely range', `${pkr(est.low_pkr)} – ${pkr(est.high_pkr)}`], ['Per sqft', pkr(est.per_sqft_pkr)],
+        ['Model error', `±${est.model.test_error_pct}%`]]}
+        note={`Top factors: ${est.factors.slice(0, 3).map((f: { factor: string; effect_pct: number }) => `${f.factor} ${f.effect_pct > 0 ? '+' : ''}${f.effect_pct}%`).join(' · ')}. ${est.model.type} trained on ${est.model.trained_on}.`} />}
+      {mortgage && <StatRow title={`Instalments${mortgage.unit ? ` · ${mortgage.unit.name}` : ''}`} icon={Landmark} items={[
+        ['Monthly', pkr(mortgage.monthly_instalment_pkr)], ['Down payment', pkr(mortgage.down_payment_pkr)], ['Loan', pkr(mortgage.loan_pkr)],
+        ['Total interest', pkr(mortgage.total_interest_pkr)]]}
+        note={`${mortgage.loan_years} years at ${mortgage.loan_rate_pct}% · other terms: ${mortgage.other_terms.map((t: { years: number; monthly_pkr: number }) => `${t.years} yrs ${pkr(t.monthly_pkr)}/mo`).join(', ')} · income a bank would want ≈ ${pkr(mortgage.income_needed_pkr)}/mo. ${mortgage.note}`} />}
+      {avail && !avail.unit && (
+        <div className="rounded-xl border border-line bg-ink/60 p-4">
+          <p className="flex items-center gap-2 text-xs font-semibold text-white"><ListChecks size={14} className="text-gold" /> Availability{avail.bedrooms !== null && avail.bedrooms !== undefined ? ` · ${avail.bedrooms} bed` : ''}</p>
+          <ul className="mt-3 space-y-2">{avail.buildings.map((r: { building_id: string; building: string; total: number; available: number; reserved: number; sold: number }) => (
+            <li key={r.building_id} className="text-xs">
+              <div className="flex justify-between text-zinc-300"><Link to={`/society/${r.building_id}`} className="hover:text-gold">{r.building}</Link><span className="text-emerald-300">{r.available} of {r.total} available</span></div>
+              <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-white/5">
+                <span className="bg-emerald-400/70" style={{ width: `${(r.available / r.total) * 100}%` }} />
+                <span className="bg-amber-400/70" style={{ width: `${(r.reserved / r.total) * 100}%` }} />
+                <span className="bg-zinc-500/70" style={{ width: `${(r.sold / r.total) * 100}%` }} />
+              </div>
+            </li>))}</ul>
+          <p className="mt-2 text-[10px] text-zinc-500">Green available · amber reserved · grey sold</p>
+        </div>
+      )}
       {visit && <VisitCard v={visit} />}
+      {maps.length > 0 && (
+        <div className="flex flex-wrap gap-2">{maps.map((m) => (
+          <Link key={m.unit.id} to={m.map_url} className="inline-flex items-center gap-2 rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 text-xs font-semibold text-gold transition hover:bg-gold/20">
+            <MapIcon size={14} /> Open {m.unit.name.split(',')[0]} on the 3D map
+          </Link>))}</div>
+      )}
     </div>
   )
 }
@@ -443,4 +480,8 @@ function VisitCard({ v }: { v: any }) {
       {err && <p className="mt-2 text-[11px] text-red-300">{err}</p>}
     </div>
   )
+}
+
+function aiName(m: string): string {
+  return ({ claude: 'Claude', gemini: 'Gemini', groq: 'Groq' } as Record<string, string>)[m] ?? m
 }

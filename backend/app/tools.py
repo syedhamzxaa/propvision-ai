@@ -336,7 +336,7 @@ VIEW_NAMES = {"lake": "Central park and lake", "hills": "Margalla Hills", "garde
 
 
 def parse_query(q: str) -> tuple[dict, str]:
-    text = assistant.claude_text(
+    text, src = assistant.ai_text(
         "Turn a home-buyer's search request for Noor Vista Enclave (a fictional gated society in Islamabad) into JSON filters. "
         "Reply with ONLY a JSON object using any of: "
         'city ("Islamabad"|"Lahore"|"Peshawar"), area (lowercase locality like "dha"), type ("house"|"apartment"), '
@@ -352,7 +352,7 @@ def parse_query(q: str) -> tuple[dict, str]:
             try:
                 f = json.loads(m.group(0))
                 if isinstance(f, dict):
-                    return f, "claude"
+                    return f, src
             except json.JSONDecodeError:
                 pass
     return parse_query_rules(q), "rules"
@@ -471,25 +471,36 @@ BUDGET_PER_SQFT = {"modern": (2500, 5000), "traditional pakistani": (3000, 6500)
                    "scandinavian": (2200, 4500), "luxury": (6000, 12000)}
 
 
-def design(style: str, room: str, prompt: str, room_sqft: float) -> dict:
+def design(style: str, room: str, prompt: str, room_sqft: float, image: tuple[str, bytes] | None = None) -> dict:
     style = style.lower() if style.lower() in STYLES else "modern"
     s = STYLES[style]
     lo, hi = BUDGET_PER_SQFT[style]
     ideas = [f"Walls and floor: {s['materials']}.", f"Furniture: {s['furniture']}.", f"Lighting: {s['lighting']}.",
              f"Finishing touches: {s['decor']}."]
-    source = "rules"
-    text = assistant.claude_text(
-        "You are an interior designer for Pakistani homes. Give 4-6 short, practical bullet points (one line each, start "
-        "each with '- ') to redesign the described room in the requested style, using furniture and materials available "
-        "in Pakistan. No intro, no outro.",
-        f"Room: {room}. Style: {style}. Extra wishes: {prompt or 'none'}.", max_tokens=1200)
+    source, seen, keep = "rules", None, []
+    system = ("You are an interior designer for Pakistani homes. "
+              + ("Look carefully at the room photo. " if image else "")
+              + "Reply in exactly this format, plain text:\n"
+              + ("SEEN: one sentence on what is in the photo now (layout, colours, furniture, light).\n"
+                 "KEEP: up to 3 things worth keeping, comma-separated.\n" if image else "")
+              + "Then 4-6 lines starting with '- ', each one practical change to redesign THIS room in the requested style"
+              + (", naming the specific item or area in the photo it changes" if image else "")
+              + ", using furniture and materials available in Pakistan. No intro, no outro.")
+    text, src = assistant.ai_text(system, f"Room: {room}. Style: {style}. Size: about {int(room_sqft)} sqft. "
+                                          f"Extra wishes: {prompt or 'none'}.", max_tokens=1400, image=image)
     if text:
         lines = [l.strip()[2:].strip() for l in text.splitlines() if l.strip().startswith("- ")]
+        for l in text.splitlines():
+            if l.strip().upper().startswith("SEEN:"):
+                seen = l.split(":", 1)[1].strip()
+            elif l.strip().upper().startswith("KEEP:"):
+                keep = [k.strip() for k in l.split(":", 1)[1].split(",") if k.strip()][:3]
         if lines:
-            ideas, source = lines[:6], "claude"
+            ideas, source = lines[:6], src
     elif prompt:
         ideas.append(f"Your wish — \"{prompt[:120]}\" — would fit with the {style} palette above.")
     return {"style": style, "palette": s["palette"], "ideas": ideas, "source": source,
+            "seen": seen, "keep": keep, "used_photo": bool(image and source != "rules"),
             "budget_pkr": {"low": int(round(room_sqft * lo, -4)), "high": int(round(room_sqft * hi, -4))},
             "image": None,
             "image_note": "No image-generation service is connected, so no AI image was made. "

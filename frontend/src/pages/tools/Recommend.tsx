@@ -54,7 +54,7 @@ export default function Recommend() {
 
   return (
     <ToolPage title="Smart search" sub="Say what you are looking for in your own words, in English or Roman Urdu. We turn it into filters, score every home in Noor Vista and explain each match."
-      note="Searches all homes in Noor Vista Enclave (fictional sample units). Without an AI key a rule-based parser reads your request; with Claude connected, Claude reads it.">
+      note="Searches all homes in Noor Vista Enclave (fictional sample units). With an AI key (Gemini by default) the AI reads your request; without one it runs in demo mode with a rule-based parser.">
       <Panel>
         <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
           <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={500} placeholder="e.g. 3 bed apartment with a lake view under 7 crore"
@@ -76,7 +76,7 @@ export default function Recommend() {
             <span className="text-zinc-400">Understood as:</span>
             {describe(res.filters).length === 0 && <span className="text-zinc-500">no specific filters — showing everything</span>}
             {describe(res.filters).map((t) => <span key={t} className="rounded-full bg-gold/10 px-2.5 py-0.5 text-gold">{t}</span>)}
-            <span className="ml-auto text-xs text-zinc-500">{res.parser === 'claude' ? 'Read by Claude' : 'Read by rule-based parser'}</span>
+            <span className="ml-auto text-xs text-zinc-500">{res.parser !== 'rules' ? `Read by ${res.parser === 'claude' ? 'Claude' : res.parser === 'groq' ? 'Groq' : 'Gemini'}` : 'Demo mode: read by rule-based parser'}</span>
           </div>
           <div className="mt-5 space-y-4">
             {res.results.map(({ property: p, match_pct, reasons, trade_offs }, i) => (

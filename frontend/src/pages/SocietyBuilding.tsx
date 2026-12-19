@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, BedDouble, ChevronLeft, ChevronRight, Maximize, Sparkles } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useFit } from '../components/BuildingViewer'
 import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import { formatPKR } from '../lib/api'
@@ -28,7 +28,8 @@ export default function SocietyBuilding() {
   useTitle(b?.name)
   const [file, setFile] = useState<HotspotFile | null>(null)
   const [ratio, setRatio] = useState(0.88)
-  const [active, setActive] = useState<string | null>(null) // unit id
+  const [params] = useSearchParams()
+  const [active, setActive] = useState<string | null>(params.get('unit')) // unit id (?unit= opens one, e.g. from the AI agent)
 
   useEffect(() => {
     setFile(null)

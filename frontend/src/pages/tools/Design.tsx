@@ -1,13 +1,13 @@
 import { imgSet } from '../../lib/img'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ImageUp } from 'lucide-react'
+import { Eye, ImageUp } from 'lucide-react'
 import { designIdeas, pkr, type DesignResult } from '../../lib/tools'
 import { NumField, Panel, SelectField, SubmitButton, TextField, ToolError, ToolPage } from './shared'
 
 const SAMPLES = [
   // rooms from Noor Vista's own interiors, so the designer starts from homes on this site
   { src: '/generated/interiors/crest/living.jpg', label: 'Living room', room: 'living room', sqft: 320 },
-  { src: '/generated/interiors/hillview/majlis.jpg', label: 'Drawing room', room: 'drawing room', sqft: 240 },
+  { src: '/generated/interiors/garden-east/majlis.jpg', label: 'Drawing room', room: 'drawing room', sqft: 240 },
   { src: '/generated/interiors/garden-east/bedroom.jpg', label: 'Bedroom', room: 'bedroom', sqft: 200 },
   { src: '/generated/interiors/hillview/kitchen.jpg', label: 'Kitchen', room: 'kitchen', sqft: 140 },
 ]
@@ -39,13 +39,16 @@ export default function Design() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     setBusy(true); setErr(null)
-    try { setRes(await designIdeas({ style, room, prompt, room_sqft: Number.isFinite(sqft) ? sqft : 200 })) }
+    try {
+      const image = photo === uploaded && uploaded ? { image_data: await shrink(uploaded) } : { image_path: photo }
+      setRes(await designIdeas({ style, room, prompt, room_sqft: Number.isFinite(sqft) ? sqft : 200, ...image }))
+    }
     catch (e) { setErr((e as Error).message) } finally { setBusy(false) }
   }
 
   return (
     <ToolPage title="AI interior designer" sub="Choose a room photo and a style. Get a design plan, a colour palette and a rough budget in PKR."
-      note="Demo mode: no image-generation service is connected, so no AI image is created. The ‘after’ side only tints your photo with the suggested palette to show the mood. Your photo stays in your browser and is never uploaded.">
+      note="The AI looks at the actual room photo (Gemini vision) and plans changes to what it sees. No image is generated: the ‘after’ side only tints your photo with the palette to show the mood. An uploaded photo is sent to the AI model for analysis and not stored. Without an AI key it runs in demo mode with design rules.">
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <Panel>
           <form onSubmit={submit} className="space-y-4">
@@ -88,8 +91,15 @@ export default function Design() {
               <Panel>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-semibold text-white capitalize">{res.style} {room}</h2>
-                  <span className="text-xs text-zinc-500">{res.source === 'claude' ? 'Ideas by Claude' : 'Offline design rules (AI not connected)'}</span>
+                  <span className="text-xs text-zinc-500">{res.source === 'rules' ? 'Demo mode: design rules (no AI key)' : `${res.used_photo ? 'Read from your photo by' : 'Ideas by'} ${res.source === 'claude' ? 'Claude' : res.source === 'groq' ? 'Groq' : 'Gemini'}`}</span>
                 </div>
+                {res.seen && (
+                  <div className="mt-4 rounded-xl border border-gold/20 bg-gold/5 p-3 text-sm">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-gold"><Eye size={13} /> What the AI sees in this photo</p>
+                    <p className="mt-1 text-zinc-200">{res.seen}</p>
+                    {res.keep.length > 0 && <p className="mt-1 text-xs text-zinc-400">Worth keeping: {res.keep.join(', ')}</p>}
+                  </div>
+                )}
                 <div className="mt-4 flex gap-2">
                   {res.palette.map((c) => (
                     <div key={c} className="flex-1">
@@ -146,4 +156,16 @@ function BeforeAfter({ src, palette }: { src: string; palette: string[] | null }
       )}
     </div>
   )
+}
+
+/** Downscale an uploaded photo to a JPEG data URL (max 1280 px) before sending it to the AI. */
+async function shrink(url: string): Promise<string> {
+  const img = new Image()
+  img.src = url
+  await img.decode()
+  const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight))
+  const c = document.createElement('canvas')
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k)
+  c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
+  return c.toDataURL('image/jpeg', 0.85)
 }

@@ -45,7 +45,7 @@ export interface ChatTurn {
 export interface AskResult {
   answer: string
   /** 'claude' = live AI answer; 'offline' = rule-based answer from the listing data. */
-  source: 'claude' | 'offline'
+  source: 'claude' | 'gemini' | 'groq' | 'offline'
 }
 
 export async function askAboutProperty(id: string, question: string, history: ChatTurn[]): Promise<AskResult> {

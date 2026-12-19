@@ -1,9 +1,129 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { estimateOptions, estimatePrice, pkr, type EstimateInput, type EstimateOptions, type EstimateResult } from '../../lib/tools'
+import { Link } from 'react-router-dom'
+import { estimateOptions, estimatePrice, pkr, societyEstimate, societyEstimateOptions, type EstimateInput, type EstimateOptions, type EstimateResult, type SocietyEstimateInput, type SocietyEstimateOptions, type SocietyEstimateResult } from '../../lib/tools'
 import { NumField, Panel, SelectField, Stat, SubmitButton, ToolError, ToolPage } from './shared'
 
 export default function Estimate() {
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<'society' | 'city'>(params.get('property') ? 'city' : 'society')
+  return (
+    <ToolPage title="Price estimator" sub="A machine-learning price model trained on our own data, with the AI explaining what drives the price."
+      note={tab === 'society'
+        ? 'Trained on the 152 Noor Vista units (fictional sample prices), checked on a held-out 20%. It reproduces the society’s pricing pattern; it is not a real valuation.'
+        : 'Demo model on sample data: a regression trained on SYNTHETIC example homes across Pakistani cities. It is not a real valuation.'}>
+      <div className="mb-6 inline-flex rounded-xl border border-line bg-panel p-1 text-sm">
+        {([['society', 'Noor Vista unit'], ['city', 'Any city (sample model)']] as const).map(([k, l]) => (
+          <button key={k} type="button" onClick={() => setTab(k)} className={`rounded-lg px-4 py-2 transition ${tab === k ? 'bg-gold text-ink' : 'text-zinc-400 hover:text-white'}`}>{l}</button>
+        ))}
+      </div>
+      {tab === 'society' ? <SocietyEstimator /> : <CityEstimator />}
+    </ToolPage>
+  )
+}
+
+const VIEWS = [{ value: 'hills', label: 'Margalla Hills' }, { value: 'lake', label: 'Central park and lake' }]
+
+function SocietyEstimator() {
+  const [opts, setOpts] = useState<SocietyEstimateOptions | null>(null)
+  const [form, setForm] = useState<SocietyEstimateInput>({ building: 'crest', bedrooms: 2, area_sqft: 1300, floor: 8, view: 'hills' })
+  const [res, setRes] = useState<SocietyEstimateResult | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const b = opts?.buildings.find((x) => x.id === form.building)
+  const villa = b?.kind === 'villa'
+
+  async function run(input: SocietyEstimateInput) {
+    setBusy(true); setErr(null)
+    try { setRes(await societyEstimate(input)) } catch (e) { setErr((e as Error).message); setRes(null) } finally { setBusy(false) }
+  }
+  useEffect(() => { societyEstimateOptions().then(setOpts).catch((e) => setErr((e as Error).message)) }, [])
+
+  function pickBuilding(id: string) {
+    const nb = opts?.buildings.find((x) => x.id === id)
+    if (!nb) return
+    const t = nb.unit_types[Math.min(1, nb.unit_types.length - 1)]
+    setForm({ building: id, bedrooms: t.bedrooms, area_sqft: t.area_sqft, floor: nb.floors ? Math.min(form.floor ?? 1, nb.floors) : null, view: nb.kind === 'villa' ? null : (form.view ?? 'hills') })
+  }
+  const submit = (e: FormEvent) => { e.preventDefault(); void run(villa ? { ...form, floor: null, view: null } : form) }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+      <Panel>
+        <form onSubmit={submit} className="space-y-4">
+          <SelectField label="Building" value={form.building} onChange={pickBuilding} options={(opts?.buildings ?? []).map((x) => ({ value: x.id, label: x.name }))} />
+          <SelectField label="Home type" value={`${form.bedrooms}|${form.area_sqft}`}
+            onChange={(v) => { const [bd, sq] = v.split('|').map(Number); setForm((f) => ({ ...f, bedrooms: bd, area_sqft: sq })) }}
+            options={(b?.unit_types ?? [{ bedrooms: form.bedrooms, area_sqft: form.area_sqft }]).map((t) => ({ value: `${t.bedrooms}|${t.area_sqft}`, label: `${t.bedrooms === 0 ? 'Studio' : `${t.bedrooms} bed`} · ${t.area_sqft.toLocaleString()} sqft` }))} />
+          <NumField label="Covered area" suffix="sqft, edit to try other sizes" value={form.area_sqft} onChange={(v) => setForm((f) => ({ ...f, area_sqft: v }))} step={50} min={200} max={20000} />
+          {!villa && (
+            <div className="grid grid-cols-2 gap-3">
+              <NumField label="Floor" suffix={`1–${b?.floors ?? '…'}`} value={form.floor ?? 1} onChange={(v) => setForm((f) => ({ ...f, floor: v }))} min={1} max={b?.floors ?? 40} />
+              <SelectField label="View" value={form.view ?? 'hills'} onChange={(v) => setForm((f) => ({ ...f, view: v }))} options={VIEWS} />
+            </div>
+          )}
+          <SubmitButton busy={busy}>Estimate price</SubmitButton>
+        </form>
+        <ToolError message={err} />
+        {opts && (
+          <div className="mt-6 grid grid-cols-3 gap-2">
+            <Stat label="Units" value={`${opts.model.train_rows + opts.model.test_rows}`} hint={`${opts.model.train_rows} train · ${opts.model.test_rows} test`} />
+            <Stat label="Test error" value={`±${opts.model.test_error_pct}%`} hint={`${opts.model.test_rows} held-out`} />
+            <Stat label="Test R²" value={String(opts.model.test_r2)} hint="1.0 = perfect" />
+          </div>
+        )}
+      </Panel>
+
+      <div className="space-y-6">
+        {!res && !busy && <Panel><p className="text-zinc-400">Pick a building and home type, then press “Estimate price”. The model was trained on every unit in the society.</p></Panel>}
+        {res && (
+          <>
+            <Panel>
+              <p className="text-sm text-zinc-400">Model estimate · {res.inputs.building}</p>
+              <p className="mt-1 text-4xl font-semibold text-gold">{pkr(res.estimate_pkr)}</p>
+              <p className="mt-1 text-sm text-zinc-400">Likely range {pkr(res.low_pkr)} – {pkr(res.high_pkr)} · {pkr(res.per_sqft_pkr)} per sqft</p>
+              <RangeBar low={res.low_pkr} mid={res.estimate_pkr} high={res.high_pkr} />
+              <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-4">
+                <p className="text-xs font-semibold text-gold">{res.explained_by === 'offline' ? 'Explanation (demo mode: template, no AI key)' : `AI explanation by ${res.explained_by === 'claude' ? 'Claude' : res.explained_by === 'groq' ? 'Groq' : 'Gemini'}`}</p>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-200">{res.explanation}</p>
+              </div>
+            </Panel>
+            <Panel>
+              <h2 className="font-semibold text-white">What moves the price</h2>
+              <p className="mt-1 text-xs text-zinc-500">Learned from the 152 units: effect compared with an average Noor Vista home.</p>
+              <ul className="mt-4 space-y-3">
+                {res.factors.map((f) => (
+                  <li key={f.factor}>
+                    <div className="flex justify-between text-sm"><span className="text-zinc-300">{f.factor}</span>
+                      <span className={f.effect_pct >= 0 ? 'text-emerald-300' : 'text-red-300'}>{f.effect_pct > 0 ? '+' : ''}{f.effect_pct}%</span></div>
+                    <div className="mt-1 h-1.5 rounded-full bg-white/5">
+                      <div className={`h-1.5 rounded-full ${f.effect_pct >= 0 ? 'bg-emerald-400/70' : 'bg-red-400/70'}`} style={{ width: `${Math.min(100, Math.abs(f.effect_pct))}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+            {res.comparables.length > 0 && (
+              <Panel>
+                <h2 className="font-semibold text-white">Closest real units</h2>
+                <ul className="mt-3 divide-y divide-line text-sm">
+                  {res.comparables.map((c) => (
+                    <li key={c.id}><Link to={`/society/unit/${c.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-gold">
+                      <span className="text-zinc-200">{c.name}<span className="ml-2 text-xs text-zinc-500">{c.area_sqft.toLocaleString()} sqft · {c.status}</span></span>
+                      <span className="text-gold">{pkr(c.price_pkr)}</span>
+                    </Link></li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CityEstimator() {
   const [params] = useSearchParams()
   const pid = params.get('property')
   const [opts, setOpts] = useState<EstimateOptions | null>(null)
@@ -34,8 +154,6 @@ export default function Estimate() {
   const diff = listing && res ? (listing.price_pkr - res.estimate_pkr) / res.estimate_pkr : null
 
   return (
-    <ToolPage title="Price estimator" sub="Estimate a fair asking price from location, size, rooms and age."
-      note={`Demo model on sample data: a regression trained on ${opts?.model.training_rows ?? '…'} SYNTHETIC example homes (test error ±${opts?.model.test_error_pct ?? '…'}%). It is not a real valuation.`}>
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
         <Panel>
           {listing && <p className="mb-4 text-sm text-zinc-400">Prefilled from <span className="text-white">{listing.name}</span></p>}
@@ -99,7 +217,6 @@ export default function Estimate() {
           )}
         </div>
       </div>
-    </ToolPage>
   )
 }
 

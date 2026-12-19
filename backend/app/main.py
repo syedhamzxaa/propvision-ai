@@ -11,6 +11,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from . import assistant  # noqa: E402  (reads env vars set above)
 from . import society  # noqa: E402
+from . import llm  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "properties.json"
 PROPERTIES = json.loads(DATA.read_text(encoding="utf-8"))
@@ -27,7 +28,7 @@ app.include_router(society.router)
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "assistant": os.getenv("LLM_PROVIDER", "demo")}
+    return {"status": "ok", "assistant": llm.provider(), "model": llm.model_name()}
 
 @app.get("/api/properties")
 def list_properties(city: str | None = None, min_price: int | None = None,
@@ -158,11 +159,64 @@ class DesignRequest(BaseModel):
     room: str = Field(default="living room", max_length=60)
     prompt: str = Field(default="", max_length=300)
     room_sqft: float = Field(default=200, ge=40, le=3000)
+    image_path: str | None = Field(default=None, max_length=200)   # a photo the site serves, e.g. /generated/interiors/...
+    image_data: str | None = Field(default=None, max_length=6_000_000)  # an uploaded photo as a data: URL (JPEG/PNG/WebP)
+
+
+def _design_image(body: DesignRequest) -> tuple[str, bytes] | None:
+    import base64
+    import binascii
+    import re as _re
+
+    if body.image_data:
+        m = _re.match(r"data:(image/(?:jpeg|png|webp));base64,(.+)$", body.image_data, _re.S)
+        if not m:
+            raise HTTPException(422, "Photo must be a JPEG, PNG or WebP image")
+        try:
+            return m.group(1), base64.b64decode(m.group(2), validate=True)
+        except binascii.Error:
+            raise HTTPException(422, "Photo data is not valid base64")
+    if body.image_path:
+        return llm.load_public_image(body.image_path)
+    return None
 
 
 @app.post("/api/tools/design")
 def design(body: DesignRequest):
-    return tools.design(body.style, body.room, body.prompt, body.room_sqft)
+    return tools.design(body.style, body.room, body.prompt, body.room_sqft, image=_design_image(body))
+
+
+# ---------------------------------------------------------------- Noor Vista price model
+from . import valuation  # noqa: E402
+
+
+@app.get("/api/tools/estimate/society/options")
+def society_estimate_options():
+    blds = []
+    for b in society.SOCIETY["buildings"]:
+        us = society.UNITS[b["id"]]
+        types = sorted({(u["bedrooms"], u["area_sqft"]) for u in us})
+        blds.append({"id": b["id"], "name": b["name"], "kind": b["kind"], "floors": b.get("floors") if b["kind"] != "villa" else None,
+                     "unit_types": [{"bedrooms": bd, "area_sqft": sq} for bd, sq in types]})
+    return {"buildings": blds, "model": valuation.model().info(), "ai": llm.label()}
+
+
+class SocietyEstimateRequest(BaseModel):
+    building: str = Field(max_length=20)
+    bedrooms: int = Field(ge=0, le=10)
+    area_sqft: float = Field(ge=200, le=20000)
+    floor: int | None = Field(default=None, ge=1, le=40)
+    view: str | None = Field(default=None, max_length=30)
+
+
+@app.post("/api/tools/estimate/society")
+def society_estimate(body: SocietyEstimateRequest):
+    try:
+        est = valuation.model().estimate(body.building, body.bedrooms, body.area_sqft, body.floor, body.view)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    est["explanation"], est["explained_by"] = valuation.explain(est)
+    return est
 
 
 # ---------------------------------------------------------------- AI property agent

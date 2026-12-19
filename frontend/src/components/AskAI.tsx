@@ -53,8 +53,8 @@ export default function AskAI({ property, title = 'Ask AI about this property' }
           </div>
         </div>
         {source && (
-          <span className={`rounded-full px-2.5 py-0.5 text-[11px] ${source === 'claude' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-zinc-700/50 text-zinc-400'}`}>
-            {source === 'claude' ? 'AI answers by Claude' : 'Offline answers (AI not connected)'}
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] ${source !== 'offline' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-zinc-700/50 text-zinc-400'}`}>
+            {source !== 'offline' ? `AI answers by ${aiName(source)}` : 'Demo mode: offline answers (no AI key)'}
           </span>
         )}
       </div>
@@ -101,4 +101,8 @@ export default function AskAI({ property, title = 'Ask AI about this property' }
       {error && <p className="mt-3 flex gap-2 text-xs text-red-300"><Info size={14} className="mt-0.5 shrink-0" /> {error}</p>}
     </div>
   )
+}
+
+function aiName(s: string): string {
+  return ({ claude: 'Claude', gemini: 'Gemini', groq: 'Groq' } as Record<string, string>)[s] ?? s
 }

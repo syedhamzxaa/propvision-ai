@@ -46,6 +46,27 @@ export interface EstimateResult {
 export const estimateOptions = () => call<EstimateOptions>('/api/tools/estimate/options')
 export const estimatePrice = (b: EstimateInput) => call<EstimateResult>('/api/tools/estimate', b)
 
+export interface SocietyEstimateOptions {
+  buildings: { id: string; name: string; kind: string; floors: number | null; unit_types: { bedrooms: number; area_sqft: number }[] }[]
+  model: { type: string; trained_on: string; train_rows: number; test_rows: number; test_error_pct: number; test_r2: number; features: string[]; note: string }
+  ai: string
+}
+export interface SocietyEstimateInput { building: string; bedrooms: number; area_sqft: number; floor: number | null; view: string | null }
+export interface SocietyEstimateResult {
+  estimate_pkr: number
+  low_pkr: number
+  high_pkr: number
+  per_sqft_pkr: number
+  inputs: { building: string; bedrooms: number; area_sqft: number; floor: number | null; view: string }
+  factors: { factor: string; effect_pct: number }[]
+  comparables: { id: string; name: string; price_pkr: number; area_sqft: number; floor: number | null; status: string }[]
+  model: SocietyEstimateOptions['model']
+  explanation: string
+  explained_by: 'gemini' | 'claude' | 'groq' | 'offline'
+}
+export const societyEstimateOptions = () => call<SocietyEstimateOptions>('/api/tools/estimate/society/options')
+export const societyEstimate = (b: SocietyEstimateInput) => call<SocietyEstimateResult>('/api/tools/estimate/society', b)
+
 export interface InvestInput {
   price: number
   monthly_rent: number
@@ -84,7 +105,7 @@ export const investCalc = (b: InvestInput) => call<InvestResult>('/api/tools/inv
 
 export interface RecommendResult {
   filters: Record<string, unknown>
-  parser: 'claude' | 'rules'
+  parser: 'claude' | 'gemini' | 'groq' | 'rules'
   results: { property: Property & { building_id?: string; floor?: number; view?: string; status?: string }; score: number; match_pct: number | null; reasons: string[]; trade_offs: string[] }[]
 }
 export const recommend = (query: string) => call<RecommendResult>('/api/tools/recommend', { query })
@@ -93,12 +114,15 @@ export interface DesignResult {
   style: string
   palette: string[]
   ideas: string[]
-  source: 'claude' | 'rules'
+  source: 'claude' | 'gemini' | 'groq' | 'rules'
+  seen: string | null
+  keep: string[]
+  used_photo: boolean
   budget_pkr: { low: number; high: number }
   image: string | null
   image_note: string
 }
-export const designIdeas = (b: { style: string; room: string; prompt: string; room_sqft: number }) => call<DesignResult>('/api/tools/design', b)
+export const designIdeas = (b: { style: string; room: string; prompt: string; room_sqft: number; image_path?: string; image_data?: string }) => call<DesignResult>('/api/tools/design', b)
 
 /** PKR in crore/lakh, also for negatives. */
 export function pkr(v: number): string {

@@ -1,8 +1,8 @@
 """Property Q&A assistant.
 
 Answers questions about ONE listing using only that listing's data.
-- LLM_PROVIDER=anthropic -> Claude (official `anthropic` SDK)
-- otherwise / on any API failure -> offline "demo" answers built from the listing data,
+- The model comes from llm.provider(): Gemini, Claude or Groq (see llm.py)
+- no model / on any API failure -> offline "demo" answers built from the listing data,
   so the app never breaks during a demo.
 """
 
@@ -12,6 +12,8 @@ import json
 import logging
 import os
 import re
+
+from . import llm
 
 log = logging.getLogger("propvision.assistant")
 
@@ -98,92 +100,22 @@ def _get_client():
 
 
 def ask(p: dict, question: str, history: list[dict] | None = None) -> dict:
-    """Returns {"answer": str, "source": "claude" | "offline"}."""
+    """Returns {"answer": str, "source": "gemini" | "claude" | "groq" | "offline"}."""
     question = question.strip()[:MAX_QUESTION_CHARS]
-    if os.getenv("LLM_PROVIDER", "demo").lower() != "anthropic":
-        return {"answer": offline_answer(p, question), "source": "offline"}
-
-    import anthropic
-
     listing = {k: v for k, v in p.items() if k != "images"}
-    messages: list[dict] = []
-    for turn in (history or [])[-MAX_HISTORY_TURNS * 2:]:
-        if turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str):
-            messages.append({"role": turn["role"], "content": turn["content"][:2000]})
-    # The conversation must start with a user turn and alternate.
-    while messages and messages[0]["role"] != "user":
-        messages.pop(0)
-    messages.append({"role": "user", "content": question})
+    answer, source = llm.text(SYSTEM_PROMPT + "\n\nListing JSON:\n" + json.dumps(listing, ensure_ascii=False), question,
+                              max_tokens=1200, history=[{"role": t.get("role"), "content": str(t.get("content", ""))[:2000]}
+                                                        for t in (history or [])[-MAX_HISTORY_TURNS * 2:]])
+    if not answer:
+        return {"answer": offline_answer(p, question), "source": "offline"}
+    return {"answer": answer, "source": source}
 
-    try:
-        response = _get_client().beta.messages.create(
-            model=MODEL,
-            max_tokens=2000,
-            system=[
-                {"type": "text", "text": SYSTEM_PROMPT},
-                {"type": "text", "text": "Listing JSON:\n" + json.dumps(listing, ensure_ascii=False)},
-            ],
-            messages=messages,
-            # Short, factual chat: low effort keeps it fast and cheap.
-            output_config={"effort": "low"},
-            # If the model declines, the API retries on a fallback model in the same call.
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-        )
-    except anthropic.AuthenticationError:
-        log.warning("Claude credentials invalid; using offline answers")
-        return {"answer": offline_answer(p, question), "source": "offline"}
-    except TypeError as e:
-        # The SDK raises TypeError when no credentials are configured at all.
-        if "authentication" not in str(e).lower():
-            raise
-        log.warning("No Claude credentials configured (set ANTHROPIC_API_KEY); using offline answers")
-        return {"answer": offline_answer(p, question), "source": "offline"}
-    except anthropic.RateLimitError:
-        log.warning("Claude rate limited; using offline answer")
-        return {"answer": offline_answer(p, question), "source": "offline"}
-    except anthropic.APIStatusError as e:
-        log.warning("Claude API error %s; using offline answer", e.status_code)
-        return {"answer": offline_answer(p, question), "source": "offline"}
-    except anthropic.APIConnectionError:
-        log.warning("Could not reach the Claude API; using offline answer")
-        return {"answer": offline_answer(p, question), "source": "offline"}
 
-    if response.stop_reason == "refusal":
-        return {"answer": "Sorry, I can't help with that. Ask me about this listing's price, size or facilities.",
-                "source": "claude"}
-    text = "".join(b.text for b in response.content if b.type == "text").strip()
-    if not text:
-        return {"answer": offline_answer(p, question), "source": "offline"}
-    return {"answer": text, "source": "claude"}
+def ai_text(system: str, user: str, max_tokens: int = 1500, image: tuple[str, bytes] | None = None) -> tuple[str | None, str]:
+    """One short answer for the AI tools from whichever model is configured. (None, "offline") when none is."""
+    return llm.text(system, user, max_tokens=max_tokens, image=image)
 
 
 def claude_text(system: str, user: str, max_tokens: int = 1500) -> str | None:
-    """One short Claude call for the AI tools. Returns None when Claude is off or unavailable,
-    so every caller has an offline fallback."""
-    if os.getenv("LLM_PROVIDER", "demo").lower() != "anthropic":
-        return None
-    import anthropic
-
-    try:
-        response = _get_client().beta.messages.create(
-            model=MODEL,
-            max_tokens=max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={"effort": "low"},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-        )
-    except TypeError as e:
-        if "authentication" not in str(e).lower():
-            raise
-        return None
-    except (anthropic.AuthenticationError, anthropic.RateLimitError, anthropic.APIStatusError,
-            anthropic.APIConnectionError) as e:
-        log.warning("Claude unavailable for a tool call (%s); using offline mode", type(e).__name__)
-        return None
-    if response.stop_reason == "refusal":
-        return None
-    text = "".join(b.text for b in response.content if b.type == "text").strip()
-    return text or None
+    """Kept for older callers: the text of ai_text()."""
+    return ai_text(system, user, max_tokens)[0]

@@ -26,7 +26,7 @@ import uuid
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 
-from . import assistant, society, tools
+from . import assistant, llm, society, tools, valuation
 
 log = logging.getLogger("propvision.agent")
 
@@ -274,18 +274,86 @@ def t_request_visit(unit_id: str, preferred_date: str | None = None, name: str =
                                       "This is a demo: no real visit or agent is involved."}
 
 
+def t_estimate_price(building: str, bedrooms: int, area_sqft: float | None = None, floor: int | None = None,
+                     view: str | None = None) -> dict:
+    if building not in BUILDINGS:
+        raise ToolError(f"Unknown building '{building}'. Valid: {', '.join(BUILDINGS)}.")
+    if area_sqft is None:
+        sizes = [u["area_sqft"] for u in society.UNITS[building] if u["bedrooms"] == bedrooms]
+        if not sizes:
+            raise ToolError(f"{BUILDINGS[building]['name']} has no {bedrooms}-bed homes; give area_sqft.")
+        area_sqft = statistics.median(sizes)
+    try:
+        est = valuation.model().estimate(building, int(bedrooms), float(area_sqft), floor, view)
+    except ValueError as e:
+        raise ToolError(str(e)) from e
+    return {**est, "estimate": crore(est["estimate_pkr"]), "range": f"{crore(est['low_pkr'])} – {crore(est['high_pkr'])}"}
+
+
+def t_mortgage_calculator(unit_id: str | None = None, price_pkr: float | None = None, down_payment_pct: float = 20,
+                          loan_rate_pct: float = 14, loan_years: int = 20) -> dict:
+    u = _need_unit(unit_id) if unit_id else None
+    price = u["price_pkr"] if u else price_pkr
+    if not price or price <= 0:
+        raise ToolError("Give a unit_id or a price_pkr.")
+    if not 0 <= down_payment_pct <= 100 or not 1 <= loan_years <= 30 or not 0 <= loan_rate_pct <= 60:
+        raise ToolError("down_payment_pct 0-100, loan_years 1-30, loan_rate_pct 0-60.")
+    down = price * down_payment_pct / 100
+    loan = price - down
+    r, n = loan_rate_pct / 100 / 12, loan_years * 12
+    pay = (loan / n if r == 0 else loan * r / (1 - (1 + r) ** -n)) if loan > 0 else 0.0
+    total_interest = pay * n - loan
+    plans = []
+    for yrs in (10, 15, 20, 25):
+        m = yrs * 12
+        plans.append({"years": yrs, "monthly_pkr": round(loan * r / (1 - (1 + r) ** -m)) if r and loan > 0 else round(loan / m)})
+    return {"unit": card(u) if u else None, "price_pkr": round(price), "down_payment_pkr": round(down), "loan_pkr": round(loan),
+            "monthly_instalment_pkr": round(pay), "monthly_instalment": crore(pay), "total_interest_pkr": round(total_interest),
+            "total_paid_pkr": round(down + pay * n), "loan_rate_pct": loan_rate_pct, "loan_years": loan_years,
+            "down_payment_pct": down_payment_pct, "other_terms": plans,
+            "income_needed_pkr": round(pay / 0.35),
+            "note": "Fixed-rate illustration; Pakistani bank rates float with KIBOR. Not financial advice."}
+
+
+def t_check_availability(unit_id: str | None = None, building: str | None = None, bedrooms: int | None = None) -> dict:
+    if unit_id:
+        u = _need_unit(unit_id)
+        same = [x for x in society.UNITS[u["building_id"]] if x["bedrooms"] == u["bedrooms"] and x["status"] == "available"
+                and x["id"] != u["id"]]
+        return {"unit": card(u), "status": u["status"], "is_available": u["status"] == "available",
+                "similar_available_in_building": [card(x) for x in same[:3]]}
+    if building and building not in BUILDINGS:
+        raise ToolError(f"Unknown building '{building}'. Valid: {', '.join(BUILDINGS)}.")
+    rows = []
+    for bid in ([building] if building else BUILDINGS):
+        us = [x for x in society.UNITS[bid] if bedrooms is None or x["bedrooms"] == bedrooms]
+        if us:
+            rows.append({"building_id": bid, "building": BUILDINGS[bid]["name"], "total": len(us),
+                         "available": sum(x["status"] == "available" for x in us), "reserved": sum(x["status"] == "reserved" for x in us),
+                         "sold": sum(x["status"] == "sold" for x in us)})
+    return {"bedrooms": bedrooms, "buildings": rows, "available_total": sum(r["available"] for r in rows)}
+
+
+def t_open_on_map(unit_id: str) -> dict:
+    u = _need_unit(unit_id)
+    return {"unit": card(u), "map_url": f"/society/{u['building_id']}?unit={u['id']}", "unit_url": f"/society/unit/{u['id']}",
+            "message": "The app shows a button that opens the 3D society map with this unit highlighted."}
+
+
 TOOLS = {
     "search_homes": t_search_homes, "get_unit_details": t_get_unit_details, "compare_units": t_compare_units,
     "fair_price_check": t_fair_price_check, "investment_analysis": t_investment_analysis,
     "affordability_check": t_affordability_check, "society_info": t_society_info, "design_ideas": t_design_ideas,
-    "save_to_shortlist": t_save_to_shortlist, "request_visit": t_request_visit,
+    "save_to_shortlist": t_save_to_shortlist, "request_visit": t_request_visit, "estimate_price": t_estimate_price,
+    "mortgage_calculator": t_mortgage_calculator, "check_availability": t_check_availability, "open_on_map": t_open_on_map,
 }
 
 LABELS = {
-    "search_homes": "Searching homes", "get_unit_details": "Reading unit details", "compare_units": "Comparing homes",
-    "fair_price_check": "Checking fair price", "investment_analysis": "Running investment maths",
-    "affordability_check": "Working out budget", "society_info": "Reading society facts", "design_ideas": "Drafting design ideas",
-    "save_to_shortlist": "Saving to shortlist", "request_visit": "Drafting visit request",
+    "search_homes": "Searching units", "get_unit_details": "Reading unit details", "compare_units": "Comparing units",
+    "fair_price_check": "Checking fair price", "investment_analysis": "Calculating ROI",
+    "affordability_check": "Working out your budget", "society_info": "Reading society facts", "design_ideas": "Drafting design ideas",
+    "save_to_shortlist": "Saving to shortlist", "request_visit": "Booking a viewing", "estimate_price": "Estimating price",
+    "mortgage_calculator": "Calculating instalments", "check_availability": "Checking availability", "open_on_map": "Opening the 3D map",
 }
 
 _B = list(BUILDINGS)
@@ -353,13 +421,39 @@ TOOL_SCHEMAS = [
          "unit_id": {"type": "string"}, "preferred_date": {"type": "string", "description": "YYYY-MM-DD"},
          "name": {"type": "string"}, "notes": {"type": "string"}},
          "required": ["unit_id"], "additionalProperties": False}},
+    {"name": "estimate_price",
+     "description": "Estimate the price of a home configuration with the price model trained on all 152 units (ridge regression on "
+                    "log price: size, bedrooms, floor, building, view). Returns the estimate, a likely range, the factors that moved it "
+                    "and comparable real units. Use it for 'what would a 2-bed on floor 8 of Crest cost' or to sanity-check a price.",
+     "input_schema": {"type": "object", "properties": {
+         "building": {"type": "string", "enum": _B}, "bedrooms": {"type": "integer"},
+         "area_sqft": {"type": "number", "description": "optional; typical size for that bedroom count if omitted"},
+         "floor": {"type": "integer"}, "view": {"type": "string", "enum": ["hills", "lake", "garden"]}},
+         "required": ["building", "bedrooms"], "additionalProperties": False}},
+    {"name": "mortgage_calculator",
+     "description": "Monthly instalment for a home loan on a unit (or a price): down payment, loan, monthly instalment, total interest, "
+                    "instalments for 10/15/20/25-year terms and the monthly income a bank would want.",
+     "input_schema": {"type": "object", "properties": {
+         "unit_id": {"type": "string"}, "price_pkr": {"type": "number"}, "down_payment_pct": {"type": "number"},
+         "loan_rate_pct": {"type": "number"}, "loan_years": {"type": "integer"}}, "additionalProperties": False}},
+    {"name": "check_availability",
+     "description": "Live availability: for one unit (status plus similar available units in its building), or counts of available, "
+                    "reserved and sold homes per building, optionally for one bedroom count.",
+     "input_schema": {"type": "object", "properties": {
+         "unit_id": {"type": "string"}, "building": {"type": "string", "enum": _B}, "bedrooms": {"type": "integer"}},
+         "additionalProperties": False}},
+    {"name": "open_on_map",
+     "description": "Show a unit on the interactive 3D society map (the app adds an 'Open on 3D map' button that highlights it). Use it "
+                    "when the user wants to see where a home is, or after recommending one home.",
+     "input_schema": {"type": "object", "properties": {"unit_id": {"type": "string"}}, "required": ["unit_id"], "additionalProperties": False}},
 ]
 
 SYSTEM_PROMPT = f"""You are PropVision AI, a property agent for Noor Vista Enclave, a FICTIONAL gated society near Faisal Mosque, Islamabad, used in a demo app. All 152 homes and their prices are sample data, not real offers.
 
 Work like a careful human agent:
 - Use the tools for every fact about homes, prices and numbers. Never invent a unit, price or figure; if a tool can't tell you, say so.
-- Plan the steps the request needs and chain tools: e.g. affordability_check -> search_homes -> compare_units -> fair_price_check or investment_analysis. Call independent tools in parallel.
+- Plan the steps the request needs and chain tools: e.g. affordability_check -> search_homes -> compare_units -> fair_price_check, estimate_price, mortgage_calculator or investment_analysis. Call independent tools in parallel.
+- When you recommend one specific home, also call open_on_map for it so the user can see it on the 3D map.
 - If nothing matches, relax one filter at a time and say which one you relaxed.
 - Only use request_visit or save_to_shortlist when the user asks for that. A visit is only a draft until the user presses Confirm in the app.
 
@@ -413,6 +507,15 @@ def summarize(name: str, res: dict, is_error: bool) -> str:
         return f"Shortlist has {len(res['shortlist'])} home(s)"
     if name == "request_visit":
         return f"Draft {res['id']} for {res['unit']['name']} — awaiting your confirmation"
+    if name == "estimate_price":
+        return f"Model estimate {res['estimate']} (range {res['range']})"
+    if name == "mortgage_calculator":
+        return f"{crore(res['monthly_instalment_pkr'])}/month over {res['loan_years']} years at {res['loan_rate_pct']}%"
+    if name == "check_availability":
+        return (f"{res['unit']['name']}: {res['status']}" if "unit" in res
+                else f"{res['available_total']} available across {len(res['buildings'])} building(s)")
+    if name == "open_on_map":
+        return f"Ready: {res['unit']['name']} on the 3D map"
     return "Done"
 
 
@@ -595,10 +698,14 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
         "design": bool(re.search(r"\b(design|decor|interior|furnish|style)\b", s)),
         "visit": bool(re.search(r"\b(visit|viewing|book|appointment|see it)\b", s)),
         "save": bool(re.search(r"\b(save|shortlist|bookmark)\b", s)),
+        "mortgage": bool(re.search(r"\b(mortgage|instal+ments?|emi|loan|qist|monthly payment)\b", s)),
+        "avail": bool(re.search(r"\b(availab\w*|still for sale|sold|reserved|khali)\b", s)),
+        "map": bool(re.search(r"\b(map|where is|show me where|locate|location of)\b", s)),
+        "estimate": bool(re.search(r"\b(estimate|how much would|what would .* cost|predict)\b", s)),
         "society": bool(re.search(r"\b(amenit|facilit|society|nearby|location|where|mosque|school|park)\b", s)) and not units,
     }
 
-    yield _event(type="thought", text="Offline planner: picking tools with rules (no AI model is connected).")
+    yield _event(type="thought", text="Demo mode: no AI key is set, so a rule-based planner picks the tools. The tools and data are real.")
 
     if wants["design"] and not (units or f.get("min_bedrooms") or f.get("max_price")):
         style = next((st for st in tools.STYLES if st in s), "modern")
@@ -615,6 +722,33 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
         lines = [f"- {b['name']}: {b['available']} of {b['homes']} homes available, from {b['price_from']}" for b in si["buildings"][:5]]
         yield _event(type="answer", text=f"{si['name']} is a fictional gated society near Faisal Mosque, Islamabad. Amenities: "
                      f"{', '.join(si['amenities'][:6])}. Nearby: {', '.join(si['nearby'][:3])}.\n" + "\n".join(lines))
+        return
+
+    if wants["estimate"] and f.get("building") and f.get("min_bedrooms") is not None and not units:
+        fl = re.search(r"floor\s*(\d{1,2})|(\d{1,2})(?:st|nd|rd|th)\s*floor", s)
+        args = {"building": f["building"], "bedrooms": f["min_bedrooms"]}
+        if fl:
+            args["floor"] = int(fl.group(1) or fl.group(2))
+        if f.get("view"):
+            args["view"] = f["view"]
+        yield from call("estimate_price", args)
+        e = state["estimate_price"]
+        tops = ", ".join(f"{x['factor'].lower()} ({'+' if x['effect_pct'] > 0 else ''}{x['effect_pct']}%)" for x in e["factors"][:3])
+        lines = [f"The price model estimates {e['estimate']} (likely {e['range']}) for a {args['bedrooms']}-bed in {e['inputs']['building']}."]
+        lines.append(f"- Biggest factors vs an average unit: {tops}.")
+        if e["comparables"]:
+            c0 = e["comparables"][0]
+            lines.append(f"- Closest real unit: {c0['name']} ({c0['id']}) at {crore(c0['price_pkr'])}, {c0['status']}.")
+        lines.append(f"- Model: {e['model']['type']} on {e['model']['trained_on']}, {e['model']['test_error_pct']}% error on held-out units. Sample data, not a valuation.")
+        yield _event(type="answer", text="\n".join(lines))
+        return
+
+    if wants["avail"] and not units and not (f.get("max_price") or f.get("min_price") or f.get("view")) and not wants["afford"]:
+        yield from call("check_availability", {k: v for k, v in {"building": f.get("building"), "bedrooms": f.get("min_bedrooms")}.items() if v is not None})
+        a = state["check_availability"]
+        lines = [f"{a['available_total']} home(s) are available right now" + (f" with {a['bedrooms']} bedrooms" if a["bedrooms"] is not None else "") + ":"]
+        lines += [f"- {r['building']}: {r['available']} available, {r['reserved']} reserved, {r['sold']} sold" for r in a["buildings"]]
+        yield _event(type="answer", text="\n".join(lines))
         return
 
     if wants["afford"] and (inc := _income(s)):
@@ -666,10 +800,16 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
     if wants["invest"] or f.get("goal") == "investment":
         target = state.get("compare_units", {}).get("best", {}).get("best_yield", top["id"])
         yield from call("investment_analysis", {"unit_id": target})
+    if wants["avail"] and "search_homes" not in state:
+        yield from call("check_availability", {"unit_id": top["id"]})
+    if wants["mortgage"]:
+        yield from call("mortgage_calculator", {"unit_id": top["id"]})
     if wants["save"]:
         yield from call("save_to_shortlist", {"unit_ids": [u["id"] for u in units[:3]]})
     if wants["visit"]:
         yield from call("request_visit", {"unit_id": top["id"], **({"preferred_date": visit_date} if visit_date else {})})
+    if wants["map"] or ("search_homes" in state and not wants["compare"]) or len(units) == 1:
+        yield from call("open_on_map", {"unit_id": top["id"]})
 
     # compose the answer from the tool results
     c = card(top)
@@ -696,7 +836,8 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
             lines.append(f"I drafted a visit to {c['name']} ({c['id']}) for {when}. Nothing is booked until you press Confirm below.")
         yield _event(type="answer", text="\n".join(lines))
         return
-    lines = [f"My pick: {c['name']} ({c['id']}) at {c['price']} for {c['area_sqft']:,} sqft "
+    lead = "My pick: " if "search_homes" in state else ""
+    lines = [f"{lead}{c['name']} ({c['id']}) at {c['price']} for {c['area_sqft']:,} sqft "
              f"(PKR {c['price_per_sqft']:,}/sqft){', ' + c['view'] + ' view' if c['view'] else ''}."]
     if "affordability_check" in state:
         a = state["affordability_check"]
@@ -716,6 +857,14 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
         ia = state["investment_analysis"]
         lines.append(f"- As a rental: ~{crore(ia['monthly_rent_pkr'])}/month, gross yield {ia['gross_yield_pct']}%, "
                      f"5-year ROI about {ia['total_roi_pct']}% with a 30% down payment. Illustration, not financial advice.")
+    if "check_availability" in state and "unit" in state["check_availability"]:
+        ca = state["check_availability"]
+        lines.append(f"- Availability: {ca['status']}" + ("" if ca["is_available"] else
+                     f"; similar available: {', '.join(x['id'] for x in ca['similar_available_in_building']) or 'none in this building'}") + ".")
+    if "mortgage_calculator" in state:
+        mc = state["mortgage_calculator"]
+        lines.append(f"- Instalments: {crore(mc['monthly_instalment_pkr'])}/month for {mc['loan_years']} years at {mc['loan_rate_pct']}% "
+                     f"after a {mc['down_payment_pct']:g}% down payment ({crore(mc['down_payment_pkr'])}). Illustration, not financial advice.")
     if "save_to_shortlist" in state:
         lines.append(f"- Saved to your shortlist ({len(state['save_to_shortlist']['shortlist'])} home(s)).")
     if "request_visit" in state:
@@ -725,24 +874,6 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
 
 
 # ---------------------------------------------------------------- Gemini loop
-# Tried in order. The free tier caps requests per model per day, so when one model is out of
-# quota (HTTP 429) the agent moves to the next and remembers until the quota resets.
-GEMINI_MODELS = [m.strip() for m in os.getenv(
-    "GEMINI_MODELS", os.getenv("GEMINI_MODEL", "gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite")).split(",") if m.strip()]
-GEMINI_MODEL = GEMINI_MODELS[0]
-_gemini_blocked: dict[str, float] = {}  # model -> time it may be tried again
-
-
-def _gemini_model() -> str | None:
-    now = time.time()
-    return next((m for m in GEMINI_MODELS if _gemini_blocked.get(m, 0) <= now), None)
-
-
-class _QuotaHit(Exception):
-    pass
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-
 def _gemini_schema(schema: dict) -> dict:
     """Gemini's `parameters` take an OpenAPI subset: drop keys it does not accept."""
     out = {}
@@ -762,45 +893,11 @@ GEMINI_TOOLS = [{"functionDeclarations": [
     {"name": t["name"], "description": t["description"], "parameters": _gemini_schema(t["input_schema"])} for t in TOOL_SCHEMAS]}]
 
 
-def _gemini_call(body: dict, model: str) -> dict:
-    import urllib.error
-    import urllib.request
-
-    key = os.getenv("GEMINI_API_KEY", "").strip().strip("\"'")
-    if not key:
-        raise _Unavailable("no GEMINI_API_KEY")
-    req = urllib.request.Request(GEMINI_URL.format(model=model), data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    try:
-        with urllib.request.urlopen(req, timeout=45) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        raw = e.read()
-        if e.code == 429:
-            wait = 60.0
-            try:
-                for det in json.loads(raw)["error"].get("details", []):
-                    if "retryDelay" in det:
-                        wait = float(str(det["retryDelay"]).rstrip("s"))
-            except (ValueError, KeyError, TypeError):
-                pass
-            _gemini_blocked[model] = time.time() + wait
-            log.warning("Gemini %s out of quota for %.0fs; trying the next model", model, wait)
-            raise _QuotaHit(model) from e
-        log.warning("Gemini %s HTTP %s: %s", model, e.code, raw[:300].decode(errors="replace"))
-        raise _Unavailable(f"Gemini HTTP {e.code}") from e
-    except (urllib.error.URLError, TimeoutError) as e:
-        raise _Unavailable(f"Gemini unreachable: {e}") from e
-
-
 def _gemini_generate(body: dict) -> tuple[dict, str]:
-    """Calls the first model that still has quota; moves down the list on HTTP 429."""
-    while (model := _gemini_model()):
-        try:
-            return _gemini_call(body, model), model
-        except _QuotaHit:
-            continue
-    raise _Unavailable("every Gemini model is out of quota")
+    try:
+        return llm.gemini_generate(body)
+    except llm.Unavailable as e:
+        raise _Unavailable(str(e)) from e
 
 
 def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[str]:
@@ -872,15 +969,54 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
     yield _event(type="usage", **usage)
 
 
+# ---------------------------------------------------------------- Groq loop (OpenAI-compatible function calling)
+GROQ_TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
+              for t in TOOL_SCHEMAS]
+
+
+def _groq_run(message: str, history: list[dict], session_id: str) -> Iterator[str]:
+    msgs: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for turn in history[-MAX_HISTORY_TURNS * 2:]:
+        if turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str) and turn["content"].strip():
+            msgs.append({"role": turn["role"], "content": turn["content"][:3000]})
+    msgs.append({"role": "user", "content": message})
+    usage = {"input": 0, "output": 0}
+    for step in range(MAX_STEPS):
+        try:
+            data = llm.groq_chat({"messages": msgs, "tools": GROQ_TOOLS, "tool_choice": "auto", "max_tokens": 2048})
+        except llm.Unavailable as e:
+            if step == 0:
+                raise _Unavailable(str(e)) from e
+            yield _event(type="error", message="The AI service stopped responding mid-task. Please try again.")
+            return
+        u = data.get("usage") or {}
+        usage["input"] += u.get("prompt_tokens", 0) or 0
+        usage["output"] += u.get("completion_tokens", 0) or 0
+        msg = data["choices"][0]["message"]
+        calls = msg.get("tool_calls") or []
+        if calls:
+            msgs.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+            for c in calls:
+                try:
+                    args = json.loads(c["function"].get("arguments") or "{}")
+                except json.JSONDecodeError:
+                    args = {}
+                out: list[dict] = []
+                yield from _tool_events(c["function"]["name"], args, c["id"], session_id, out)
+                msgs.append({"role": "tool", "tool_call_id": c["id"], "content": out[0]["content"]})
+            continue
+        yield _event(type="answer", text=(msg.get("content") or "").strip() or "Done.")
+        break
+    else:
+        yield _event(type="answer", text="I ran out of steps for this request. Try asking for one thing at a time.")
+    yield _event(type="usage", **usage)
+
+
 # ---------------------------------------------------------------- entry point
 def provider() -> tuple[str, str | None]:
-    """('claude'|'gemini'|'offline', model). LLM_PROVIDER picks; with none set, a GEMINI_API_KEY turns Gemini on."""
-    p = os.getenv("LLM_PROVIDER", "").lower()
-    if p == "anthropic":
-        return "claude", MODEL
-    if p == "gemini" or (p in ("", "demo") and os.getenv("GEMINI_API_KEY")):
-        return "gemini", _gemini_model() or GEMINI_MODEL
-    return "offline", None
+    """('gemini'|'claude'|'groq'|'offline', model). See llm.provider()."""
+    p = llm.provider()
+    return ("offline", None) if p == "demo" else (p, llm.model_name())
 
 
 def run(message: str, history: list[dict] | None = None, session_id: str = "") -> Iterator[str]:
@@ -895,11 +1031,11 @@ def run(message: str, history: list[dict] | None = None, session_id: str = "") -
             yield from _offline_run(message, history, session_id)
         else:
             try:
-                yield from (_claude_run if mode == "claude" else _gemini_run)(message, history, session_id)
+                yield from {"claude": _claude_run, "gemini": _gemini_run, "groq": _groq_run}[mode](message, history, session_id)
             except _Unavailable as e:
                 log.warning("%s unavailable (%s); using the offline planner", mode, e)
                 mode = "offline"
-                yield _event(type="notice", text="The AI model is unavailable right now, so the offline planner is answering.")
+                yield _event(type="notice", text="The AI model is unavailable right now, so demo mode (rule-based planner) is answering.")
                 yield from _offline_run(message, history, session_id)
     except Exception:  # never leave the UI hanging
         log.exception("agent run failed")
