@@ -244,8 +244,8 @@ export default function Home() {
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4">
-          <ButtonLink to="/tools">Try the AI tools <ArrowRight size={16} /></ButtonLink>
-          <ButtonLink to="/tools/recommend" variant="ghost">Search in your own words</ButtonLink>
+          <ButtonLink to="/agent">Ask the AI agent <ArrowRight size={16} /></ButtonLink>
+          <ButtonLink to="/tools" variant="ghost">Try the AI tools</ButtonLink>
         </div>
         <p className="mt-4 text-[11px] text-zinc-500">This prototype’s assistant and tools run in demo mode with sample answers until a live AI model is connected.</p>
       </section>

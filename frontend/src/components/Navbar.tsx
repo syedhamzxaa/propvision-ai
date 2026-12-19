@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/society', label: 'Noor Vista' },
   { to: '/listings', label: 'Homes' },
   { to: '/#tours', label: 'Explore inside' },
+  { to: '/agent', label: 'AI Agent' },
   { to: '/tools', label: 'AI Tools' },
   { to: '/#how', label: 'How it works' },
 ]

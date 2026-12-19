@@ -163,3 +163,46 @@ class DesignRequest(BaseModel):
 @app.post("/api/tools/design")
 def design(body: DesignRequest):
     return tools.design(body.style, body.room, body.prompt, body.room_sqft)
+
+
+# ---------------------------------------------------------------- AI property agent
+from fastapi.responses import StreamingResponse  # noqa: E402
+
+from . import agent  # noqa: E402
+
+
+class AgentTurn(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(max_length=4000)
+
+
+class AgentRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=800)
+    history: list[AgentTurn] = Field(default_factory=list, max_length=30)
+    session_id: str = Field(default="", max_length=64)
+
+
+@app.post("/api/agent")
+def run_agent(body: AgentRequest):
+    """Streams the agent's steps as NDJSON, one event per line."""
+    return StreamingResponse(agent.run(body.message, [t.model_dump() for t in body.history], body.session_id),
+                             media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/agent/tools")
+def agent_tools():
+    return {"tools": agent.tool_catalog(), "mode": "claude" if os.getenv("LLM_PROVIDER", "demo").lower() == "anthropic" else "offline",
+            "model": agent.MODEL}
+
+
+@app.post("/api/agent/visits/{vid}/confirm")
+def confirm_visit(vid: str):
+    v = agent.confirm_visit(vid)
+    if not v:
+        raise HTTPException(404, "Visit draft not found")
+    return v
+
+
+@app.get("/api/agent/shortlist")
+def get_shortlist(session_id: str = ""):
+    return {"homes": agent.shortlist(session_id)}
