@@ -8,6 +8,7 @@ import { bedsLabel, fetchSociety, fetchUnits, interiorRooms, STATUS_STYLE, type 
 import { useAsync } from '../lib/useAsync'
 import { AI_LABEL } from '../lib/visuals'
 import { useTitle } from '../lib/useTitle'
+import { imgSet } from '../lib/img'
 
 type Option = { label: string; value: string }
 
@@ -191,7 +192,7 @@ function UnitCard({ unit: u, index }: { unit: ListedUnit; index: number }) {
         className="group block overflow-hidden rounded-2xl border border-white/5 bg-panel transition duration-500 hover:border-gold/40 hover:shadow-[0_30px_80px_-30px_rgba(217,178,111,0.35)]"
       >
         <div className="relative aspect-[16/10] overflow-hidden bg-black">
-          <img src={cover.src} alt={`${cover.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-[1.06]" />
+          <img {...imgSet(cover.src)} alt={`${cover.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-[1.06]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
           <div className="absolute top-3 left-3 flex gap-2">
             <SampleBadge />

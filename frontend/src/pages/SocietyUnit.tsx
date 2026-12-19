@@ -11,6 +11,7 @@ import { useAsync } from '../lib/useAsync'
 import { AI_LABEL, WALK_SETS } from '../lib/visuals'
 import { fetchSceneViews } from '../society/SocietyExplorer'
 import { useTitle } from '../lib/useTitle'
+import { imgSet } from '../lib/img'
 
 const STATUS_BADGE = {
   available: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/40',
@@ -107,7 +108,7 @@ export default function SocietyUnit() {
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {rooms.map((r, i) => (
                   <button key={r.id} onClick={() => setGallery(r.id)} className={`group relative overflow-hidden rounded-xl border border-line text-left ${i === 0 ? 'col-span-2 aspect-[16/9] sm:row-span-2 sm:aspect-auto' : 'aspect-[4/3]'}`}>
-                    <img src={r.src} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                    <img {...imgSet(r.src)} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                     <span className="font-display absolute bottom-3 left-3 text-lg text-white">{r.name}</span>
                   </button>

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Footprints, Sparkles, X } from 'lucide-react
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { AI_LABEL, backdrop, type Room } from '../lib/visuals'
+import { imgSet } from '../lib/img'
 
 interface Props {
   rooms: Room[]
@@ -142,7 +143,7 @@ export default function InteriorGallery({ rooms, startRoom, title, subtitle, wal
               aria-label={r.name}
               title={r.name}
             >
-              <img src={r.src} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img {...imgSet(r.src, '160px')} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               {i === index && auto && (
                 <motion.span key={`${index}-bar`} className="absolute bottom-0 left-0 h-0.5 bg-gold" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />
               )}

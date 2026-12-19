@@ -8,6 +8,7 @@ import { SOCIETY_IMAGES, type Society } from '../lib/society'
 import { AI_LABEL } from '../lib/visuals'
 import SocietyExplorer, { enterBuilding } from '../society/SocietyExplorer'
 import { useTitle } from '../lib/useTitle'
+import { imgSet } from '../lib/img'
 
 type Sort = 'map' | 'price' | 'price-desc' | 'free'
 
@@ -141,7 +142,7 @@ export default function SocietyPage() {
                     onClick={() => enterBuilding(b.id)}
                     className={`group flex w-full items-center gap-3 rounded-xl border p-2 text-left transition ${on ? 'border-gold/70 bg-white/[0.07]' : 'border-transparent hover:border-white/10 hover:bg-white/[0.04]'}`}
                   >
-                    <img src={b.image} alt="" className="h-12 w-16 shrink-0 rounded-md object-cover" loading="lazy" />
+                    <img {...imgSet(b.image, '64px')} alt="" className="h-12 w-16 shrink-0 rounded-md object-cover" loading="lazy" />
                     <span className="min-w-0 flex-1">
                       <span className="font-display block truncate text-[15px] leading-tight text-white">{b.name}</span>
                       <span className="text-[10px] text-zinc-400">
@@ -186,7 +187,7 @@ export default function SocietyPage() {
               <div className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 pb-6">
                 {society.buildings.map((b) => (
                   <button key={b.id} onClick={() => navigate(`/society/${b.id}`)} className="flex w-full items-center gap-3 rounded-xl p-2 text-left active:bg-white/5">
-                    <img src={b.image} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
+                    <img {...imgSet(b.image, '80px')} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
                     <span className="min-w-0 flex-1">
                       <span className="font-display block truncate text-lg leading-tight text-white">{b.name}</span>
                       <span className="text-[11px] text-zinc-400">
@@ -240,7 +241,7 @@ export default function SocietyPage() {
                 {society.buildings.map((b, i) => (
                   <motion.div key={b.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.6 }}>
                     <Link to={`/society/${b.id}`} className="group relative block overflow-hidden rounded-2xl border border-white/5 hover:border-gold/40">
-                      <img src={b.image} alt={`${b.name} — ${AI_LABEL}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-1000 group-hover:scale-105" />
+                      <img {...imgSet(b.image)} alt={`${b.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover transition duration-1000 group-hover:scale-105" />
                       <span className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
                       <span className="absolute inset-x-0 bottom-0 p-5">
                         <span className="text-[10px] font-semibold tracking-[0.3em] text-gold uppercase">{b.kind === 'villa' ? 'Villas' : `${b.floors} floors`}</span>

@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AI_LABEL, interiorSet, WALK_SETS, type Room } from '../lib/visuals'
 import { HOUSE_PLANS, roomPath, type Door } from '../lib/houseplan'
 import { useTitle } from '../lib/useTitle'
+import { imgSet } from '../lib/img'
 
 /**
  * "Explore inside": look around flat (non-360°) interior photos, room by room.
@@ -602,7 +603,7 @@ export default function Walk() {
             {plan && <FloorPlan plan={plan} rooms={rooms} current={room.id} trail={trail} onPick={travelTo} />}
             {rooms.map((r, i) => (
               <button key={r.id} onClick={() => goRoom(i)} className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${i === index ? 'bg-gold/15 text-gold' : 'text-zinc-300 hover:bg-white/5'}`}>
-                <img src={r.src} alt="" className="h-7 w-11 rounded object-cover" />
+                <img {...imgSet(r.src, '44px')} alt="" className="h-7 w-11 rounded object-cover" loading="lazy" />
                 <span className="flex-1">{r.name}</span>
                 <span className="text-[10px] text-zinc-600">{i + 1}</span>
               </button>

@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import { useAsync } from '../lib/useAsync'
 import SocietyExplorer from '../society/SocietyExplorer'
 import { AI_LABEL, interiorSet } from '../lib/visuals'
+import { imgSet } from '../lib/img'
 
 const STRIP = interiorSet('crest')
 
@@ -160,7 +161,7 @@ export default function Home() {
               {featured.map((b, i) => (
                 <motion.div key={b.id} {...fade} transition={{ duration: 0.6, delay: (i % 3) * 0.08 }} className="w-[80vw] max-w-sm shrink-0 snap-start sm:w-auto sm:max-w-none">
                   <Link to={`/society/${b.id}`} className="group relative block overflow-hidden rounded-2xl border border-white/5 transition duration-500 hover:border-gold/40 hover:shadow-[0_30px_80px_-30px_rgba(217,178,111,0.35)]">
-                    <img src={b.image} alt={`${b.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover transition duration-[1.6s] ease-out group-hover:scale-[1.06]" />
+                    <img {...imgSet(b.image)} alt={`${b.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover transition duration-[1.6s] ease-out group-hover:scale-[1.06]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-6">
                       <span className="text-[10px] font-semibold tracking-[0.3em] text-gold uppercase">{b.kind === 'villa' ? `${b.total_units} villas` : `${b.floors} floors · ${b.total_units} homes`}</span>
@@ -190,7 +191,7 @@ export default function Home() {
         <div className="animate-marquee flex w-max gap-4 hover:[animation-play-state:paused]">
           {[...STRIP, ...STRIP].map((r, i) => (
             <Link key={i} to="/society/crest" className="group relative h-48 w-[20rem] shrink-0 overflow-hidden rounded-xl sm:h-72 sm:w-[34rem]">
-              <img src={r.src} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
+              <img {...imgSet(r.src, '(min-width: 640px) 34rem, 20rem')} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
               <span className="font-display absolute bottom-3 left-4 text-xl text-white">{r.name}</span>
             </Link>
@@ -220,7 +221,7 @@ export default function Home() {
             </div>
           </div>
           <Link to={'/walk/crest'} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl">
-            <img src="/generated/interiors/crest/living.jpg" alt={`Living room — ${AI_LABEL}`} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
+            <img {...imgSet('/generated/interiors/crest/living.jpg', '(min-width: 768px) 45vw, 90vw')} alt={`Living room — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
             <span className="absolute inset-0 bg-black/30 transition group-hover:bg-black/10" />
             <span className="absolute inset-0 grid place-items-center">
               <span className="grid h-20 w-20 place-items-center rounded-full border border-gold/70 bg-black/40 text-sm font-semibold text-gold backdrop-blur transition group-hover:scale-110">Enter</span>

@@ -13,6 +13,7 @@ import AskAI from '../components/AskAI'
 import { capitalize, fetchProperty, formatPKR, type Property } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
 import { useTitle } from '../lib/useTitle'
+import { imgSet } from '../lib/img'
 
 export default function PropertyDetail() {
   const { id = '' } = useParams()
@@ -163,7 +164,7 @@ function Interiors({ property }: { property: Property }) {
             onClick={() => setOpen(r.id)}
             className={`group relative overflow-hidden rounded-xl border border-line text-left ${i === 0 ? 'col-span-2 aspect-[16/9] sm:row-span-2 sm:aspect-auto' : 'aspect-[4/3]'}`}
           >
-            <img src={r.src} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+            <img {...imgSet(r.src)} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
             <span className="font-display absolute bottom-3 left-3 text-lg text-white">{r.name}</span>
           </button>
