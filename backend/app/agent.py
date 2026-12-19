@@ -725,7 +725,21 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
 
 
 # ---------------------------------------------------------------- Gemini loop
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
+# Tried in order. The free tier caps requests per model per day, so when one model is out of
+# quota (HTTP 429) the agent moves to the next and remembers until the quota resets.
+GEMINI_MODELS = [m.strip() for m in os.getenv(
+    "GEMINI_MODELS", os.getenv("GEMINI_MODEL", "gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite")).split(",") if m.strip()]
+GEMINI_MODEL = GEMINI_MODELS[0]
+_gemini_blocked: dict[str, float] = {}  # model -> time it may be tried again
+
+
+def _gemini_model() -> str | None:
+    now = time.time()
+    return next((m for m in GEMINI_MODELS if _gemini_blocked.get(m, 0) <= now), None)
+
+
+class _QuotaHit(Exception):
+    pass
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
@@ -748,24 +762,45 @@ GEMINI_TOOLS = [{"functionDeclarations": [
     {"name": t["name"], "description": t["description"], "parameters": _gemini_schema(t["input_schema"])} for t in TOOL_SCHEMAS]}]
 
 
-def _gemini_call(body: dict) -> dict:
+def _gemini_call(body: dict, model: str) -> dict:
     import urllib.error
     import urllib.request
 
     key = os.getenv("GEMINI_API_KEY", "").strip().strip("\"'")
     if not key:
         raise _Unavailable("no GEMINI_API_KEY")
-    req = urllib.request.Request(GEMINI_URL.format(model=GEMINI_MODEL), data=json.dumps(body).encode(), method="POST",
+    req = urllib.request.Request(GEMINI_URL.format(model=model), data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with urllib.request.urlopen(req, timeout=45) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        detail = e.read()[:300].decode(errors="replace")
-        log.warning("Gemini HTTP %s: %s", e.code, detail)
+        raw = e.read()
+        if e.code == 429:
+            wait = 60.0
+            try:
+                for det in json.loads(raw)["error"].get("details", []):
+                    if "retryDelay" in det:
+                        wait = float(str(det["retryDelay"]).rstrip("s"))
+            except (ValueError, KeyError, TypeError):
+                pass
+            _gemini_blocked[model] = time.time() + wait
+            log.warning("Gemini %s out of quota for %.0fs; trying the next model", model, wait)
+            raise _QuotaHit(model) from e
+        log.warning("Gemini %s HTTP %s: %s", model, e.code, raw[:300].decode(errors="replace"))
         raise _Unavailable(f"Gemini HTTP {e.code}") from e
     except (urllib.error.URLError, TimeoutError) as e:
         raise _Unavailable(f"Gemini unreachable: {e}") from e
+
+
+def _gemini_generate(body: dict) -> tuple[dict, str]:
+    """Calls the first model that still has quota; moves down the list on HTTP 429."""
+    while (model := _gemini_model()):
+        try:
+            return _gemini_call(body, model), model
+        except _QuotaHit:
+            continue
+    raise _Unavailable("every Gemini model is out of quota")
 
 
 def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[str]:
@@ -785,11 +820,16 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
 
     usage = {"input": 0, "output": 0}
     calls = 0
+    current: str | None = None
     for step in range(MAX_STEPS):
         body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents, "tools": GEMINI_TOOLS,
                 "generationConfig": {"thinkingConfig": {"includeThoughts": True}, "maxOutputTokens": 8192}}
         try:
-            data = _gemini_call(body)
+            data, used = _gemini_generate(body)
+            if used != current:
+                if current is not None:
+                    yield _event(type="notice", text=f"{current} hit its daily free limit; continuing on {used}.")
+                current = used
         except _Unavailable:
             if step == 0:
                 raise
@@ -839,7 +879,7 @@ def provider() -> tuple[str, str | None]:
     if p == "anthropic":
         return "claude", MODEL
     if p == "gemini" or (p in ("", "demo") and os.getenv("GEMINI_API_KEY")):
-        return "gemini", GEMINI_MODEL
+        return "gemini", _gemini_model() or GEMINI_MODEL
     return "offline", None
 
 
