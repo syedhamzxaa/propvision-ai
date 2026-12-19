@@ -1,6 +1,7 @@
 """WebP copies of the photos shown as <img> (cards, galleries, strips), for srcset.
 
 For every public/generated/interiors/<set>/<room>.jpg and public/generated/society/closeups/<id>.jpg
+and public/generated/buildings/<id>/<angle>.jpg
 writes <name>-640.webp and <name>-1280.webp next to it (skipping ones already newer than the jpg).
 src/lib/img.ts builds the srcset from the same rule. The jpg stays as the fallback and for the
 full-size viewers (gallery zoom, Explore inside textures).
@@ -16,6 +17,7 @@ WIDTHS = (640, 1280)
 
 photos = [p for p in (PUB / "interiors").glob("*/*.jpg") if not p.stem.endswith("-bg")]
 photos += [p for p in (PUB / "society" / "closeups").glob("*.jpg") if not p.stem.endswith("-bg")]
+photos += list((PUB / "buildings").glob("*/*.jpg"))
 made = 0
 for f in sorted(photos):
     im = None

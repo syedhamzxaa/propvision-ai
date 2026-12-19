@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useFit } from '../components/BuildingViewer'
 import { ErrorBox, SampleBadge, Spinner } from '../components/ui'
 import { formatPKR } from '../lib/api'
+import { imgSet } from '../lib/img'
 import { bedsLabel, fetchBuilding, STATUS_STYLE, type Unit } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
 import { AI_LABEL, backdrop, expandHotspots, fetchHotspotFile, fetchHotspots, type Hotspot, type HotspotFile } from '../lib/visuals'
@@ -117,7 +118,8 @@ export default function SocietyBuilding() {
               <AnimatePresence initial={false} custom={dir}>
                 <motion.img
                   key={shown}
-                  src={shown}
+                  // the front stays the full-size jpg (sharp under the hotspots); other angles use their WebP copies
+                  {...(onFront ? { src: shown } : imgSet(shown, '(min-width: 1024px) 75vw, 100vw'))}
                   alt={`${b.name}, ${views[vi]?.label ?? 'front'} view — ${AI_LABEL}`}
                   custom={dir}
                   // a short camera swing: the next angle slides and turns in as the last one leaves
