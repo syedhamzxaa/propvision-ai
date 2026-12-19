@@ -226,7 +226,12 @@ export default function Walk() {
   const { set = '' } = useParams()
   const navigate = useNavigate()
   const rooms = useMemo(() => interiorSet(set), [set])
-  const [index, setIndex] = useState(0)
+  // the room lives in the URL hash (#kitchen), so reload, back/forward and shared links keep it
+  const [index, setIndex] = useState(() => Math.max(0, rooms.findIndex((r) => r.id === decodeURIComponent(window.location.hash.slice(1)))))
+  useEffect(() => {
+    const id = rooms[index]?.id
+    if (id && window.location.hash !== `#${id}`) window.history.replaceState(window.history.state, '', `#${id}`)
+  }, [index, rooms])
   const [ready, setReady] = useState(false)
   const [locked, setLocked] = useState(false)
   const [help, setHelp] = useState(true)
