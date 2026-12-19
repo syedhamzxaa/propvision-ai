@@ -10,6 +10,8 @@ import { useAsync } from '../lib/useAsync'
 import { AI_LABEL, backdrop, expandHotspots, fetchHotspotFile, fetchHotspots, type Hotspot, type HotspotFile } from '../lib/visuals'
 import { useTitle } from '../lib/useTitle'
 
+const VIEW_KEYS: [string, string][] = [['left', 'Left'], ['back', 'Back'], ['right', 'Right'], ['top', 'Top']]
+
 /** Building view: its front image with floor/window hotspots (where traced) and every unit by floor. */
 export default function SocietyBuilding() {
   const { buildingId = '' } = useParams()
@@ -40,6 +42,48 @@ export default function SocietyBuilding() {
   }, [file, b, unitsById])
 
   const image = file?.image ?? b?.image
+
+  // Extra angles of the building, when their pictures exist:
+  // /generated/buildings/<id>/{left,back,right,top}.jpg. The front (with the window hotspots) is always first.
+  const [extra, setExtra] = useState<{ key: string; label: string; src: string }[]>([])
+  const [vi, setVi] = useState(0)
+  const [dir, setDir] = useState(1)
+  useEffect(() => {
+    setExtra([])
+    setVi(0)
+    if (!b) return
+    let alive = true
+    Promise.all(
+      VIEW_KEYS.map(async ([key, label]) => {
+        const src = `/generated/buildings/${encodeURIComponent(b.id)}/${key}.jpg`
+        const r = await fetch(src, { method: 'HEAD' }).catch(() => null)
+        return r?.ok && (r.headers.get('content-type') ?? '').startsWith('image/') ? { key, label, src } : null
+      }),
+    ).then((list) => alive && setExtra(list.filter((x): x is { key: string; label: string; src: string } => !!x)))
+    return () => { alive = false }
+  }, [b])
+  const views = useMemo(() => (image ? [{ key: 'front', label: 'Front', src: image }, ...extra] : []), [image, extra])
+  const go = (i: number) => {
+    if (!views.length) return
+    const n = (i + views.length) % views.length
+    setDir(n > vi || (vi === views.length - 1 && n === 0) ? 1 : -1)
+    setVi(n)
+    setActive(null)
+  }
+  useEffect(() => {
+    if (views.length < 2) return
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest('input, textarea, select')) return
+      const k = e.key.toLowerCase()
+      if (k === 'd' || e.key === 'ArrowRight') go(vi + 1)
+      else if (k === 'a' || e.key === 'ArrowLeft') go(vi - 1)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+  const shown = views[vi]?.src ?? image
+  const onFront = vi === 0
+
   const { ref, size } = useFit(file ? ratio : 16 / 10)
 
   if (loading) return <div className="h-[calc(100svh-4rem)] bg-black"><Spinner label="Opening building…" /></div>
@@ -67,13 +111,25 @@ export default function SocietyBuilding() {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            <img
-              src={image}
-              alt={`${b.name} — ${AI_LABEL}`}
-              onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-              className="h-full w-full rounded-sm object-cover shadow-2xl shadow-black/80"
-            />
-            {spots.length > 0 && (
+            {/* hidden front image keeps the stage sized to the hotspot photo */}
+            <img src={image} alt="" aria-hidden onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} className="hidden" />
+            <div className="absolute inset-0 overflow-hidden rounded-sm shadow-2xl shadow-black/80 [perspective:1400px]">
+              <AnimatePresence initial={false} custom={dir}>
+                <motion.img
+                  key={shown}
+                  src={shown}
+                  alt={`${b.name}, ${views[vi]?.label ?? 'front'} view — ${AI_LABEL}`}
+                  custom={dir}
+                  // a short camera swing: the next angle slides and turns in as the last one leaves
+                  initial={{ opacity: 0, x: `${dir * 18}%`, rotateY: dir * -14, scale: 1.06 }}
+                  animate={{ opacity: 1, x: '0%', rotateY: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: `${dir * -18}%`, rotateY: dir * 14, scale: 1.06 }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </AnimatePresence>
+            </div>
+            {onFront && spots.length > 0 && (
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
                 {activeSpot?.h.band && <rect x={0} y={activeSpot.h.band.y} width={100} height={activeSpot.h.band.h} fill="#d9b26f" opacity={0.08} className="pointer-events-none" />}
                 {spots.map(({ h, unit }) => {
@@ -97,6 +153,21 @@ export default function SocietyBuilding() {
                   )
                 })}
               </svg>
+            )}
+            {views.length > 1 && (
+              <div className="absolute inset-x-0 bottom-12 z-10 flex justify-center">
+                <div className="flex gap-1 rounded-full border border-white/10 bg-black/60 p-1 backdrop-blur-md">
+                  {views.map((v, i) => (
+                    <button
+                      key={v.key}
+                      onClick={() => go(i)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${i === vi ? 'bg-gold text-ink' : 'text-zinc-300 hover:text-white'}`}
+                    >
+                      {v.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
             <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] text-zinc-300 backdrop-blur">
               <Sparkles size={11} className="text-gold" /> {AI_LABEL}

@@ -302,6 +302,31 @@ function Photo({
     g.pan.y = THREE.MathUtils.clamp(g.pan.y, -lim * PLANE_H, lim * PLANE_H)
   }
 
+  const inertia = useRef({ x: 0, y: 0 })
+  const springV = useRef({ yaw: 0, pitch: 0, zoom: 0, px: 0, py: 0 })
+  const reduceMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  // Photo corners (inset slightly, since the edge rows are displaced by depth) in screen space.
+  const corner = useMemo(() => new THREE.Vector3(), [])
+  const covers = () => {
+    const ix = PLANE_W * 0.485
+    const iy = PLANE_H * 0.485
+    const q: [number, number][] = []
+    for (const [x, y] of [[-ix, -iy], [ix, -iy], [ix, iy], [-ix, iy]] as const) {
+      corner.set(x, y, 0).project(camera)
+      if (corner.z > 1) return false
+      q.push([corner.x, corner.y])
+    }
+    // every screen corner (with a hair of margin) must be inside the projected photo
+    for (const [sx, sy] of [[-1.01, -1.01], [1.01, -1.01], [1.01, 1.01], [-1.01, 1.01]]) {
+      for (let i = 0; i < 4; i++) {
+        const [ax, ay] = q[i]
+        const [bx, by] = q[(i + 1) % 4]
+        if ((bx - ax) * (sy - ay) - (by - ay) * (sx - ax) < 0) return false
+      }
+    }
+    return true
+  }
+
   const ready = useRef(false)
   useFrame((state, dt) => {
     if (!ready.current && tex && depth) {
@@ -310,27 +335,66 @@ function Photo({
     }
     const v = view.current
     const g = goal.current
-    if (idleSway && !held.current && !entering.current && performance.now() - lastInput.current > 3500) {
+    if (idleSway && !reduceMotion && !held.current && !entering.current && performance.now() - lastInput.current > 3500) {
       g.yaw = Math.sin(state.clock.elapsedTime * 0.18) * THREE.MathUtils.degToRad(7)
       g.pitch = Math.sin(state.clock.elapsedTime * 0.11) * THREE.MathUtils.degToRad(3)
     }
-    const k = 1 - Math.exp(-dt * (entering.current ? 2.6 : slow.current ? 0.45 : 4.5))
-    v.yaw += (g.yaw - v.yaw) * k
-    v.pitch += (g.pitch - v.pitch) * k
-    v.zoom += (g.zoom - v.zoom) * k
-    v.pan.lerp(g.pan, k)
+    // Momentum after a drag is released.
+    const m = inertia.current
+    if (Math.abs(m.x) + Math.abs(m.y) > 1e-5) {
+      g.yaw -= m.x * dt
+      g.pitch += m.y * dt
+      const decay = Math.exp(-dt * 5)
+      m.x *= decay
+      m.y *= decay
+      clampGoal()
+    }
+    // Critically damped springs: moves start and settle softly, never overshoot.
+    const omega = entering.current ? 4.2 : slow.current ? 0.9 : 7.5
+    const h = Math.min(dt, 1 / 30)
+    const sv = springV.current
+    const spring = (key: 'yaw' | 'pitch' | 'zoom' | 'px' | 'py', cur: number, to: number, vmax: number) => {
+      let vel = sv[key] + (omega * omega * (to - cur) - 2 * omega * sv[key]) * h
+      vel = THREE.MathUtils.clamp(vel, -vmax, vmax)
+      sv[key] = vel
+      return cur + vel * h
+    }
+    v.yaw = spring('yaw', v.yaw, g.yaw, 2.2)
+    v.pitch = spring('pitch', v.pitch, g.pitch, 1.5)
+    v.zoom = spring('zoom', v.zoom, g.zoom, 4)
+    v.pan.x = spring('px', v.pan.x, g.pan.x, 20)
+    v.pan.y = spring('py', v.pan.y, g.pan.y, 12)
     // Orbiting reveals the photo's edges, so zoom in a touch as the angle grows.
     const coverZoom = 1 + Math.abs(v.yaw) * 0.6 + Math.abs(v.pitch) * 0.55
-    const r = baseDistance() / (v.zoom * coverZoom)
-    material.uniforms.sharp.value = THREE.MathUtils.clamp((v.zoom * coverZoom - 1.05) * 0.9, 0, 1.1)
-    material.uniforms.time.value = state.clock.elapsedTime
+    let r = baseDistance() / (v.zoom * coverZoom)
     const target = new THREE.Vector3(v.pan.x, v.pan.y, AMP * 0.55)
-    camera.position.set(
-      target.x + r * Math.sin(v.yaw) * Math.cos(v.pitch),
-      target.y + r * Math.sin(v.pitch),
-      target.z + r * Math.cos(v.yaw) * Math.cos(v.pitch),
-    )
-    camera.lookAt(target)
+    const place = (dist: number) => {
+      camera.position.set(
+        target.x + dist * Math.sin(v.yaw) * Math.cos(v.pitch),
+        target.y + dist * Math.sin(v.pitch),
+        target.z + dist * Math.cos(v.yaw) * Math.cos(v.pitch),
+      )
+      camera.lookAt(target)
+      camera.updateMatrixWorld()
+    }
+    // Hard guarantee: the photo always fills the screen (no black corners at any angle,
+    // pan, zoom or screen shape). If a screen corner would fall outside the photo, move in.
+    place(r)
+    if (!covers()) {
+      let lo = r * 0.3
+      let hi = r
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2
+        place(mid)
+        if (covers()) lo = mid
+        else hi = mid
+      }
+      r = lo
+      place(r)
+    }
+    const eff = baseDistance() / r
+    material.uniforms.sharp.value = THREE.MathUtils.clamp((eff - 1.05) * 0.9, 0, 1.1)
+    material.uniforms.time.value = state.clock.elapsedTime
     material.uniforms.focus.value += ((hovered ? 1 : 0) - material.uniforms.focus.value) * (1 - Math.exp(-dt * 8))
   })
 
@@ -342,7 +406,12 @@ function Photo({
     let pinch = 0
     let panning = false
     let edge = 0
+    let vx = 0
+    let vy = 0
+    let lastMove = 0
     const down = (e: PointerEvent) => {
+      inertia.current = { x: 0, y: 0 }
+      vx = vy = 0
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       panning = e.button === 2 || e.shiftKey
       lastInput.current = performance.now()
@@ -369,6 +438,11 @@ function Photo({
         const before = g.yaw
         g.yaw -= dx * 0.0035
         g.pitch += dy * 0.0025
+        const now = performance.now()
+        const ms = Math.max(8, now - lastMove)
+        lastMove = now
+        vx = vx * 0.6 + ((dx * 0.0035) / ms) * 1000 * 0.4
+        vy = vy * 0.6 + ((dy * 0.0025) / ms) * 1000 * 0.4
         clampGoal()
         // dragging on past the turn limit walks round to the next angle
         if (onEdge && g.yaw === before && Math.abs(g.yaw) >= YAW_MAX - 1e-6) {
@@ -379,6 +453,10 @@ function Photo({
       clampGoal()
     }
     const up = (e: PointerEvent) => {
+      if (pointers.has(e.pointerId) && pointers.size === 1 && !panning && performance.now() - lastMove < 80 && !reduceMotion) {
+        inertia.current = { x: THREE.MathUtils.clamp(vx, -1.2, 1.2), y: THREE.MathUtils.clamp(vy, -0.8, 0.8) }
+      }
+      vx = vy = 0
       pointers.delete(e.pointerId)
       if (pointers.size < 2) pinch = 0
     }
