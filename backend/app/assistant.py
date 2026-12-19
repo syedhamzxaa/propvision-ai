@@ -156,3 +156,34 @@ def ask(p: dict, question: str, history: list[dict] | None = None) -> dict:
     if not text:
         return {"answer": offline_answer(p, question), "source": "offline"}
     return {"answer": text, "source": "claude"}
+
+
+def claude_text(system: str, user: str, max_tokens: int = 1500) -> str | None:
+    """One short Claude call for the AI tools. Returns None when Claude is off or unavailable,
+    so every caller has an offline fallback."""
+    if os.getenv("LLM_PROVIDER", "demo").lower() != "anthropic":
+        return None
+    import anthropic
+
+    try:
+        response = _get_client().beta.messages.create(
+            model=MODEL,
+            max_tokens=max_tokens,
+            system=system,
+            messages=[{"role": "user", "content": user}],
+            output_config={"effort": "low"},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        )
+    except TypeError as e:
+        if "authentication" not in str(e).lower():
+            raise
+        return None
+    except (anthropic.AuthenticationError, anthropic.RateLimitError, anthropic.APIStatusError,
+            anthropic.APIConnectionError) as e:
+        log.warning("Claude unavailable for a tool call (%s); using offline mode", type(e).__name__)
+        return None
+    if response.stop_reason == "refusal":
+        return None
+    text = "".join(b.text for b in response.content if b.type == "text").strip()
+    return text or None

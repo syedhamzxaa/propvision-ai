@@ -243,7 +243,11 @@ export default function Home() {
             </motion.div>
           ))}
         </div>
-        <p className="mt-4 text-[11px] text-zinc-600">This prototype’s assistant runs in demo mode with sample answers until a live AI model is connected.</p>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <ButtonLink to="/tools">Try the AI tools <ArrowRight size={16} /></ButtonLink>
+          <ButtonLink to="/tools/recommend" variant="ghost">Search in your own words</ButtonLink>
+        </div>
+        <p className="mt-4 text-[11px] text-zinc-500">This prototype’s assistant and tools run in demo mode with sample answers until a live AI model is connected.</p>
       </section>
 
       {/* HOW IT WORKS */}

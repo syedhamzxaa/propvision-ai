@@ -14,6 +14,11 @@ const SocietyBuilding = lazy(() => import('./pages/SocietyBuilding'))
 const SocietyUnit = lazy(() => import('./pages/SocietyUnit'))
 const Tour = lazy(() => import('./pages/Tour'))
 const Walk = lazy(() => import('./pages/Walk'))
+const Tools = lazy(() => import('./pages/tools/Tools'))
+const Recommend = lazy(() => import('./pages/tools/Recommend'))
+const Estimate = lazy(() => import('./pages/tools/Estimate'))
+const Invest = lazy(() => import('./pages/tools/Invest'))
+const Design = lazy(() => import('./pages/tools/Design'))
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -70,6 +75,11 @@ export default function App() {
             <Route path="/property/:id" element={<PropertyDetail />} />
             <Route path="/tour/:id" element={<Tour />} />
             <Route path="/walk/:set" element={<Walk />} />
+            <Route path="/tools" element={<Tools />} />
+            <Route path="/tools/recommend" element={<Recommend />} />
+            <Route path="/tools/estimate" element={<Estimate />} />
+            <Route path="/tools/invest" element={<Invest />} />
+            <Route path="/tools/design" element={<Design />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </motion.div>

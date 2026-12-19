@@ -83,3 +83,83 @@ class AskRequest(BaseModel):
 @app.post("/api/properties/{pid}/ask")
 def ask_about_property(pid: str, body: AskRequest):
     return assistant.ask(_find(pid), body.question, [t.model_dump() for t in body.history])
+
+
+# ---------------------------------------------------------------- AI tools
+from . import tools  # noqa: E402
+
+
+@app.get("/api/tools/estimate/options")
+def estimate_options():
+    m = tools.model()
+    return {"localities": list(tools.LOCALITIES), "model": {"training_rows": m.n, "test_error_pct": round(m.test_mape * 100, 1)},
+            "prefill": {p["id"]: {"locality": tools.locality_for(p), "type": p["type"], "area_sqft": p["area_sqft"],
+                                  "bedrooms": p["bedrooms"], "bathrooms": p["bathrooms"], "price_pkr": p["price_pkr"],
+                                  "name": p["name"]} for p in PROPERTIES}}
+
+
+class EstimateRequest(BaseModel):
+    locality: str
+    type: str = Field(pattern="^(apartment|house)$")
+    area_sqft: float = Field(ge=200, le=20000)
+    bedrooms: int = Field(ge=0, le=12)
+    bathrooms: int = Field(ge=1, le=12)
+    age_years: int = Field(default=5, ge=0, le=80)
+    parking: bool = True
+
+
+@app.post("/api/tools/estimate")
+def estimate(body: EstimateRequest):
+    try:
+        return tools.estimate_price(body.locality, body.type, body.area_sqft, body.bedrooms, body.bathrooms,
+                                    body.age_years, body.parking)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+class InvestRequest(BaseModel):
+    price: float = Field(gt=0, le=1e11)
+    monthly_rent: float = Field(ge=0, le=1e9)
+    down_payment_pct: float = Field(default=30, ge=0, le=100)
+    loan_rate_pct: float = Field(default=14, ge=0, le=60)
+    loan_years: int = Field(default=15, ge=1, le=30)
+    maintenance_pct: float = Field(default=1, ge=0, le=20)
+    vacancy_pct: float = Field(default=8, ge=0, le=100)
+    tax_and_fees_pct: float = Field(default=0.5, ge=0, le=20)
+    management_pct: float = Field(default=0, ge=0, le=50)
+    appreciation_pct: float = Field(default=7, ge=-20, le=50)
+    hold_years: int = Field(default=5, ge=1, le=30)
+    closing_costs_pct: float = Field(default=3, ge=0, le=20)
+
+
+@app.get("/api/tools/invest/defaults/{pid}")
+def invest_defaults(pid: str):
+    p = _find(pid)
+    return {"price": p["price_pkr"], "monthly_rent": tools.default_rent(p), "name": p["name"]}
+
+
+@app.post("/api/tools/invest")
+def invest(body: InvestRequest):
+    return tools.investment(**body.model_dump())
+
+
+class RecommendRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=500)
+
+
+@app.post("/api/tools/recommend")
+def recommend(body: RecommendRequest):
+    # every home in the society (152 units), not just the three stand-alone listings
+    return tools.recommend(body.query, list(society.UNIT_INDEX.values()))
+
+
+class DesignRequest(BaseModel):
+    style: str = Field(max_length=40)
+    room: str = Field(default="living room", max_length=60)
+    prompt: str = Field(default="", max_length=300)
+    room_sqft: float = Field(default=200, ge=40, le=3000)
+
+
+@app.post("/api/tools/design")
+def design(body: DesignRequest):
+    return tools.design(body.style, body.room, body.prompt, body.room_sqft)
