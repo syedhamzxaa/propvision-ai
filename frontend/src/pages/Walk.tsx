@@ -177,6 +177,8 @@ export default function Walk() {
   const wrap = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef(0)
+  /** Two-finger swipe state: touchpad wheel accumulator, touchscreen start midpoint, and a cooldown. */
+  const swipe = useRef({ acc: 0, until: 0, mid: null as { x: number; d: number } | null, done: false })
   const lastInput = useRef(0)
   const gliding = useRef(false)
   const room = rooms[index]
@@ -226,6 +228,8 @@ export default function Walk() {
     const down = (e: KeyboardEvent) => {
       if (TURN.includes(e.code)) { e.preventDefault(); held.add(e.code); setHelp(false); touch(); return }
       if (e.repeat && (NEXT.includes(e.code) || PREV.includes(e.code))) { e.preventDefault(); return }
+      if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { setHelp(false); touch(); glideTo(index + (e.shiftKey ? -1 : 1)) } return }
+      if (e.code === 'Backspace') { e.preventDefault(); if (!e.repeat) { touch(); glideTo(index - 1) } return }
       if (NEXT.includes(e.code)) { e.preventDefault(); setHelp(false); touch(); glideTo(index + 1) }
       if (PREV.includes(e.code)) { e.preventDefault(); setHelp(false); touch(); glideTo(index - 1) }
       if (/^Digit[1-9]$/.test(e.code)) { const n = Number(e.code.slice(5)) - 1; if (n < rooms.length) goRoom(n) }
@@ -327,13 +331,39 @@ export default function Walk() {
           else if (ps.size === 2) {
             const [a, b] = [...ps.values()]
             const dist = Math.hypot(a.x - b.x, a.y - b.y)
-            if (pinch.current) zoom((pinch.current - dist) * 0.08)
+            const midX = (a.x + b.x) / 2
+            const sw = swipe.current
+            if (!sw.mid) sw.mid = { x: midX, d: dist }
+            // both fingers sliding sideways (spread barely changing) = swipe to the next/previous room
+            if (!sw.done && Math.abs(midX - sw.mid.x) > 70 && Math.abs(dist - sw.mid.d) < 50) {
+              sw.done = true
+              setHelp(false)
+              glideTo(index + (midX < sw.mid.x ? 1 : -1))
+            }
+            if (!sw.done && pinch.current) zoom((pinch.current - dist) * 0.08)
             pinch.current = dist
           }
         }}
-        onPointerUp={(e) => { pointers.current.delete(e.pointerId); pinch.current = 0 }}
-        onPointerCancel={(e) => { pointers.current.delete(e.pointerId); pinch.current = 0 }}
-        onWheel={(e) => zoom(e.deltaY * 0.03)}
+        onPointerUp={(e) => { pointers.current.delete(e.pointerId); pinch.current = 0; if (pointers.current.size < 2) swipe.current = { ...swipe.current, mid: null, done: false } }}
+        onPointerCancel={(e) => { pointers.current.delete(e.pointerId); pinch.current = 0; swipe.current = { ...swipe.current, mid: null, done: false } }}
+        onWheel={(e) => {
+          // Touchpad two-finger sideways swipe changes room (one swipe = one room); up/down and pinch zoom.
+          const sw = swipe.current
+          if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+            const now = performance.now()
+            if (now < sw.until) { sw.acc = 0; return }
+            sw.acc += e.deltaX
+            if (Math.abs(sw.acc) > 90) {
+              setHelp(false)
+              glideTo(index + (sw.acc > 0 ? 1 : -1))
+              sw.acc = 0
+              sw.until = now + 700
+            }
+            return
+          }
+          sw.acc = 0
+          zoom(e.deltaY * (e.ctrlKey ? 0.15 : 0.03))
+        }}
       >
         <Canvas dpr={[1, 1.5]} camera={{ fov: WALK.fov.start, near: 0.05, far: 40 }} gl={{ antialias: false }}>
           <Scene room={room} pose={pose} onReady={onReady} />
@@ -392,11 +422,11 @@ export default function Walk() {
               <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-xl border border-line bg-ink p-3">
                   <Keyboard size={16} className="mb-2 text-gold" />
-                  <b className="text-white">A / D</b> turn · <b className="text-white">W / S</b> look up / down · <b className="text-white">Q / E</b> or <b className="text-white">1–{rooms.length}</b> change room · <b className="text-white">+ / −</b> zoom · <b className="text-white">R</b> reset view
+                  <b className="text-white">A / D</b> turn · <b className="text-white">W / S</b> look up / down · <b className="text-white">Space</b> / <b className="text-white">E</b> next photo · <b className="text-white">Shift+Space</b> / <b className="text-white">Q</b> previous · <b className="text-white">1–{rooms.length}</b> jump · <b className="text-white">+ / −</b> zoom · <b className="text-white">R</b> reset view
                 </div>
                 <div className="rounded-xl border border-line bg-ink p-3">
                   <MousePointer2 size={16} className="mb-2 text-gold" />
-                  <b className="text-white">Click</b> to look with the mouse, <b className="text-white">Esc</b> to free it. <b className="text-white">Scroll</b> to zoom. On touch, drag to look and pinch to zoom.
+                  <b className="text-white">Click</b> to look with the mouse, <b className="text-white">Esc</b> to free it. <b className="text-white">Scroll</b> to zoom. <b className="text-white">Two-finger swipe</b> sideways (touchpad or screen) for the next photo. On touch, drag to look and pinch to zoom.
                 </div>
               </div>
               <p className="mt-4 text-[11px] text-zinc-500">Each room is one photo seen from where it was taken: you can look around and zoom, and move between rooms. The photo is never stretched.</p>
