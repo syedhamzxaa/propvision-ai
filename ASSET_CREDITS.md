@@ -64,7 +64,7 @@ the JPGs here were cropped from them (quality 82, small tiles upscaled to at lea
 | `b1.jpg`, `b5.jpg`, `b6.jpg` | 4×2 grid of building elevations | Building front for the featured listings p1, p5, p6 (the others were removed with their listings) |
 | `p1-tower.jpg`, `p1-living-hills.jpg` | Margalla Crest collage and a single room image | p1 hero and the home page tour card |
 | `interiors/<set>/{living,kitchen,bedroom,bath,lounge}.jpg` — sets `hills, city, garden, lavender` | Single full-size room images | Interiors of Faisal Courtyard, Garden Villas West and Orchid Square (sets `arches, pine, blush, navy` were retired) |
-| `interiors/{crest,pinewood,hillview,manor,terracotta,garden-east}/<room>.jpg` | Owner's `closeups/interiors/<building>/` folders (40 images), each matched to its building and room | Per-building interiors, with each building's own rooms (`BUILDING_INTERIORS` in `src/lib/visuals.ts`). Manor `living`/`lounge` and Garden East `bath` are kept from the retired `navy` and `garden` sets. Images under 2000 px were Real-ESRGAN 4× upscaled and saved at 2688 px only where the black-area check passed; the rest are the 1344 px originals |
+| `interiors/{crest,pinewood,hillview,manor,terracotta,garden-east}/<room>.jpg` | Owner's `closeups/interiors/<building>/` folders (40 images), each matched to its building and room | Per-building interiors, with each building's own rooms (`BUILDING_INTERIORS` in `src/lib/visuals.ts`). Only the owner's images are used for these six buildings. Images under 2000 px were Real-ESRGAN 4× upscaled and saved at 2688 px only where the black-area check passed; the rest are the 1344 px originals |
 
 ### Noor Vista Enclave (fictional society, `generated/society/`)
 

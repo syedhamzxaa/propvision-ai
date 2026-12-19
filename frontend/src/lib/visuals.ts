@@ -36,7 +36,7 @@ function setRooms(set: string, names: Partial<Record<string, string>> = {}): Roo
 
 /**
  * Per-building interior sets from the owner's own images (closeups/interiors/<building>),
- * each with its own rooms. A few earlier rooms are kept where the new set had none.
+ * each with its own rooms (only the owner's images for these buildings).
  */
 export const BUILDING_INTERIORS: Record<string, [string, string][]> = {
   crest: [
@@ -51,16 +51,13 @@ export const BUILDING_INTERIORS: Record<string, [string, string][]> = {
     ['living', 'Living room'], ['lounge', 'TV lounge'], ['kitchen', 'Kitchen & dining'], ['bedroom', 'Master bedroom'],
     ['bath', 'Bathroom'], ['study', 'Study'], ['lobby', 'Lobby'],
   ],
-  manor: [
-    ['living', 'Drawing room'], ['dining', 'Dining & kitchen'], ['bedroom', 'Master bedroom'], ['bath', 'Bathroom'],
-    ['library', 'Library'], ['lounge', 'Family lounge'],
-  ],
+  manor: [['dining', 'Dining & kitchen'], ['library', 'Library'], ['bedroom', 'Master bedroom'], ['bath', 'Bathroom']],
   terracotta: [
     ['living', 'Living room'], ['kitchen', 'Dining & kitchen'], ['bedroom', 'Master bedroom'], ['bath', 'Bathroom'], ['study', 'Study'],
   ],
   'garden-east': [
     ['living', 'Living room'], ['majlis', 'Formal lounge'], ['kitchen', 'Kitchen & dining'], ['bedroom', 'Master bedroom'],
-    ['bath', 'Bathroom'], ['hall', 'Entrance hall'], ['pool', 'Courtyard & pool'],
+    ['hall', 'Entrance hall'], ['pool', 'Courtyard & pool'],
   ],
 }
 

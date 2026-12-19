@@ -84,7 +84,7 @@ export default function SocietyUnit() {
             <Link to={`/tour/${u.tour_id}`} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition ${WALK_SETS.includes(u.interior) ? 'border border-white/25 bg-black/40 text-white backdrop-blur hover:border-gold' : 'bg-gold text-ink hover:bg-[#e6c487]'}`}>
               <Footprints size={16} /> 360° tour
             </Link>
-            <button onClick={() => setGallery('living')} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
+            <button onClick={() => setGallery(rooms[0].id)} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
               <Images size={16} /> View interiors
             </button>
             <Link to={`/society/${u.building_id}`} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm text-zinc-300 transition hover:text-white">
