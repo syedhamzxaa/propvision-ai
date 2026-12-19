@@ -7,7 +7,7 @@ import type { BuildingSummary } from '../lib/society'
 
 /**
  * Photoreal 2.5D society view: the owner's aerial photo on a plane displaced by a depth map,
- * with a gently limited orbit (yaw ±20°, pitch ±10°), zoom (1–3×) and pan.
+ * with a gently limited orbit (yaw ±20°, pitch ±10°), zoom (up to about 1:1 of the photo) and pan.
  * Building outlines are traced polygons in image-percent coordinates (buildings.json).
  */
 
@@ -83,9 +83,21 @@ const fragment = /* glsl */ `
   uniform sampler2D map;
   uniform sampler2D mask;
   uniform float focus;
+  uniform vec2 texel;
+  uniform float sharp;
+  uniform float time;
   varying vec2 vUv;
   void main() {
     vec3 col = texture2D(map, vUv).rgb;
+    // Zoomed in, a light unsharp mask (clamped, so no halos) and fine grain make the
+    // photo read crisp and photographic instead of smeared.
+    if (sharp > 0.001) {
+      vec3 blur = (texture2D(map, vUv + vec2(texel.x, 0.0)).rgb + texture2D(map, vUv - vec2(texel.x, 0.0)).rgb
+                 + texture2D(map, vUv + vec2(0.0, texel.y)).rgb + texture2D(map, vUv - vec2(0.0, texel.y)).rgb) * 0.25;
+      col += clamp((col - blur) * sharp, -0.05, 0.05);
+      float n = fract(sin(dot(gl_FragCoord.xy + time * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+      col += n * 0.018 * min(sharp, 1.0);
+    }
     vec4 m = texture2D(mask, vUv);
     float fill = m.r;
     float edge = m.g;
@@ -186,7 +198,7 @@ function Photo({
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { map: { value: null }, mask: { value: mask.texture }, focus: { value: 0 } },
+        uniforms: { map: { value: null }, mask: { value: mask.texture }, focus: { value: 0 }, texel: { value: new THREE.Vector2(1 / 3840, 1 / 2160) }, sharp: { value: 0 }, time: { value: 0 } },
         vertexShader: vertex,
         fragmentShader: fragment,
       }),
@@ -194,6 +206,8 @@ function Photo({
   )
   useEffect(() => {
     material.uniforms.map.value = tex
+    const img = tex?.image as HTMLImageElement | undefined
+    if (img?.width) material.uniforms.texel.value.set(1 / img.width, 1 / img.height)
   }, [tex, material])
 
   useEffect(() => {
@@ -272,11 +286,17 @@ function Photo({
     // "cover": the photo fills the viewport, with a margin so orbiting never shows its edges.
     return Math.min(PLANE_H / (2 * t), PLANE_W / (2 * t * aspect)) * 0.95
   }
+  // Never magnify the photo past about 1:1 on screen: beyond that it only gets softer.
+  const maxZoom = () => {
+    const img = tex?.image as HTMLImageElement | undefined
+    const srcW = img?.width || 3840
+    return THREE.MathUtils.clamp(srcW / (size.width * Math.min(window.devicePixelRatio || 1, 2)), 1.5, 2.2)
+  }
   const clampGoal = () => {
     const g = goal.current
     g.yaw = THREE.MathUtils.clamp(g.yaw, -YAW_MAX, YAW_MAX)
     g.pitch = THREE.MathUtils.clamp(g.pitch, -PITCH_MAX, PITCH_MAX)
-    g.zoom = THREE.MathUtils.clamp(g.zoom, 1, 3)
+    g.zoom = THREE.MathUtils.clamp(g.zoom, 1, maxZoom())
     const lim = (1 - 1 / g.zoom) * 0.5
     g.pan.x = THREE.MathUtils.clamp(g.pan.x, -lim * PLANE_W, lim * PLANE_W)
     g.pan.y = THREE.MathUtils.clamp(g.pan.y, -lim * PLANE_H, lim * PLANE_H)
@@ -302,6 +322,8 @@ function Photo({
     // Orbiting reveals the photo's edges, so zoom in a touch as the angle grows.
     const coverZoom = 1 + Math.abs(v.yaw) * 0.6 + Math.abs(v.pitch) * 0.55
     const r = baseDistance() / (v.zoom * coverZoom)
+    material.uniforms.sharp.value = THREE.MathUtils.clamp((v.zoom * coverZoom - 1.05) * 0.9, 0, 1.1)
+    material.uniforms.time.value = state.clock.elapsedTime
     const target = new THREE.Vector3(v.pan.x, v.pan.y, AMP * 0.55)
     camera.position.set(
       target.x + r * Math.sin(v.yaw) * Math.cos(v.pitch),
@@ -394,7 +416,7 @@ function Photo({
         lastInput.current = performance.now()
         slow.current = false
         goal.current.yaw = -dir * YAW_MAX
-        goal.current.zoom = Math.min(3, goal.current.zoom * 1.18)
+        goal.current.zoom = Math.min(maxZoom(), goal.current.zoom * 1.18)
       },
       zoomBy: (f) => {
         lastInput.current = performance.now()
@@ -430,7 +452,7 @@ function Photo({
     const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length
     const w = toWorld(depth, cx, cy, AMP)
     entering.current = true
-    goal.current = { yaw: 0, pitch: 0, zoom: 3, pan: new THREE.Vector2(w.x, w.y) }
+    goal.current = { yaw: 0, pitch: 0, zoom: maxZoom(), pan: new THREE.Vector2(w.x, w.y) }
     clampGoal()
     window.setTimeout(() => onEnter(id), 1100)
   }
