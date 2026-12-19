@@ -1,8 +1,9 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowUp, BadgeCheck, Bookmark, Bot, Brain, Building2, CalendarCheck, Calculator, Check, ChevronDown, CircleAlert,
-  Cpu, Gauge, Home, Info, Landmark, Loader2, Map as MapIcon, Palette, Scale, Search, Square, TrendingUp, Wallet, Wrench, ListChecks,
+  ArrowUp, Bookmark, Brain, Building2, CalendarCheck, Calculator, Check, ChevronDown, CircleAlert, Copy,
+  Gauge, Home, Info, Landmark, Loader2, Map as MapIcon, Palette, RotateCcw, Scale, Search, Sparkles, Square, SquarePen,
+  TrendingUp, Wallet, Wrench, ListChecks, Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { imgSet } from '../lib/img'
@@ -13,8 +14,8 @@ import { agentTools, confirmVisit, getShortlist, runAgent, type AgentEvent, type
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Step = { id: string; name: string; label: string; input: Record<string, unknown>; status: 'running' | 'ok' | 'error'; summary?: string; ms?: number; data?: any }
 type Item = { kind: 'thought' | 'notice'; text: string } | { kind: 'step'; step: Step }
-type AgentTurn = { role: 'agent'; items: Item[]; answer?: string; error?: string; seconds?: number; mode?: string; model?: string | null; tokens?: number }
-type Turn = { role: 'user'; text: string } | AgentTurn
+type AgentTurn = { role: 'agent'; items: Item[]; answer?: string; error?: string; seconds?: number; mode?: string; model?: string | null; tokens?: number; at: number; prompt: string }
+type Turn = { role: 'user'; text: string; at: number } | AgentTurn
 
 const ICONS: Record<string, typeof Search> = {
   search_homes: Search, get_unit_details: Home, compare_units: Scale, fair_price_check: Gauge, investment_analysis: Calculator,
@@ -22,36 +23,45 @@ const ICONS: Record<string, typeof Search> = {
   estimate_price: TrendingUp, mortgage_calculator: Landmark, check_availability: ListChecks, open_on_map: MapIcon,
 }
 
-const EXAMPLES = [
-  { title: 'Plan from my income', text: 'I earn 12 lakh a month and have saved 3 crore. What 3 bed apartment can I afford with a lake view?' },
-  { title: 'Is it a fair price?', text: 'Is Residence 5A in Margalla Crest fairly priced? Show me the investment numbers too.' },
-  { title: 'Compare for me', text: 'Compare crest 5A, pinewood 3B and orchid 5A for renting out.' },
-  { title: 'Villa and a visit', text: 'Find the best value villa and book a visit for this Saturday.' },
-  { title: 'Shortlist', text: '2 bed flat under 3 crore on a high floor, save the best ones to my shortlist.' },
-  { title: 'Roman Urdu', text: 'Mujhe 4 crore tak 2 bedroom flat chahiye Margalla view ke sath' },
+const STARTERS = [
+  { icon: Wallet, title: 'What can I afford?', text: 'I earn 12 lakh a month and have saved 3 crore. What 3 bed apartment can I afford with a lake view?' },
+  { icon: Gauge, title: 'Is this a fair price?', text: 'Is Residence 5A in Margalla Crest fairly priced? Show me the investment numbers too.' },
+  { icon: Scale, title: 'Compare homes', text: 'Compare crest 5A, pinewood 3B and orchid 5A for renting out.' },
+  { icon: CalendarCheck, title: 'Find and book', text: 'Find the best value villa and book a visit for this Saturday.' },
 ]
 
+const time = (t: number) => new Date(t).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })
+
 export default function Agent() {
-  useTitle('AI Property Agent')
+  useTitle('Noor Vista AI Agent')
   const [turns, setTurns] = useState<Turn[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [tools, setTools] = useState<ToolInfo[]>([])
-  const [mode, setMode] = useState<{ mode: string; model: string } | null>(null)
+  const [mode, setMode] = useState<{ mode: string; model: string } | null | undefined>(undefined)
   const [shortlist, setShortlist] = useState<HomeCard[]>([])
   const abort = useRef<AbortController | null>(null)
-  const bottom = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    agentTools().then((t) => { setTools(t.tools); setMode({ mode: t.mode, model: t.model }) }).catch(() => setMode(null))
+    let tries = 0
+    const load = () => agentTools().then((t) => { setTools(t.tools); setMode({ mode: t.mode, model: t.model }) })
+      .catch(() => { setMode(null); if (++tries < 20) timer = setTimeout(load, 3000) })  // the server may still be starting
+    let timer: ReturnType<typeof setTimeout> | undefined
+    void load()
     getShortlist().then(setShortlist)
+    return () => clearTimeout(timer)
   }, [])
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [turns])
+  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' }) }, [turns])
+  useEffect(() => { // grow the composer with its text
+    const el = box.current
+    if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 160)}px` }
+  }, [input])
 
   const last = turns[turns.length - 1]
-  const running = busy && last?.role === 'agent' ? last.items.filter((i): i is { kind: 'step'; step: Step } => i.kind === 'step' && i.step.status === 'running').map((i) => i.step.name) : []
+  const running = busy && last?.role === 'agent' ? last.items.flatMap((i) => i.kind === 'step' && i.step.status === 'running' ? [i.step.name] : []) : []
   const usedTools = new Set(turns.flatMap((t) => t.role === 'agent' ? t.items.flatMap((i) => i.kind === 'step' ? [i.step.name] : []) : []))
-  const totalSteps = turns.reduce((n, t) => n + (t.role === 'agent' ? t.items.filter((i) => i.kind === 'step').length : 0), 0)
 
   function patch(fn: (t: AgentTurn) => AgentTurn) {
     setTurns((ts) => {
@@ -78,11 +88,12 @@ export default function Agent() {
     }
   }
 
-  async function send(text: string) {
+  async function send(text: string, base: Turn[] = turns) {
     const msg = text.trim()
     if (!msg || busy) return
-    const history = turns.flatMap((t): { role: 'user' | 'assistant'; content: string }[] => t.role === 'user' ? [{ role: 'user', content: t.text }] : t.answer ? [{ role: 'assistant', content: t.answer }] : [])
-    setTurns((ts) => [...ts, { role: 'user', text: msg }, { role: 'agent', items: [] }])
+    const history = base.flatMap((t): { role: 'user' | 'assistant'; content: string }[] => t.role === 'user' ? [{ role: 'user', content: t.text }] : t.answer ? [{ role: 'assistant', content: t.answer }] : [])
+    const now = Date.now()
+    setTurns([...base, { role: 'user', text: msg, at: now }, { role: 'agent', items: [], at: now, prompt: msg }])
     setInput('')
     setBusy(true)
     abort.current = new AbortController()
@@ -94,155 +105,215 @@ export default function Agent() {
     } finally {
       setBusy(false)
       abort.current = null
+      box.current?.focus()
     }
   }
+  const retry = () => { if (last?.role === 'agent') void send(last.prompt, turns.slice(0, -2)) }
   const submit = (e: FormEvent) => { e.preventDefault(); void send(input) }
+  const newChat = () => { abort.current?.abort(); setTurns([]); setInput(''); box.current?.focus() }
+  const live = mode && mode.mode !== 'offline'
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold"><Bot size={14} /> Agentic AI</p>
-          <h1 className="font-display mt-2 text-4xl text-white sm:text-5xl">AI Property Agent</h1>
-          <p className="mt-2 max-w-2xl text-zinc-400">Give it a goal, not a filter. The agent plans its own steps, calls real tools on Noor Vista’s data, checks prices and does the maths, and shows you every step it took.</p>
+    <div className="flex h-[calc(100dvh-65px)]">
+      {/* sidebar */}
+      <aside className="hidden w-72 shrink-0 flex-col border-r border-line bg-panel/60 lg:flex">
+        <div className="p-4">
+          <button type="button" onClick={newChat} className="flex w-full items-center gap-2 rounded-xl border border-line bg-ink/60 px-3 py-2.5 text-sm text-zinc-200 transition hover:border-gold/50 hover:text-white">
+            <SquarePen size={15} /> New chat
+          </button>
         </div>
-        <ModeBadge mode={mode} />
-      </div>
-
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        {/* conversation */}
-        <section className="flex min-h-[60vh] min-w-0 flex-col rounded-2xl border border-line bg-panel">
-          <div className="flex-1 space-y-6 p-4 sm:p-6" aria-live="polite">
-            {turns.length === 0 && <Welcome onPick={(t) => void send(t)} />}
-            {turns.map((t, i) => t.role === 'user'
-              ? <div key={i} className="flex justify-end"><p className="max-w-[85%] rounded-2xl rounded-br-md bg-gold px-4 py-2.5 text-sm text-ink">{t.text}</p></div>
-              : <AgentReply key={i} turn={t} live={busy && i === turns.length - 1} />)}
-            <div ref={bottom} />
-          </div>
-          <form onSubmit={submit} className="sticky bottom-0 flex items-end gap-2 rounded-b-2xl border-t border-line bg-panel/95 p-3 backdrop-blur sm:p-4">
-            <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} maxLength={800}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(input) } }}
-              placeholder="Describe your goal, e.g. a 3 bed under 7 crore, is it a good deal?"
-              aria-label="Message the agent"
-              className="max-h-40 min-h-[46px] flex-1 resize-none rounded-xl border border-line bg-ink px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-gold/60" />
-            {busy
-              ? <button type="button" onClick={() => abort.current?.abort()} aria-label="Stop" className="grid h-[46px] w-[46px] place-items-center rounded-xl border border-line text-zinc-300 hover:text-white"><Square size={16} /></button>
-              : <button aria-label="Send" disabled={!input.trim()} className="grid h-[46px] w-[46px] place-items-center rounded-xl bg-gold text-ink transition hover:bg-[#e6c487] disabled:opacity-40"><ArrowUp size={18} /></button>}
-          </form>
-        </section>
-
-        {/* side panel */}
-        <aside className="space-y-4">
-          <div className="rounded-2xl border border-line bg-panel p-5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white"><Wrench size={15} className="text-gold" /> Agent toolbox</h2>
-            <p className="mt-1 text-xs text-zinc-500">The agent decides which of these to call, in what order.</p>
-            <ul className="mt-3 space-y-1">
+        <div className="flex-1 space-y-6 overflow-y-auto px-4 pb-4">
+          <section>
+            <h2 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Shortlist</h2>
+            {shortlist.length === 0
+              ? <p className="mt-2 px-1 text-xs text-zinc-500">Ask the agent to “save” homes and they appear here.</p>
+              : <ul className="mt-2 space-y-1">{shortlist.map((h) => (
+                  <li key={h.id}><Link to={`/society/unit/${h.id}`} className="flex items-center gap-3 rounded-lg p-1.5 hover:bg-white/5">
+                    <img {...imgSet(`/generated/society/closeups/${h.building_id}.jpg`, '48px')} alt="" className="h-9 w-11 rounded-md object-cover" />
+                    <span className="min-w-0 flex-1"><span className="block truncate text-xs text-white">{h.name}</span><span className="text-[11px] text-gold">{h.price}</span></span>
+                  </Link></li>))}</ul>}
+          </section>
+          <section>
+            <h2 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">What the agent can do</h2>
+            <ul className="mt-2 space-y-0.5">
               {tools.map((t) => {
                 const Icon = ICONS[t.name] ?? Wrench
                 const on = running.includes(t.name)
                 return (
                   <li key={t.name} title={t.description} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-xs transition ${on ? 'bg-gold/15 text-gold' : usedTools.has(t.name) ? 'text-zinc-200' : 'text-zinc-500'}`}>
-                    {on ? <Loader2 size={14} className="animate-spin" /> : <Icon size={14} />}
+                    {on ? <Loader2 size={13} className="animate-spin" /> : <Icon size={13} />}
                     <span className="flex-1">{t.label}</span>
                     {usedTools.has(t.name) && !on && <Check size={12} className="text-emerald-400" />}
                   </li>
                 )
               })}
             </ul>
-            {totalSteps > 0 && <p className="mt-3 border-t border-line pt-3 text-[11px] text-zinc-500">{totalSteps} tool call{totalSteps === 1 ? '' : 's'} this session</p>}
-          </div>
+          </section>
+        </div>
+        <p className="border-t border-line p-4 text-[11px] leading-relaxed text-zinc-500">Noor Vista is a fictional sample society. Money figures are illustrations, not financial advice.</p>
+      </aside>
 
-          <div className="rounded-2xl border border-line bg-panel p-5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white"><Bookmark size={15} className="text-gold" /> Your shortlist</h2>
-            {shortlist.length === 0
-              ? <p className="mt-2 text-xs text-zinc-500">Ask the agent to “save” homes and they appear here.</p>
-              : <ul className="mt-3 space-y-2">{shortlist.map((h) => (
-                  <li key={h.id}><Link to={`/society/unit/${h.id}`} className="flex items-center gap-3 rounded-lg p-1.5 hover:bg-white/5">
-                    <img {...imgSet(`/generated/society/closeups/${h.building_id}.jpg`, '48px')} alt="" className="h-10 w-12 rounded-md object-cover" />
-                    <span className="min-w-0 flex-1"><span className="block truncate text-xs text-white">{h.name}</span><span className="text-[11px] text-gold">{h.price}</span></span>
-                  </Link></li>))}</ul>}
+      {/* chat */}
+      <section className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-3 border-b border-line bg-ink/80 px-4 py-3 backdrop-blur sm:px-6">
+          <span className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-gold to-[#a8834a] text-ink"><Sparkles size={17} />
+            <span className={`absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-ink ${mode === null ? 'bg-red-400' : live ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-sm font-semibold text-white">Noor Vista AI Agent</h1>
+            <p className="truncate text-xs text-zinc-400">
+              {mode === undefined ? 'Connecting…' : mode === null ? 'Offline: the agent server is not running'
+                : live ? <>Online · plans with {aiName(mode.mode)} and calls {tools.length} real tools</> : <>Demo mode · no AI key, rule-based planner</>}
+            </p>
           </div>
+          <button type="button" onClick={newChat} className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-zinc-300 hover:text-white lg:hidden"><SquarePen size={13} /> New</button>
+        </header>
 
-          <div className="rounded-2xl border border-line bg-panel p-5 text-xs leading-relaxed text-zinc-400">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white"><Info size={15} className="text-gold" /> How it works</h2>
-            <ol className="mt-2 list-decimal space-y-1 pl-4">
-              <li>The AI model (Gemini, with function calling) reads your goal and plans the steps.</li>
-              <li>It calls tools on the society’s data (152 homes) and reads the results.</li>
-              <li>It keeps going (relaxing filters, comparing, checking prices) until it can answer.</li>
-              <li>Actions like booking a visit wait for your confirmation.</li>
-            </ol>
-            <p className="mt-3 text-[11px] text-zinc-500">All homes are fictional sample units. Money figures are illustrations, not financial advice.</p>
+        <div ref={scroller} className="flex-1 overflow-y-auto" aria-live="polite">
+          <div className="mx-auto max-w-3xl space-y-7 px-4 py-6 sm:px-6">
+            {turns.length === 0 && <Welcome onPick={(t) => void send(t)} live={!!live} />}
+            {turns.map((t, i) => t.role === 'user'
+              ? <UserBubble key={i} text={t.text} at={t.at} />
+              : <AgentReply key={i} turn={t} live={busy && i === turns.length - 1} last={i === turns.length - 1 && !busy}
+                  onRetry={retry} onFollow={(q) => void send(q)} />)}
           </div>
-        </aside>
-      </div>
+        </div>
+
+        <div className="border-t border-line bg-ink/80 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:px-6">
+          <form onSubmit={submit} className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-line bg-panel p-2 shadow-lg shadow-black/20 transition focus-within:border-gold/50">
+            <textarea ref={box} value={input} onChange={(e) => setInput(e.target.value)} rows={1} maxLength={800}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(input) } }}
+              placeholder="Ask about homes, prices or buying…"
+              aria-label="Message the agent" style={{ outline: "none" }}
+              className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-500 focus:outline-none focus-visible:outline-none focus-visible:ring-0" />
+            {busy
+              ? <button type="button" onClick={() => abort.current?.abort()} aria-label="Stop" className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white hover:bg-white/15"><Square size={14} fill="currentColor" /></button>
+              : <button aria-label="Send" disabled={!input.trim()} className="grid h-10 w-10 place-items-center rounded-xl bg-gold text-ink transition hover:bg-[#e6c487] disabled:bg-white/10 disabled:text-zinc-500"><ArrowUp size={18} /></button>}
+          </form>
+          <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-zinc-500">The agent works on fictional sample data and can make mistakes. Check important numbers.</p>
+        </div>
+      </section>
     </div>
   )
 }
 
-function ModeBadge({ mode }: { mode: { mode: string; model: string } | null }) {
-  if (!mode) return <span className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs text-red-200">Agent server offline</span>
-  return mode.mode !== 'offline'
-    ? <span className="flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-200"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> Live AI: {aiName(mode.mode)} ({mode.model})</span>
-    : <span className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-200" title="No AI model is connected on the server. A rule-based planner picks the tools; the tools and data are the same."><Cpu size={13} /> Demo mode (no AI key)</span>
-}
-
-function Welcome({ onPick }: { onPick: (t: string) => void }) {
+function Welcome({ onPick, live }: { onPick: (t: string) => void; live: boolean }) {
   return (
-    <div className="py-4">
-      <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold/10 text-gold"><Bot size={22} /></span>
-        <div><p className="font-semibold text-white">What are you trying to do?</p><p className="text-sm text-zinc-400">Try one of these multi-step tasks:</p></div>
-      </div>
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {EXAMPLES.map((ex) => (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center pt-6 text-center sm:pt-12">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-gold to-[#a8834a] text-ink shadow-lg shadow-gold/20"><Sparkles size={26} /></span>
+      <h2 className="font-display mt-5 text-3xl text-white sm:text-4xl">Assalam-o-Alaikum! How can I help?</h2>
+      <p className="mt-3 max-w-lg text-sm text-zinc-400">I'm your property agent for Noor Vista Enclave. Ask me in English, Urdu or Roman Urdu: I search the homes, check prices, run the numbers and book viewings, and show you every step.</p>
+      {live && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] text-emerald-200"><Zap size={12} /> Live AI with real function calling</p>}
+      <div className="mt-8 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-2">
+        {STARTERS.map((ex) => (
           <button key={ex.title} type="button" onClick={() => onPick(ex.text)}
-            className="group rounded-xl border border-line bg-ink/60 p-4 text-left transition hover:border-gold/50">
-            <p className="text-xs font-semibold text-gold">{ex.title}</p>
-            <p className="mt-1 text-sm text-zinc-300 group-hover:text-white">{ex.text}</p>
+            className="group flex gap-3 rounded-2xl border border-line bg-panel p-4 text-left transition hover:-translate-y-0.5 hover:border-gold/50">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold/10 text-gold"><ex.icon size={17} /></span>
+            <span><span className="block text-sm font-medium text-white">{ex.title}</span><span className="mt-0.5 line-clamp-2 block text-xs text-zinc-400 group-hover:text-zinc-300">{ex.text}</span></span>
           </button>
         ))}
       </div>
-    </div>
+    </motion.div>
   )
 }
 
-function AgentReply({ turn, live }: { turn: AgentTurn; live: boolean }) {
-  const steps = turn.items.filter((i): i is { kind: 'step'; step: Step } => i.kind === 'step').map((i) => i.step)
-  const [open, setOpen] = useState(true)
-  useEffect(() => { if (turn.answer) setOpen(false) }, [turn.answer])
+function UserBubble({ text, at }: { text: string; at: number }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-end">
+      <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-gold/90 px-4 py-2.5 text-sm text-ink">{text}</p>
+      <span className="mt-1 text-[10px] text-zinc-600">{time(at)}</span>
+    </motion.div>
+  )
+}
+
+function AgentReply({ turn, live, last, onRetry, onFollow }: { turn: AgentTurn; live: boolean; last: boolean; onRetry: () => void; onFollow: (q: string) => void }) {
+  const steps = turn.items.flatMap((i) => i.kind === 'step' ? [i.step] : [])
+  const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
   const thinking = live && !turn.answer && !turn.error
+  const current = steps.find((s) => s.status === 'running')
+  const notices = turn.items.flatMap((i) => i.kind === 'notice' ? [i.text] : [])
+  const follow = turn.answer && last ? followUps(steps) : []
 
   return (
-    <div className="flex gap-3">
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gold/10 text-gold"><Bot size={16} /></span>
+    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-gold to-[#a8834a] text-ink"><Sparkles size={15} /></span>
       <div className="min-w-0 flex-1 space-y-3">
-        {(turn.items.length > 0 || thinking) && (
-          <div className="rounded-xl border border-line bg-ink/60">
+        <p className="flex items-center gap-2 text-xs"><span className="font-semibold text-white">Noor Vista Agent</span><span className="text-zinc-600">{time(turn.at)}</span></p>
+
+        {(steps.length > 0 || (thinking && turn.items.length > 0)) && (
+          <div className="rounded-xl border border-line bg-panel/70">
             <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
               className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-400 hover:text-white">
-              {thinking ? <Loader2 size={13} className="animate-spin text-gold" /> : <BadgeCheck size={13} className="text-emerald-400" />}
-              <span className="flex-1">{thinking ? (steps.find((s) => s.status === 'running')?.label ?? 'Planning') + '…' : `Agent trace · ${steps.length} tool call${steps.length === 1 ? '' : 's'}`}
-                {turn.seconds !== undefined && ` · ${turn.seconds}s`}{turn.tokens ? ` · ${turn.tokens.toLocaleString()} tokens` : ''}</span>
-              <span className="hidden text-[10px] text-zinc-500 sm:inline">{turn.mode === 'offline' ? 'Demo mode' : turn.mode ? aiName(turn.mode) : ''}</span>
-              <ChevronDown size={14} className={`transition ${open ? 'rotate-180' : ''}`} />
+              {thinking ? <Loader2 size={13} className="animate-spin text-gold" /> : <Check size={13} className="text-emerald-400" />}
+              <span className="min-w-0 flex-1 truncate">
+                {thinking ? `${current?.label ?? 'Thinking'}…` : `Used ${steps.length} tool${steps.length === 1 ? '' : 's'}: ${[...new Set(steps.map((s) => s.label))].join(', ')}`}
+              </span>
+              {turn.seconds !== undefined && <span className="hidden text-[10px] text-zinc-500 sm:inline">{turn.seconds}s{turn.mode === 'offline' ? ' · demo' : ''}</span>}
+              <ChevronDown size={14} className={`shrink-0 transition ${open ? 'rotate-180' : ''}`} />
             </button>
             <AnimatePresence initial={false}>
               {open && (
                 <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden border-t border-line px-3 py-2">
                   {turn.items.map((it, k) => <TraceItem key={k} item={it} />)}
+                  {turn.tokens ? <li className="pt-1 text-[10px] text-zinc-600">{turn.mode && turn.mode !== 'offline' ? `${aiName(turn.mode)} · ` : ''}{turn.tokens.toLocaleString()} tokens</li> : null}
                 </motion.ol>
               )}
             </AnimatePresence>
           </div>
         )}
 
-        {turn.answer && <Answer text={turn.answer} />}
-        {turn.error && <p className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200"><CircleAlert size={15} /> {turn.error}</p>}
+        {thinking && steps.length === 0 && <Typing />}
+        {notices.length > 0 && turn.answer && <p className="flex items-start gap-2 text-[11px] text-amber-300/80"><Info size={12} className="mt-0.5 shrink-0" /> {notices[notices.length - 1]}</p>}
+        {turn.answer && <Answer text={turn.answer} animate={last || live} />}
+        {turn.error && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/30 bg-amber-400/5 px-3 py-2.5 text-sm text-amber-100">
+            <CircleAlert size={15} className="shrink-0 text-amber-300" /> <span className="flex-1">{turn.error === 'Stopped.' ? 'You stopped this reply.' : turn.error}</span>
+            {last && <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 px-2.5 py-1 text-xs hover:bg-amber-400/10"><RotateCcw size={12} /> Try again</button>}
+          </div>
+        )}
         {turn.answer && <Results steps={steps} />}
+
+        {turn.answer && !live && (
+          <div className="flex items-center gap-1 text-zinc-500">
+            <button type="button" title="Copy" onClick={() => { void navigator.clipboard?.writeText(turn.answer ?? ''); setCopied(true); setTimeout(() => setCopied(false), 1500) }}
+              className="rounded-md p-1.5 hover:bg-white/5 hover:text-white">{copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}</button>
+            {last && <button type="button" title="Regenerate" onClick={onRetry} className="rounded-md p-1.5 hover:bg-white/5 hover:text-white"><RotateCcw size={14} /></button>}
+          </div>
+        )}
+        {follow.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {follow.map((q) => <button key={q} type="button" onClick={() => onFollow(q)} className="rounded-full border border-line bg-panel px-3 py-1.5 text-xs text-zinc-300 transition hover:border-gold/50 hover:text-white">{q}</button>)}
+          </div>
+        )}
       </div>
+    </motion.div>
+  )
+}
+
+function Typing() {
+  return (
+    <div className="flex h-6 items-center gap-1" aria-label="The agent is typing">
+      {[0, 1, 2].map((i) => <motion.span key={i} className="h-2 w-2 rounded-full bg-zinc-500" animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }} />)}
     </div>
   )
+}
+
+/** Suggested next questions, based on what the agent just did. */
+function followUps(steps: Step[]): string[] {
+  const ok = steps.filter((s) => s.status === 'ok')
+  const has = (n: string) => ok.some((s) => s.name === n)
+  const top: HomeCard | undefined = ok.find((s) => s.name === 'search_homes')?.data?.homes?.[0] ?? ok.find((s) => s.name === 'get_unit_details')?.data
+  const name = top ? `${top.name.split(',')[0].split(' · ').pop()} (${top.id})` : null
+  const out: string[] = []
+  if (has('search_homes') && !has('compare_units')) out.push('Compare the top 3')
+  if (name && !has('mortgage_calculator')) out.push(`Monthly instalments on ${name}`)
+  if (name && !has('fair_price_check')) out.push(`Is ${name} a fair price?`)
+  if (name && !has('request_visit')) out.push(`Book a viewing for ${name}`)
+  if (has('compare_units') && !has('save_to_shortlist')) out.push('Save these to my shortlist')
+  if (!ok.length) out.push('Show me homes under 3 crore', 'What can I afford on 8 lakh a month?', 'Which homes have a lake view?')
+  return out.slice(0, 3)
 }
 
 function TraceItem({ item }: { item: Item }) {
@@ -264,8 +335,8 @@ function TraceItem({ item }: { item: Item }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-zinc-200">
-          <span className="font-mono text-[11px] text-gold/90">{s.name}</span>
-          {args.length > 0 && <span className="ml-1.5 text-zinc-500">({args.map(([k, v]) => `${k}: ${fmtArg(k, v)}`).join(', ')})</span>}
+          {s.label}
+          {args.length > 0 && <span className="ml-1.5 font-mono text-[11px] text-zinc-500">{s.name}({args.map(([k, v]) => `${k}: ${fmtArg(k, v)}`).join(', ')})</span>}
         </p>
         {s.summary && <p className={s.status === 'error' ? 'text-red-300' : 'text-zinc-400'}>→ {s.summary}{s.ms !== undefined && <span className="text-zinc-600"> · {s.ms} ms</span>}</p>}
       </div>
@@ -285,26 +356,52 @@ function fmtArg(k: string, v: unknown): string {
   return String(v)
 }
 
-/** Plain-text answer with "- " bullets; unit ids become links. */
-function Answer({ text }: { text: string }) {
-  const lines = text.split('\n').filter((l) => l.trim())
+/** Light markdown: paragraphs, "- " and "1." lists, **bold**; unit ids become links. Reveals word by word when new. */
+function Answer({ text, animate }: { text: string; animate: boolean }) {
+  const words = text.split(/(\s+)/)
+  const [n, setN] = useState(animate ? 0 : words.length)
+  useEffect(() => {
+    if (n >= words.length) return
+    const id = setTimeout(() => setN((x) => Math.min(words.length, x + 6)), 16)
+    return () => clearTimeout(id)
+  }, [n, words.length])
+  const shown = words.slice(0, n).join('')
+  const lines = shown.split('\n')
   const blocks: ReactNode[] = []
-  let bullets: string[] = []
-  const flush = () => { if (bullets.length) blocks.push(<ul key={blocks.length} className="ml-4 list-disc space-y-1 marker:text-gold">{bullets.map((b, i) => <li key={i}>{linkify(b)}</li>)}</ul>); bullets = [] }
+  let list: { ordered: boolean; items: string[] } | null = null
+  const flush = () => {
+    if (!list) return
+    const Tag = list.ordered ? 'ol' : 'ul'
+    blocks.push(<Tag key={blocks.length} className={`ml-5 space-y-1.5 ${list.ordered ? 'list-decimal' : 'list-disc'} marker:text-gold`}>{list.items.map((b, i) => <li key={i} className="pl-1">{inline(b)}</li>)}</Tag>)
+    list = null
+  }
   for (const l of lines) {
-    const m = l.match(/^\s*[-•*]\s+(.*)/)
-    if (m) bullets.push(m[1])
-    else { flush(); blocks.push(<p key={blocks.length}>{linkify(l)}</p>) }
+    const b = l.match(/^\s*[-•*]\s+(.*)/)
+    const o = l.match(/^\s*\d+[.)]\s+(.*)/)
+    if (b || o) {
+      const ordered = !!o
+      if (list && list.ordered !== ordered) flush()
+      list ??= { ordered, items: [] }
+      list.items.push((b ?? o)![1])
+    } else if (l.trim()) { flush(); blocks.push(<p key={blocks.length}>{inline(l)}</p>) }
+    else flush()
   }
   flush()
-  return <div className="space-y-2 text-sm leading-relaxed text-zinc-200">{blocks}</div>
+  return <div className="space-y-3 text-[15px] leading-relaxed text-zinc-200">{blocks}</div>
+}
+
+function inline(s: string): ReactNode {
+  return s.split(/(\*\*[^*]+\*\*)/g).map((seg, i) => {
+    if (/^\*\*[^*]+\*\*$/.test(seg)) return <strong key={i} className="font-semibold text-white">{linkify(seg.slice(2, -2))}</strong>
+    return <Fragment key={i}>{linkify(seg.replace(/\*\*/g, ''))}</Fragment>
+  })
 }
 
 function linkify(s: string): ReactNode {
   const parts = s.split(/(nv-[a-z-]+-(?:v\d+|\d{1,2}[A-H]))/g)
   return parts.map((p, i) => /^nv-/.test(p)
     ? <Link key={i} to={`/society/unit/${p}`} className="rounded bg-gold/10 px-1 font-mono text-[12px] text-gold hover:underline">{p}</Link>
-    : <Fragment key={i}>{p.replace(/\*\*/g, '')}</Fragment>)
+    : <Fragment key={i}>{p}</Fragment>)
 }
 
 /* ---------------------------------------------------------------- result widgets */

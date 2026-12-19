@@ -87,7 +87,7 @@ export default function App() {
           </motion.div>
         </Suspense>
       </main>
-      {!immersive && <Footer />}
+      {!immersive && pathname !== '/agent' && <Footer />}
     </div>
   )
 }

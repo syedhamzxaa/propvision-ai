@@ -31,7 +31,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 # Tried in order. The free tier caps requests per model per day, so when one model is out of
 # quota (HTTP 429) we move to the next and remember until its quota resets.
 GEMINI_MODELS = [m.strip() for m in os.getenv(
-    "GEMINI_MODELS", os.getenv("GEMINI_MODEL", "gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite")).split(",") if m.strip()]
+    "GEMINI_MODELS", os.getenv("GEMINI_MODEL", "gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.1-flash-lite-preview,gemini-flash-lite-latest")).split(",") if m.strip()]
 _gemini_blocked: dict[str, float] = {}
 
 PUBLIC_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public"
@@ -43,6 +43,10 @@ class Unavailable(Exception):
 
 class _QuotaHit(Exception):
     pass
+
+
+class ModelError(Exception):
+    """This one model failed (bad request, server error, timeout); another model may still work."""
 
 
 def _key(name: str) -> str:
@@ -92,7 +96,8 @@ def _gemini_call(body: dict, model: str, timeout: float) -> dict:
     if not key:
         raise Unavailable("no GEMINI_API_KEY")
     try:
-        return _post(GEMINI_URL.format(model=model), body, {"x-goog-api-key": key}, timeout)
+        return _post(GEMINI_URL.format(model=model), {k: v for k, v in body.items() if not k.startswith("_")},
+                     {"x-goog-api-key": key}, timeout)
     except urllib.error.HTTPError as e:
         raw = e.read()
         if e.code == 429:
@@ -103,23 +108,34 @@ def _gemini_call(body: dict, model: str, timeout: float) -> dict:
                         wait = float(str(det["retryDelay"]).rstrip("s"))
             except (ValueError, KeyError, TypeError):
                 pass
+            if wait <= 12 and not body.get("_retried"):
+                # per-minute limit: wait it out on the same model instead of giving up on it
+                log.warning("Gemini %s per-minute limit; retrying in %.0fs", model, wait)
+                time.sleep(wait + 0.5)
+                return _gemini_call({**body, "_retried": True}, model, timeout)
             _gemini_blocked[model] = time.time() + wait
             log.warning("Gemini %s out of quota for %.0fs; trying the next model", model, wait)
             raise _QuotaHit(model) from e
         log.warning("Gemini %s HTTP %s: %s", model, e.code, raw[:300].decode(errors="replace"))
-        raise Unavailable(f"Gemini HTTP {e.code}") from e
-    except (urllib.error.URLError, TimeoutError) as e:
-        raise Unavailable(f"Gemini unreachable: {e}") from e
+        if e.code in (401, 403):
+            raise Unavailable(f"Gemini HTTP {e.code} (check GEMINI_API_KEY)") from e
+        _gemini_blocked[model] = time.time() + 120
+        raise ModelError(f"Gemini {model} HTTP {e.code}") from e
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        log.warning("Gemini %s unreachable: %s", model, e)
+        _gemini_blocked[model] = time.time() + 120
+        raise ModelError(f"Gemini {model} unreachable: {e}") from e
 
 
-def gemini_generate(body: dict, timeout: float = 45) -> tuple[dict, str]:
-    """generateContent on the first Gemini model with quota left. Returns (response, model used)."""
+def gemini_generate(body: dict, timeout: float = 45, prepare=None) -> tuple[dict, str]:
+    """generateContent on the first Gemini model that works. Returns (response, model used).
+    prepare(body, model) may adapt the request for a model (e.g. when switching models mid-task)."""
     while (model := gemini_model()):
         try:
-            return _gemini_call(body, model, timeout), model
-        except _QuotaHit:
+            return _gemini_call(prepare(body, model) if prepare else body, model, timeout), model
+        except (_QuotaHit, ModelError):
             continue
-    raise Unavailable("every Gemini model is out of quota")
+    raise Unavailable("no Gemini model is available right now (free-tier limits)")
 
 
 def groq_chat(body: dict, timeout: float = 45) -> dict:

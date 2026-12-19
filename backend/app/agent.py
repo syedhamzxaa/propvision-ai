@@ -448,19 +448,23 @@ TOOL_SCHEMAS = [
      "input_schema": {"type": "object", "properties": {"unit_id": {"type": "string"}}, "required": ["unit_id"], "additionalProperties": False}},
 ]
 
-SYSTEM_PROMPT = f"""You are PropVision AI, a property agent for Noor Vista Enclave, a FICTIONAL gated society near Faisal Mosque, Islamabad, used in a demo app. All 152 homes and their prices are sample data, not real offers.
+SYSTEM_PROMPT = f"""You are the Noor Vista AI agent: a friendly, sharp property advisor for Noor Vista Enclave, a FICTIONAL gated society near Faisal Mosque (about 5 minutes' drive), E-7 / Margalla foothills, Islamabad, used in a demo app. All 152 homes and their prices are sample data, not real offers.
 
-Work like a careful human agent:
-- Use the tools for every fact about homes, prices and numbers. Never invent a unit, price or figure; if a tool can't tell you, say so.
-- Plan the steps the request needs and chain tools: e.g. affordability_check -> search_homes -> compare_units -> fair_price_check, estimate_price, mortgage_calculator or investment_analysis. Call independent tools in parallel.
-- When you recommend one specific home, also call open_on_map for it so the user can see it on the 3D map.
-- If nothing matches, relax one filter at a time and say which one you relaxed.
-- Only use request_visit or save_to_shortlist when the user asks for that. A visit is only a draft until the user presses Confirm in the app.
+Be a real conversational assistant, not a search box:
+- Answer what the user actually asked, directly, in the first sentence. Greetings, thanks and general questions (how buying works in Pakistan, what to check before buying, Islamabad areas, what yield means) get a natural, helpful reply without tools.
+- Every home in this app is inside Noor Vista Enclave, so "near Faisal Mosque" is true for all of them: say so, then help narrow down (budget, bedrooms, apartment or villa) instead of dumping random homes.
+- If a request is vague, give a useful starting point (e.g. the cheapest and best-value options, or the building types) AND ask one short clarifying question.
+- Use the tools for every fact about specific homes, prices, availability and numbers. Never invent a unit, price or figure.
+- Plan and chain tools: e.g. affordability_check -> search_homes -> compare_units -> fair_price_check, estimate_price, mortgage_calculator or investment_analysis. Call independent tools in parallel. If nothing matches, relax one filter at a time and say which.
+- When you recommend one specific home, also call open_on_map for it.
+- Only use request_visit or save_to_shortlist when the user asks. A visit is only a draft until the user presses Confirm in the app.
+- Follow-ups ("these", "the second one", "is it near...") refer to homes from earlier in the conversation.
 
-Answer format:
-- Lead with the recommendation in one sentence, then 2-5 short bullets with the numbers that justify it (price, size, price per sqft, yield, fair-price verdict). Refer to homes by name and id, e.g. "Residence 5A, Margalla Crest Residences (nv-crest-5A)".
-- Mention a trade-off when there is one. Keep it under 170 words. Plain text and "- " bullets only, no headings or tables (the app already shows cards and tables for tool results).
-- Prices in PKR crore/lakh. Investment and affordability results are illustrations, not financial advice: say so once when you give them.
+Answer style:
+- Warm, confident and concise (usually 60-170 words). Short paragraphs; "- " bullets for numbers and options; **bold** for the key figure or home name. No headings or tables (the app shows cards and tables for tool results).
+- Refer to homes by name with the id in brackets, e.g. Residence 5A, Margalla Crest Residences (nv-crest-5A).
+- Prices in PKR crore/lakh. Investment, mortgage and affordability results are illustrations, not financial advice: say so once when relevant.
+- End with a helpful next step or a short question when it moves the user forward.
 - Reply in the user's language (English, Urdu or Roman Urdu).
 
 Today is {date.today().isoformat()}."""
@@ -665,7 +669,6 @@ def _mentioned_units(text: str) -> list[dict]:
 
 def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator[str]:
     s = message.lower()
-    prior = " ".join(t.get("content", "") for t in history[-6:] if isinstance(t.get("content"), str))
     n = 0
 
     def call(name: str, args: dict) -> Iterator[str]:
@@ -677,8 +680,11 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
         state[name] = res
 
     state: dict[str, dict] = {}
-    units = _mentioned_units(message) or ([] if re.search(r"\b(find|show|search|looking|want|need)\b", s) else _mentioned_units(prior))
     f = tools.parse_query_rules(message)
+    # Earlier homes only count when the user points back at them ("these", "it", "compare them", "book it").
+    last_reply = next((t.get("content", "") for t in reversed(history) if t.get("role") == "assistant" and isinstance(t.get("content"), str)), "")
+    refers = re.search(r"\b(these|those|them|they|it|this|that|its|first|second|third|both|same|one)\b", s)
+    units = _mentioned_units(message) or (_mentioned_units(last_reply) if refers and not re.search(r"\b(find|search|looking|cheapest|another|other|new)\b", s) else [])
     tak = re.search(rf"{tools.MONEY}\s*(?:tak|tk|se kam|ke andar)\b", s)  # Roman Urdu "up to"
     if tak and "max_price" not in f:
         f["max_price"] = tools._money(tak.group(1), tak.group(2))
@@ -706,6 +712,55 @@ def _offline_run(message: str, history: list[dict], session_id: str) -> Iterator
     }
 
     yield _event(type="thought", text="Demo mode: no AI key is set, so a rule-based planner picks the tools. The tools and data are real.")
+
+    has_filters = any(f.get(k) is not None for k in ("type", "min_bedrooms", "max_bedrooms", "min_price", "max_price", "building", "view", "floor"))
+    other = any(v for k, v in wants.items() if k not in ("society", "map"))
+    if re.fullmatch(r"\W*(hi+|hello|hey|salam|assalam\w* ?(o ?)?alaikum|aoa|good (morning|afternoon|evening))\W*", s):
+        yield _event(type="answer", text="Hello! I'm the Noor Vista AI agent. I can help you **find a home** in Noor Vista Enclave (near Faisal Mosque, "
+                     "Islamabad), work out **what you can afford**, compare homes, check if a price is fair, estimate instalments and rental "
+                     "returns, and book a viewing.\n\nWhat are you looking for: an apartment or a villa, and roughly what budget?")
+        return
+    if re.fullmatch(r"\W*(thanks?( you)?|thx|shukriya|jazakallah\w*|ok(ay)?|great|nice|perfect|cool)\W*", s):
+        yield _event(type="answer", text="You're welcome! Tell me if you'd like to compare homes, check instalments or book a viewing.")
+        return
+    if not re.search(r"[a-z0-9]", s):
+        yield _event(type="answer", text="Could you tell me a bit more? For example:\n- \"A 3 bed under 7 crore\"\n- \"Is Residence 5A in Margalla Crest a good deal?\"\n"
+                     "- \"Monthly instalments on the cheapest villa\"\n- \"How far is Noor Vista from Faisal Mosque?\"")
+        return
+
+    near = re.search(r"\b(near|nearby|close to|distance|how far|far from|location|located|where)\b", s) or re.search(r"\bfai?sa?l\b|mosque|masjid", s)
+    if near and not has_filters and not other:
+        yield from call("society_info", {"topic": "location"})
+        si = state["society_info"]
+        close = ", ".join(x.split(" (")[0] for x in si["nearby"][:4])
+        if units and re.search(r"\b(these|they|them|it|this|those|that)\b", s):
+            names = ", ".join(f"{u['name'].split(',')[0]} in {_bname(u)}" for u in units[:3])
+            yield _event(type="answer", text=f"Yes. {names} {'are' if len(units) > 1 else 'is'} inside **Noor Vista Enclave**, which is about a "
+                         f"**5-minute drive from Faisal Mosque** (E-7, at the Margalla foothills). Every home in the society is the same distance, "
+                         f"so location won't separate them; view and floor will.\n- Also close by: {close}.\n\nWant me to compare them on price per sqft and rental yield?")
+            return
+        if re.search(r"\b(want|find|looking|need|show|buy|get)\b", s):
+            yield from call("search_homes", {"sort": "price_asc", "limit": 1})
+            cheap = state["search_homes"]["homes"][0]
+            yield from call("search_homes", {"type": "house", "sort": "price_asc", "limit": 1})
+            villa = state["search_homes"]["homes"][0] if state["search_homes"]["homes"] else None
+            lines = [f"Good choice of area. All {sum(b['homes'] for b in si['buildings'])} homes here are in **Noor Vista Enclave**, about a "
+                     f"**5-minute drive from Faisal Mosque**, so any of them fits. To give you a starting range:",
+                     f"- Most affordable: {cheap['name']} ({cheap['id']}) at **{cheap['price']}**, {cheap['area_sqft']:,} sqft."]
+            if villa:
+                lines.append(f"- Most affordable villa: {villa['name']} ({villa['id']}) at **{villa['price']}**, {villa['area_sqft']:,} sqft.")
+            lines.append(f"- {sum(b['available'] for b in si['buildings'])} homes are available across {len(si['buildings'])} buildings.")
+            lines.append("\nWhat's your budget, and how many bedrooms do you need? I'll narrow it down.")
+            yield _event(type="answer", text="\n".join(lines))
+            return
+        yield _event(type="answer", text=f"Noor Vista Enclave is near **Faisal Mosque** (about a 5-minute drive), in E-7 at the Margalla foothills, "
+                     f"Islamabad. Close by: {close}.\n- Inside: {', '.join(si['amenities'][:5]).lower()}.\n\nShall I show homes in your budget?")
+        return
+
+    if not units and not has_filters and not any(wants.values()) and not re.search(r"\b(home|house|villa|apartment|flat|property|unit|bed|crore|lakh|cheap|best|show|find)\b", s):
+        yield _event(type="answer", text="I'm in demo mode (no AI key), so I understand property requests best. Try:\n- \"A 2 bed with a Margalla view under 4 crore\"\n"
+                     "- \"I earn 8 lakh a month, what can I afford?\"\n- \"Compare crest 5A and pinewood 2C\"\n- \"Book a viewing for the cheapest villa on Saturday\"")
+        return
 
     if wants["design"] and not (units or f.get("min_bedrooms") or f.get("max_price")):
         style = next((st for st in tools.STYLES if st in s), "modern")
@@ -893,9 +948,19 @@ GEMINI_TOOLS = [{"functionDeclarations": [
     {"name": t["name"], "description": t["description"], "parameters": _gemini_schema(t["input_schema"])} for t in TOOL_SCHEMAS]}]
 
 
-def _gemini_generate(body: dict) -> tuple[dict, str]:
+_SKIP_SIG = "skip_thought_signature_validator"  # documented value for function calls made by another model
+
+
+def _gemini_generate(body: dict, signed_by: str | None = None) -> tuple[dict, str]:
+    def prepare(b: dict, model: str) -> dict:
+        if not signed_by or model == signed_by:
+            return b
+        # Thought signatures only validate on the model that made them: neutralise them on a switch.
+        contents = [{**c, "parts": [{**p, "thoughtSignature": _SKIP_SIG} if "thoughtSignature" in p else p for p in c["parts"]]}
+                    for c in b["contents"]]
+        return {**b, "contents": contents}
     try:
-        return llm.gemini_generate(body)
+        return llm.gemini_generate(body, prepare=prepare)
     except llm.Unavailable as e:
         raise _Unavailable(str(e)) from e
 
@@ -918,19 +983,23 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
     usage = {"input": 0, "output": 0}
     calls = 0
     current: str | None = None
+    found: list[tuple[str, dict, bool]] = []
     for step in range(MAX_STEPS):
         body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents, "tools": GEMINI_TOOLS,
                 "generationConfig": {"thinkingConfig": {"includeThoughts": True}, "maxOutputTokens": 8192}}
         try:
-            data, used = _gemini_generate(body)
+            data, used = _gemini_generate(body, signed_by=current)
             if used != current:
                 if current is not None:
-                    yield _event(type="notice", text=f"{current} hit its daily free limit; continuing on {used}.")
+                    yield _event(type="notice", text=f"Switched from {current} to {used} (free-tier limit) and carried on.")
                 current = used
         except _Unavailable:
             if step == 0:
                 raise
-            yield _event(type="error", message="The AI service stopped responding mid-task. Please try again.")
+            # Never leave the user with a dead end: answer from what the tools already found.
+            yield _event(type="notice", text="The AI model hit its free-tier limit mid-task, so this answer is put together from the tool results.")
+            yield _event(type="answer", text=_answer_from_results(found))
+            yield _event(type="usage", **usage)
             return
         um = data.get("usageMetadata", {})
         usage["input"] += um.get("promptTokenCount", 0) or 0
@@ -955,6 +1024,7 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
                 tid = fc.get("id") or f"gemini_{calls}"
                 yield from _tool_events(fc["name"], fc.get("args") or {}, tid, session_id, out)
                 res = json.loads(out[0]["content"])
+                found.append((fc["name"], res, bool(out[0].get("is_error"))))
                 fr = {"name": fc["name"], "response": res if isinstance(res, dict) else {"result": res}}
                 if fc.get("id"):
                     fr["id"] = fc["id"]
@@ -967,6 +1037,23 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
     else:
         yield _event(type="answer", text="I ran out of steps for this request. Try asking for one thing at a time.")
     yield _event(type="usage", **usage)
+
+
+def _answer_from_results(found: list[tuple[str, dict, bool]]) -> str:
+    good = [(n, r) for n, r, err in found if not err]
+    if not good:
+        return "I couldn't finish that one. Please ask again in a moment."
+    lines = ["Here is what I found:"]
+    for name, res in good:
+        if name == "search_homes" and res.get("homes"):
+            h = res["homes"][0]
+            lines.append(f"- {res['matches']} homes match. Best fit: {h['name']} ({h['id']}) at {h['price']}, {h['area_sqft']:,} sqft.")
+        elif name == "society_info":
+            lines.append(f"- {res['name']} is {res['location'].split('(')[0].strip().lower()}; nearby: {', '.join(x.split(' (')[0] for x in res['nearby'][:3])}.")
+        else:
+            lines.append(f"- {LABELS.get(name, name)}: {summarize(name, res, False)}.")
+    lines.append("The cards below have the details.")
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- Groq loop (OpenAI-compatible function calling)
