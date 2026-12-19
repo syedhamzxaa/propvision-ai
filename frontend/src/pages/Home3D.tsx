@@ -11,6 +11,7 @@ import { fetchUnit } from '../lib/society'
 import { useAsync } from '../lib/useAsync'
 import { useTitle } from '../lib/useTitle'
 import { LevelModel } from '../home3d/Building'
+import { Surroundings } from '../home3d/Outdoor'
 
 type Mode = 'walk' | 'dollhouse' | 'plan'
 type Pose = { x: number; z: number; yaw: number; pitch: number }
@@ -35,9 +36,12 @@ export default function Home3D() {
     if (!plan || !level) return
     const c = level.rooms.find((r) => r.type === 'corridor')!
     const st = level.rooms.find((r) => r.type === 'stairs')
+    // the entrance can be on either end (some buildings are mirrored); face into the home
+    const entranceRight = level.walls.some((w) => w.x1 > plan.width / 2 && w.x1 === w.x2 && w.openings.some((o) => o.entrance))
+    const stairsRight = st ? st.x + st.w / 2 > plan.width / 2 : false
     pose.current = li === 0
-      ? { x: 0.7, z: c.y + c.d / 2, yaw: -Math.PI / 2, pitch: 0 }
-      : { x: st ? st.x + st.w / 2 : c.x + c.w / 2, z: c.y + c.d / 2, yaw: -Math.PI / 2, pitch: 0 }
+      ? { x: entranceRight ? plan.width - 0.7 : 0.7, z: c.y + c.d / 2, yaw: entranceRight ? Math.PI / 2 : -Math.PI / 2, pitch: 0 }
+      : { x: st ? st.x + st.w / 2 : c.x + c.w / 2, z: c.y + c.d / 2, yaw: stairsRight ? Math.PI / 2 : -Math.PI / 2, pitch: 0 }
   }, [plan, level, li])
 
   const goToRoom = (r: Room) => {
@@ -78,6 +82,7 @@ export default function Home3D() {
           <Link to={`/society/unit/${unitId}`} className="mb-1 flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"><ArrowLeft size={13} /> Back to the home</Link>
           <p className="font-display text-xl text-white">{title}{unit && <span className="text-zinc-400"> · {unit.building.name}</span>}</p>
           <p className="text-xs text-zinc-400">{plan.bedrooms} bed · {plan.area_sqft.toLocaleString()} sqft · {totalRooms} rooms · {plan.width.toFixed(1)} × {plan.depth.toFixed(1)} m{plan.levels.length > 1 ? ' per floor' : ''}</p>
+          {plan.style?.label && <p className="mt-1 hidden max-w-xs text-[11px] leading-snug text-gold/90 sm:block">Interior: {plan.style.label}</p>}
         </div>
         <div className="pointer-events-auto flex flex-col items-end gap-2">
           <div className="flex rounded-full border border-white/10 bg-black/60 p-1 backdrop-blur">
@@ -142,7 +147,7 @@ export default function Home3D() {
       )}
 
       {mode === 'walk' && started && <TouchStick move={move} />}
-      <p className="pointer-events-none absolute bottom-2 left-3 text-[10px] text-zinc-500">Built from the floor plan to scale · fictional sample home · furniture and finishes are illustrative</p>
+      <p className="pointer-events-none absolute bottom-2 left-3 text-[10px] text-zinc-500">Built from the floor plan to scale · finishes follow this building's own interior pictures · fictional sample home</p>
     </div>
   )
 }
@@ -154,20 +159,7 @@ function Scene({ plan, level, mode, pose, move, onRoom }: {
   const others = plan.levels.filter((l) => l.index < level.index)
   return (
     <>
-      <color attach="background" args={['#cfe3ef']} />
-      <fog attach="fog" args={['#cfe3ef', 30, 90]} />
-      <hemisphereLight args={['#fff8ee', '#6f7a5a', 0.9]} />
-      <directionalLight position={[plan.width * 0.3, 20, plan.depth + 12]} intensity={1.6} color="#fff3dd" />
-      <ambientLight intensity={0.25} />
-      {/* lawn and paving around the home */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[plan.width / 2, -0.27, plan.depth / 2]}>
-        <planeGeometry args={[200, 200]} />
-        <meshStandardMaterial color="#7f9a5f" roughness={1} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[plan.width / 2, -0.255, plan.depth / 2]}>
-        <planeGeometry args={[plan.width + 4, plan.depth + 4]} />
-        <meshStandardMaterial color="#cbc3b5" roughness={0.9} />
-      </mesh>
+      <Surroundings plan={plan} apartment={plan.levels.length === 1} />
       {others.map((l) => <LevelModel key={l.index} plan={plan} level={l} showCeiling lights={false} />)}
       <LevelModel plan={plan} level={level} showCeiling={mode === 'walk'} />
       {mode === 'walk' ? <Walker level={level} pose={pose} move={move} onRoom={onRoom} /> : <Dollhouse plan={plan} level={level} />}
