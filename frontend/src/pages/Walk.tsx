@@ -185,8 +185,8 @@ function Scene({ room, pose, hots, onReady }: { room: Room; pose: React.RefObjec
   if (!cur) return null
   return (
     <>
-      {prev && fade < 1 && <RoomBox key={prev.src} tex={prev.tex} opacity={1} order={0} />}
-      <RoomBox key={cur.src} tex={cur.tex} opacity={prev ? fade : 1} order={1} />
+      {prev && prev.src !== cur.src && fade < 1 && <RoomBox key={prev.src} tex={prev.tex} opacity={1} order={0} />}
+      <RoomBox key={cur.src} tex={cur.tex} opacity={prev && prev.src !== cur.src ? fade : 1} order={1} />
     </>
   )
 }

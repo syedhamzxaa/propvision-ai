@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { fetchUnits, type Unit } from '../../lib/society'
 import { investCalc, investDefaults, pkr, type InvestInput, type InvestResult } from '../../lib/tools'
-import { NumField, Panel, Stat, ToolError, ToolPage } from './shared'
+import { NumField, Panel, SelectField, Stat, ToolError, ToolPage } from './shared'
 
 const DEFAULTS: InvestInput = {
   price: 42_000_000, monthly_rent: 160_000, down_payment_pct: 100, loan_rate_pct: 14, loan_years: 15,
@@ -9,8 +10,10 @@ const DEFAULTS: InvestInput = {
 }
 
 export default function Invest() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const pid = params.get('property')
+  const [units, setUnits] = useState<(Unit & { building_name: string })[]>([])
+  useEffect(() => { fetchUnits(new URLSearchParams('status=available')).then((u) => setUnits(u as (Unit & { building_name: string })[])).catch(() => {}) }, [])
   const [form, setForm] = useState<InvestInput>(DEFAULTS)
   const [name, setName] = useState<string | null>(null)
   const [res, setRes] = useState<InvestResult | null>(null)
@@ -18,7 +21,7 @@ export default function Invest() {
   const seq = useRef(0)
 
   useEffect(() => {
-    if (!pid) return
+    if (!pid) { setName(null); return }
     investDefaults(pid).then((d) => { setName(d.name); setForm((f) => ({ ...f, price: d.price, monthly_rent: d.monthly_rent })) })
       .catch((e) => setErr((e as Error).message))
   }, [pid])
@@ -42,10 +45,14 @@ export default function Invest() {
       note="Illustration only, not financial advice. Rent is a rough guess for the sample listing; change any number to match a real quote.">
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <Panel>
-          {name && <p className="mb-4 text-sm text-zinc-400">Prefilled from <span className="text-white">{name}</span></p>}
           <div className="space-y-4">
-            <NumField label="Purchase price" suffix="PKR" value={form.price} onChange={set('price')} step={100000} />
-            <NumField label="Monthly rent" suffix="PKR" value={form.monthly_rent} onChange={set('monthly_rent')} step={5000} />
+            {units.length > 0 && (
+              <SelectField label="Start from a Noor Vista home" value={pid ?? ''} onChange={(v) => setParams(v ? { property: v } : {}, { replace: true })}
+                options={[{ value: '', label: 'Choose a home (fills price and rent)' }, ...units.map((u) => ({ value: u.id, label: `${u.floor ? `Residence ${u.floor}${u.unit}` : `Villa ${u.unit.slice(1)}`}, ${u.building_name} · ${u.bedrooms} bed · ${pkr(u.price_pkr)}` }))]} />
+            )}
+            {name && <p className="-mt-2 text-xs text-zinc-500">Price and estimated rent from <span className="text-zinc-300">{name}</span>. Edit any number.</p>}
+            <NumField label="Purchase price" suffix="PKR" value={form.price} onChange={set('price')} step={100000} hint={Number.isFinite(form.price) ? pkr(form.price) : undefined} />
+            <NumField label="Monthly rent" suffix="PKR" value={form.monthly_rent} onChange={set('monthly_rent')} step={5000} hint={Number.isFinite(form.monthly_rent) ? pkr(form.monthly_rent) : undefined} />
             <p className="pt-2 text-xs font-semibold tracking-widest text-zinc-500 uppercase">Financing</p>
             <div className="grid grid-cols-3 gap-3">
               <NumField label="Down" suffix="%" value={form.down_payment_pct} onChange={set('down_payment_pct')} min={0} max={100} />

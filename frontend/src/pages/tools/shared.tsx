@@ -26,14 +26,15 @@ export function Panel({ children, className = '' }: { children: ReactNode; class
 
 const inputCls = 'mt-1 w-full rounded-xl border border-line bg-ink px-3 py-2 text-sm text-white outline-none focus:border-gold/60'
 
-export function NumField({ label, value, onChange, step = 1, min, max, suffix }: {
-  label: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; suffix?: string
+export function NumField({ label, value, onChange, step = 1, min, max, suffix, hint }: {
+  label: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; suffix?: string; hint?: string
 }) {
   return (
     <label className="block text-xs text-zinc-400">
       {label}{suffix && <span className="text-zinc-500"> ({suffix})</span>}
       <input type="number" className={inputCls} value={Number.isFinite(value) ? value : ''} step={step} min={min} max={max}
         onChange={(e) => onChange(e.target.value === '' ? NaN : Number(e.target.value))} />
+      {hint && <span className="mt-1 block text-[11px] text-gold/80">{hint}</span>}
     </label>
   )
 }

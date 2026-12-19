@@ -65,9 +65,19 @@ export function CardSkeletons({ n = 6, ratio = 'aspect-[4/3]' }: { n?: number; r
 }
 
 export function ErrorBox({ message }: { message: string }) {
+  const missing = /404|not found/i.test(message)
   return (
     <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-sm text-red-200">
-      {message}. Is the backend running on port 8000?
+      {missing ? (
+        <>
+          <p className="font-semibold text-white">We couldn't find that home or page.</p>
+          <p className="mt-1">The link may be old or mistyped.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to="/listings" className="rounded-full bg-gold px-4 py-2 text-xs font-semibold text-ink">Browse every home</Link>
+            <Link to="/agent" className="rounded-full border border-white/20 px-4 py-2 text-xs text-white">Ask the AI agent</Link>
+          </div>
+        </>
+      ) : <>{message.replace(/\.$/, '')}. The server may be starting up or offline: refresh in a moment.</>}
     </div>
   )
 }

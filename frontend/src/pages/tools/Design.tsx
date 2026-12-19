@@ -71,7 +71,7 @@ export default function Design() {
               <TextField label="Room" value={room} onChange={setRoom} />
               <NumField label="Size" suffix="sqft" value={sqft} onChange={setSqft} min={40} max={3000} step={10} />
             </div>
-            <SelectField label="Style" value={style} onChange={setStyle} options={STYLES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} />
+            <SelectField label="Style" value={style} onChange={setStyle} options={STYLES.map((s) => ({ value: s, label: s.replace(/\b\w/g, (c) => c.toUpperCase()) }))} />
             <TextField label="Your wishes (optional)" value={prompt} onChange={setPrompt} placeholder="e.g. more seating for guests, warm light" />
             <SubmitButton busy={busy}>Design my room</SubmitButton>
           </form>
