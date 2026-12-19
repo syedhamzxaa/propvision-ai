@@ -272,13 +272,13 @@ export default function SocietyBuilding() {
                     onClick={() => paced(() => turn(s))}
                     aria-label={label}
                     title={`${label} (${s < 0 ? 'A' : 'D'})`}
-                    className={`absolute top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/50 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-gold hover:text-gold ${s < 0 ? 'left-3' : 'right-3'}`}
+                    className={`absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center sm:h-12 sm:w-12 rounded-full border border-white/20 bg-black/50 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-gold hover:text-gold ${s < 0 ? 'left-2 sm:left-3' : 'right-2 sm:right-3'}`}
                   >
-                    <Icon size={26} />
+                    <Icon className="h-5 w-5 sm:h-[26px] sm:w-[26px]" />
                   </button>
                 ))}
                 {/* compass: where the camera stands round the building, and the top view in the middle */}
-                <svg viewBox="-30 -30 60 60" className="absolute top-3 right-3 z-10 h-16 w-16 drop-shadow-lg" aria-label={`Viewing: ${cur?.label}`}>
+                <svg viewBox="-30 -30 60 60" className="absolute top-2 right-2 z-10 h-11 w-11 drop-shadow-lg sm:top-3 sm:right-3 sm:h-16 sm:w-16" aria-label={`Viewing: ${cur?.label}`}>
                   <circle r={27} fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.18)" />
                   <circle r={19} fill="none" stroke="rgba(255,255,255,0.12)" strokeDasharray="2 3" />
                   {ring.map((v) => {
@@ -296,13 +296,13 @@ export default function SocietyBuilding() {
                     <title>{hasTop ? 'Top' : 'Building'}</title>
                   </rect>
                 </svg>
-                <div className="absolute inset-x-0 bottom-12 z-10 flex flex-col items-center gap-1.5">
+                <div className="absolute inset-x-0 bottom-9 z-10 flex flex-col items-center gap-1.5 sm:bottom-12">
                   <div className="flex gap-1 rounded-full border border-white/10 bg-black/60 p-1 backdrop-blur-md">
                     {views.map((v) => (
                       <button
                         key={v.key}
                         onClick={() => jump(v.key)}
-                        className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${v.key === at ? 'bg-gold text-ink' : 'text-zinc-300 hover:text-white'}`}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition sm:px-3 sm:py-1.5 sm:text-xs ${v.key === at ? 'bg-gold text-ink' : 'text-zinc-300 hover:text-white'}`}
                       >
                         {v.label}
                       </button>

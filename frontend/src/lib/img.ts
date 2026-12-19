@@ -10,3 +10,16 @@ export function imgSet(src: string, sizes = '(min-width: 1024px) 33vw, (min-widt
   const base = src.slice(0, -4)
   return { src, srcSet: `${base}-640.webp 640w, ${base}-1280.webp 1280w`, sizes }
 }
+
+/**
+ * Tile classes for the photo galleries (2 columns on phones, 3 from sm, the first photo big):
+ * the last photo stretches across any empty cells, so a row never ends with a hole.
+ */
+export function galleryTile(i: number, n: number) {
+  if (i === 0) return 'col-span-2 aspect-[16/9] sm:row-span-2 sm:aspect-auto'
+  if (i !== n - 1) return 'aspect-[4/3]'
+  const phone = (n - 1) % 2 === 1 ? 'col-span-2 aspect-[16/9]' : 'aspect-[4/3]'
+  const rest = n > 3 ? (n - 3) % 3 : 0
+  const wide = rest === 1 ? 'sm:col-span-3 sm:aspect-[3/1]' : rest === 2 ? 'sm:col-span-2 sm:aspect-auto' : 'sm:col-span-1 sm:aspect-[4/3]'
+  return `${phone} ${wide}`
+}
