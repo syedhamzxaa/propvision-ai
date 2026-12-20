@@ -138,7 +138,7 @@ export default function SocietyUnit() {
               </div>
             </section>
 
-            <PlanSection unitId={u.id} />
+            <PlanSection unitId={u.id} video={`${u.building_id}-${u.bedrooms}-${u.area_sqft}`} />
 
             <AskAI property={u} title="Ask AI about this residence" />
           </div>
@@ -182,11 +182,12 @@ export default function SocietyUnit() {
   )
 }
 
-/** Homes with a filmed walk-through in public/walkthroughs/ (recorded with /home3d/<id>?record=video). */
-const WALK_VIDEOS = ['nv-terracotta-v1', 'nv-crest-5A']
+/** Home types (building-beds-sqft) with a filmed walk-through in public/walkthroughs/ (recorded with /home3d/<id>?record=video). */
+const WALK_VIDEOS = ['orchid-1-520', 'orchid-1-620', 'pinewood-1-700', 'hillview-1-780', 'orchid-2-900', 'hillview-2-1180', 'courtyard-2-1250',
+  'pinewood-3-1600', 'courtyard-3-1700', 'crest-2-1300', 'crest-3-1850', 'garden-4-3400', 'garden-east-4-3400', 'terracotta-5-4200', 'manor-6-5200']
 
 /** Measured floor plan of this home, with the way into the 3D walk-through built from it. */
-function PlanSection({ unitId }: { unitId: string }) {
+function PlanSection({ unitId, video }: { unitId: string; video: string }) {
   const { data: plan } = useAsync(() => fetchPlan(unitId), [unitId])
   const [li, setLi] = useState(0)
   if (!plan) return null
@@ -209,9 +210,9 @@ function PlanSection({ unitId }: { unitId: string }) {
           ))}
         </div>
       )}
-      {WALK_VIDEOS.includes(unitId) && (
+      {WALK_VIDEOS.includes(video) && (
         <figure className="mt-5 overflow-hidden rounded-2xl border border-line bg-black">
-          <video src={`/walkthroughs/${unitId}.webm`} controls muted playsInline preload="metadata" className="aspect-video w-full" />
+          <video src={`/walkthroughs/${video}.webm`} controls muted playsInline preload="metadata" className="aspect-video w-full" />
           <figcaption className="px-4 py-2 text-xs text-zinc-400">Video walk-through filmed from the 3D model of this floor plan · room by room, to scale</figcaption>
         </figure>
       )}
