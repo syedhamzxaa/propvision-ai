@@ -178,6 +178,7 @@ function Photo({
     if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__society = { gl, scene, camera }
   }, [gl, scene, camera])
   const [tex, setTex] = useState<THREE.Texture | null>(null)
+  const sheet = useRef<THREE.Mesh>(null)
 
   useEffect(() => {
     new THREE.TextureLoader().load(meta.image, (t) => {
@@ -382,15 +383,22 @@ function Photo({
     v.zoom = spring('zoom', v.zoom, g.zoom, 4)
     v.pan.x = spring('px', v.pan.x, g.pan.x, 20)
     v.pan.y = spring('py', v.pan.y, g.pan.y, 12)
+    // The photo is one depth-displaced sheet, so a big turn (or a turn while zoomed in) smears the
+    // side walls of buildings into their neighbours. Keep the relief gentle, and flatten it and the
+    // turn as the camera moves in: close-ups stay sharp and undistorted.
+    const flat = 1 / (1 + Math.max(0, v.zoom - 1) * 1.1)
+    if (sheet.current) sheet.current.scale.z = 0.6 * flat
+    const yaw = v.yaw * (0.55 + 0.45 * flat)
+    const pitch = v.pitch * (0.55 + 0.45 * flat)
     // Orbiting reveals the photo's edges, so zoom in a touch as the angle grows.
-    const coverZoom = 1 + Math.abs(v.yaw) * 0.6 + Math.abs(v.pitch) * 0.55
+    const coverZoom = 1 + Math.abs(yaw) * 0.6 + Math.abs(pitch) * 0.55
     let r = baseDistance() / (v.zoom * coverZoom)
-    const target = new THREE.Vector3(v.pan.x, v.pan.y, AMP * 0.55)
+    const target = new THREE.Vector3(v.pan.x, v.pan.y, AMP * 0.55 * 0.6 * flat)
     const place = (dist: number) => {
       camera.position.set(
-        target.x + dist * Math.sin(v.yaw) * Math.cos(v.pitch),
-        target.y + dist * Math.sin(v.pitch),
-        target.z + dist * Math.cos(v.yaw) * Math.cos(v.pitch),
+        target.x + dist * Math.sin(yaw) * Math.cos(pitch),
+        target.y + dist * Math.sin(pitch),
+        target.z + dist * Math.cos(yaw) * Math.cos(pitch),
       )
       camera.lookAt(target)
       camera.updateMatrixWorld()
@@ -607,7 +615,7 @@ function Photo({
     if (!b) return null
     const top = b.polygons.flat().reduce((a, p) => (p[1] < a[1] ? p : a))
     const xs = b.polygons[0].map((p) => p[0])
-    return toWorld(depth, (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(0, top[1] - 1), AMP)
+    return toWorld(depth, (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(0, top[1] - 1), AMP * 0.6)
   }, [hovered, depth, meta.buildings, AMP])
   const info = hovered ? summaries.get(hovered) : undefined
 
@@ -615,6 +623,7 @@ function Photo({
   return (
     <>
       <mesh
+        ref={sheet}
         geometry={geometry}
         material={material}
         onPointerMove={(e: ThreeEvent<PointerEvent>) => {
