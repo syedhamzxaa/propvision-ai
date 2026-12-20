@@ -326,10 +326,10 @@ export default function SocietyExplorer({
             </button>
           ) : (
             <div className="absolute top-3 right-3 z-20 flex gap-2 sm:top-24 sm:right-6">
-              <button onClick={() => setPaused((p) => !p)} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-4 py-2 text-sm text-white backdrop-blur-md hover:border-gold">
+              <button onClick={() => setPaused((p) => !p)} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur-md hover:border-gold sm:gap-2 sm:px-4 sm:py-2 sm:text-sm">
                 {paused ? <Play size={15} /> : <Pause size={15} />} {paused ? 'Resume' : 'Pause'}
               </button>
-              <button onClick={() => { stopTour(); setHovered(null) }} aria-label="Exit tour" className="inline-flex items-center rounded-full border border-white/20 bg-black/60 px-3 py-2 text-white backdrop-blur-md hover:border-gold">
+              <button onClick={() => { stopTour(); setHovered(null) }} aria-label="Exit tour" className="inline-flex items-center rounded-full border border-white/20 bg-black/60 px-2 py-1.5 text-white backdrop-blur-md hover:border-gold sm:px-3 sm:py-2">
                 <X size={16} />
               </button>
             </div>
@@ -342,13 +342,13 @@ export default function SocietyExplorer({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.6 }}
-                className="pointer-events-none absolute right-2 bottom-2 left-2 z-20 max-w-sm rounded-xl border border-white/10 bg-black/70 p-3 backdrop-blur-md sm:right-auto sm:bottom-16 sm:left-8 sm:rounded-2xl sm:p-5"
+                className="pointer-events-none absolute bottom-2 left-2 z-20 max-w-[70%] rounded-lg border border-white/10 bg-black/60 px-2.5 py-1.5 backdrop-blur-md sm:right-auto sm:bottom-16 sm:left-8 sm:max-w-sm sm:rounded-2xl sm:p-5"
               >
-                <p className="text-[10px] font-semibold tracking-[0.3em] text-gold uppercase">Society tour · {step + 1}/{tourSteps.length}</p>
-                <p className="font-display mt-1 text-xl leading-tight text-white sm:mt-2 sm:text-3xl">{stopNow.title}</p>
+                <p className="text-[9px] font-semibold tracking-[0.2em] text-gold uppercase sm:text-[10px] sm:tracking-[0.3em]">Tour · {step + 1}/{tourSteps.length}</p>
+                <p className="font-display truncate text-base leading-tight text-white sm:mt-2 sm:text-3xl">{stopNow.title}</p>
                 <p className="mt-1 hidden text-sm text-zinc-300 sm:block">{stopNow.text}</p>
-                {stopNow.building && <p className="mt-2 text-xs text-gold">Click the building to step inside</p>}
-                <div className="mt-3 h-0.5 overflow-hidden rounded bg-white/10">
+                {stopNow.building && <p className="mt-2 hidden text-xs text-gold sm:block">Click the building to step inside</p>}
+                <div className="mt-1.5 h-0.5 overflow-hidden rounded bg-white/10 sm:mt-3">
                   <motion.div key={`${step}-${paused}`} className="h-full bg-gold" initial={{ width: '0%' }} animate={{ width: paused ? undefined : '100%' }} transition={{ duration: 4.6, ease: 'linear' }} />
                 </div>
               </motion.div>

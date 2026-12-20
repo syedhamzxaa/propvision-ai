@@ -187,10 +187,10 @@ export default function SocietyBuilding() {
       <div
         className="dark-scope relative h-[var(--stage-h)] overflow-hidden bg-black lg:h-auto lg:flex-1"
         // Below lg the stage hugs the photo (wide photos get a short stage) instead of a fixed tall box.
-        style={{ '--stage-h': `max(300px, min(70svh, calc((100vw - 1rem) / ${file ? ratio : 16 / 10} + 4.5rem)))` } as React.CSSProperties}
+        style={{ '--stage-h': `max(300px, min(70svh, calc((100vw - 1rem) / ${file ? ratio : 16 / 10} + 7rem)))` } as React.CSSProperties}
       >
         {image && <img src={backdrop(image) ?? image} alt="" aria-hidden className={`absolute inset-0 h-full w-full object-cover ${backdrop(image) ? 'opacity-70' : 'opacity-25 blur-xl'}`} />}
-        <div ref={ref} className="absolute inset-x-2 top-16 bottom-2 flex items-center justify-center lg:inset-4">
+        <div ref={ref} className="absolute inset-x-2 top-16 bottom-11 flex items-center justify-center lg:inset-4">
           <motion.div
             // drags and swipes are caught over the whole picture, hotspots included
             ref={stage}
@@ -297,7 +297,7 @@ export default function SocietyBuilding() {
                     <title>{hasTop ? 'Top' : 'Building'}</title>
                   </rect>
                 </svg>
-                <div className="absolute inset-x-0 bottom-9 z-10 flex flex-col items-center gap-1.5 sm:bottom-12">
+                <div className="absolute inset-x-0 top-full z-10 mt-1.5 flex flex-col items-center gap-1.5 lg:top-auto lg:bottom-12 lg:mt-0">
                   <div className="flex gap-1 rounded-full border border-white/10 bg-black/60 p-1 backdrop-blur-md">
                     {views.map((v) => (
                       <button
