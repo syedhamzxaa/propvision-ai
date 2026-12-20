@@ -121,6 +121,10 @@ export interface SceneControl {
   frame: (id: string | null, zoom: number) => void
   /** Keep the idle sway off (tour running). */
   hold: (on: boolean) => void
+  /** Follow a two-finger swipe live: -1..1 of the full sideways swing (0 springs back). */
+  peek: (f: number) => void
+  /** The frame on screen right now, for the glide to the next angle. */
+  snapshot: () => string | null
 }
 
 interface ViewState {
@@ -515,6 +519,24 @@ function Photo({
         clampGoal()
       },
       hold: (on) => { held.current = on; if (!on) slow.current = false },
+      peek: (f) => {
+        lastInput.current = performance.now()
+        slow.current = false
+        goal.current.yaw = -THREE.MathUtils.clamp(f, -1, 1) * YAW_MAX * 0.7
+        goal.current.zoom = Math.min(maxZoom(), Math.max(1, goal.current.zoom, 1 + Math.abs(f) * 0.12))
+      },
+      snapshot: () => {
+        try {
+          gl.render(scene, camera) // the buffer is only readable in the same task as a render
+          const src = gl.domElement
+          const k = Math.min(1, 1600 / src.width)
+          const c = document.createElement('canvas')
+          c.width = Math.round(src.width * k)
+          c.height = Math.round(src.height * k)
+          c.getContext('2d')!.drawImage(src, 0, 0, c.width, c.height)
+          return c.toDataURL('image/jpeg', 0.85)
+        } catch { return null }
+      },
     }
     return () => { control.current = null }
   })

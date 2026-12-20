@@ -78,21 +78,41 @@ export default function SocietyExplorer({
 
   // The poster (a plain photo) covers the canvas until the 3D view has drawn its first frame.
   const switchedAt = useRef(0)
+  // A glide between angles: the frame on screen slides away while the next angle slides in, like the
+  // camera moving round the society; the 3D view of the new angle is mounted underneath and revealed once drawn.
+  const [glide, setGlide] = useState<{ id: number; from: string | null; to: string; dir: number } | null>(null)
+  const glideId = useRef(0)
   const onReady = () => {
-    const wait = Math.max(0, 900 - (Date.now() - switchedAt.current))
-    window.setTimeout(() => setPoster(null), wait)
+    const wait = Math.max(0, (glide ? 1150 : 900) - (Date.now() - switchedAt.current))
+    const id = glideId.current
+    window.setTimeout(() => {
+      setPoster(null)
+      setGlide((g) => (g && g.id === id ? null : g))
+    }, wait)
   }
 
   const control = useRef<SceneControl | null>(null)
   const lastWalk = useRef(0)
-  const switchTo = (i: number) => {
+  const switchTo = (i: number, dir?: number) => {
     if (!views || i === viewIdx) return
+    const n = views.length
+    const d = dir ?? (((i - viewIdx + n) % n) <= n / 2 ? 1 : -1)
+    const from = control.current?.snapshot() ?? null
     setViewIdx(i)
     setHovered(null)
-    setPoster(views[i].source) // fade the next photo in over the current view…
+    glideId.current += 1
+    setGlide({ id: glideId.current, from, to: views[i].source, dir: d })
     switchedAt.current = Date.now()
-    window.setTimeout(() => setShown(i), 650) // …swap the 3D view underneath; onReady reveals it.
+    window.setTimeout(() => setShown(i), 80) // mount the new 3D view under the glide; onReady reveals it
+    const id = glideId.current
+    window.setTimeout(() => setGlide((g) => (g && g.id === id ? null : g)), 5000) // never leave a glide stuck
   }
+  // Preload every angle's photo and depth map, so a glide never waits on the network.
+  useEffect(() => {
+    if (!views) return
+    const t = window.setTimeout(() => views.forEach((v) => { new Image().src = v.source; new Image().src = v.depth }), 1500)
+    return () => clearTimeout(t)
+  }, [views])
 
   useEffect(() => {
     if (hovered) lastHover.current = Date.now()
@@ -119,11 +139,8 @@ export default function SocietyExplorer({
     if (!views || walking.current || leaving) return
     walking.current = true
     lastWalk.current = Date.now()
-    control.current?.nudge(dir) // swing the camera the way you are walking…
-    window.setTimeout(() => {
-      switchTo((viewIdx + dir + views.length) % views.length) // …then cross into the next angle
-      window.setTimeout(() => { walking.current = false }, 700)
-    }, 260)
+    switchTo((viewIdx + dir + views.length) % views.length, dir)
+    window.setTimeout(() => { walking.current = false }, 1100)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [views, viewIdx, leaving])
 
@@ -147,7 +164,7 @@ export default function SocietyExplorer({
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   })
-  const swipe = useRef({ acc: 0, until: 0 })
+  const swipe = useRef({ acc: 0, until: 0, release: 0 })
   useEffect(() => {
     const el = box.current
     if (!orbit || !el) return
@@ -157,9 +174,12 @@ export default function SocietyExplorer({
       e.preventDefault()
       const sw = swipe.current
       const now = performance.now()
-      if (now < sw.until) return
+      if (now < sw.until) return // ignore the touchpad's momentum tail after a glide
       sw.acc += e.deltaX
-      if (Math.abs(sw.acc) > 90) { stopTour(); walk(sw.acc > 0 ? 1 : -1); sw.acc = 0; sw.until = now + 900 }
+      clearTimeout(sw.release)
+      if (Math.abs(sw.acc) > 140) { stopTour(); walk(sw.acc > 0 ? 1 : -1); sw.acc = 0; sw.until = now + 1100; return }
+      control.current?.peek(sw.acc / 140) // the view follows the fingers…
+      sw.release = window.setTimeout(() => { sw.acc = 0; control.current?.peek(0) }, 180) // …and springs back if let go early
     }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
@@ -242,6 +262,20 @@ export default function SocietyExplorer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.65 }}
           />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {glide && (
+          <motion.div key={glide.id} className="pointer-events-none absolute inset-0 overflow-hidden bg-black" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: 'easeInOut' }}>
+            <motion.img src={glide.to} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ willChange: 'transform, opacity' }}
+              initial={{ opacity: 0, x: `${glide.dir * 12}%`, scale: 1.3 }} animate={{ opacity: 1, x: '0%', scale: 1.05 }}
+              transition={{ duration: 1.05, ease: [0.4, 0, 0.2, 1] }} />
+            {glide.from && (
+              <motion.img src={glide.from} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ willChange: 'transform, opacity' }}
+                initial={{ opacity: 1, x: '0%', scale: 1 }} animate={{ opacity: 0, x: `${-glide.dir * 12}%`, scale: 1.3 }}
+                transition={{ x: { duration: 1.05, ease: [0.4, 0, 0.2, 1] }, scale: { duration: 1.05, ease: [0.4, 0, 0.2, 1] }, opacity: { duration: 0.85, ease: 'easeInOut' } }} />
+            )}
+          </motion.div>
         )}
       </AnimatePresence>
       <div className={`transition-opacity duration-500 ${touring ? 'pointer-events-none opacity-0' : ''}`}>{children}</div>
