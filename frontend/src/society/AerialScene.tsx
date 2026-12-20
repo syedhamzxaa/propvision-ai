@@ -125,6 +125,8 @@ export interface SceneControl {
   peek: (f: number) => void
   /** The frame on screen right now, for the glide to the next angle. */
   snapshot: () => string | null
+  /** Swing away to the side and in, as the next angle takes over. */
+  swingOut: (dir: number) => void
 }
 
 interface ViewState {
@@ -144,6 +146,7 @@ function Photo({
   allowWheel,
   idleSway,
   intro,
+  enterFrom = 0,
   onReady,
   control,
   onEdge,
@@ -152,6 +155,7 @@ function Photo({
   control?: React.MutableRefObject<SceneControl | null>
   onEdge?: (dir: number) => void
   intro: boolean
+  enterFrom?: number
   meta: SceneMeta
   summaries: Map<string, BuildingSummary>
   hovered: string | null
@@ -274,15 +278,18 @@ function Photo({
 
   /* ---------------- camera rig ---------------- */
   const view = useRef<ViewState>(
-    intro
-      ? { yaw: THREE.MathUtils.degToRad(9), pitch: THREE.MathUtils.degToRad(4), zoom: 1.3, pan: new THREE.Vector2(0, 0) }
-      : { yaw: THREE.MathUtils.degToRad(-4), pitch: 0, zoom: 1.08, pan: new THREE.Vector2(0, 0) },
+    enterFrom
+      ? { yaw: enterFrom * YAW_MAX, pitch: THREE.MathUtils.degToRad(2), zoom: 1.25, pan: new THREE.Vector2(0, 0) } // swings in from the side
+      : intro
+        ? { yaw: THREE.MathUtils.degToRad(9), pitch: THREE.MathUtils.degToRad(4), zoom: 1.3, pan: new THREE.Vector2(0, 0) }
+        : { yaw: THREE.MathUtils.degToRad(-4), pitch: 0, zoom: 1.08, pan: new THREE.Vector2(0, 0) },
   )
   const goal = useRef<ViewState>({ yaw: 0, pitch: 0, zoom: 1, pan: new THREE.Vector2(0, 0) })
   const lastInput = useRef(performance.now() - 4000)
   const entering = useRef(false)
   const held = useRef(false)
   const slow = useRef(false)
+  const swingUntil = useRef(0) // a gentler spring while gliding between angles
 
   const baseDistance = () => {
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
@@ -336,7 +343,9 @@ function Photo({
     if (!ready.current && tex && depth) {
       ready.current = true
       requestAnimationFrame(() => onReady?.()) // after this frame is on screen
+      if (enterFrom) swingUntil.current = performance.now() + 1400
     }
+    if (!ready.current) return // hold the starting pose until the photo is there to show
     const v = view.current
     const g = goal.current
     if (idleSway && !reduceMotion && !held.current && !entering.current && performance.now() - lastInput.current > 3500) {
@@ -354,7 +363,7 @@ function Photo({
       clampGoal()
     }
     // Critically damped springs: moves start and settle softly, never overshoot.
-    const omega = entering.current ? 4.2 : slow.current ? 0.9 : 7.5
+    const omega = entering.current ? 4.2 : slow.current ? 0.9 : performance.now() < swingUntil.current ? 4.6 : 7.5
     const h = Math.min(dt, 1 / 30)
     const sv = springV.current
     const spring = (key: 'yaw' | 'pitch' | 'zoom' | 'px' | 'py', cur: number, to: number, vmax: number) => {
@@ -525,6 +534,13 @@ function Photo({
         goal.current.yaw = -THREE.MathUtils.clamp(f, -1, 1) * YAW_MAX * 0.7
         goal.current.zoom = Math.min(maxZoom(), Math.max(1, goal.current.zoom, 1 + Math.abs(f) * 0.12))
       },
+      swingOut: (dir) => {
+        held.current = true
+        slow.current = false
+        swingUntil.current = performance.now() + 1400
+        goal.current.yaw = -dir * YAW_MAX
+        goal.current.zoom = Math.min(maxZoom(), Math.max(goal.current.zoom, 1) * 1.25)
+      },
       snapshot: () => {
         try {
           gl.render(scene, camera) // the buffer is only readable in the same task as a render
@@ -625,10 +641,12 @@ export default function AerialScene({
   allowWheel = true,
   idleSway = false,
   intro = true,
+  enterFrom = 0,
   onReady,
   control,
   onEdge,
 }: {
+  enterFrom?: number
   onReady?: () => void
   control?: React.MutableRefObject<SceneControl | null>
   onEdge?: (dir: number) => void
@@ -654,6 +672,7 @@ export default function AerialScene({
       <Photo
         key={meta.id}
         intro={intro}
+        enterFrom={enterFrom}
         onReady={onReady}
         meta={meta}
         summaries={summaries}

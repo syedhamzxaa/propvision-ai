@@ -66,7 +66,6 @@ export default function SocietyExplorer({
 }) {
   const { society, views } = useSociety()
   const [viewIdx, setViewIdx] = useState(0)
-  const [shown, setShown] = useState(0) // the view the canvas renders (changes mid-crossfade)
   const [poster, setPoster] = useState<string | null>('/generated/society/aerial.jpg')
   const [leaving, setLeaving] = useState(false)
   const navigate = useNavigate()
@@ -78,34 +77,53 @@ export default function SocietyExplorer({
 
   // The poster (a plain photo) covers the canvas until the 3D view has drawn its first frame.
   const switchedAt = useRef(0)
-  // A glide between angles: the frame on screen slides away while the next angle slides in, like the
-  // camera moving round the society; the 3D view of the new angle is mounted underneath and revealed once drawn.
-  const [glide, setGlide] = useState<{ id: number; from: string | null; to: string; dir: number } | null>(null)
-  const glideId = useRef(0)
-  const onReady = () => {
-    const wait = Math.max(0, (glide ? 1150 : 900) - (Date.now() - switchedAt.current))
-    const id = glideId.current
+  const lastWalk = useRef(0)
+
+  /*
+   * Changing angle is a camera move between two live 3D views: the next angle mounts on top (hidden),
+   * and once it has drawn, it swings in from the side while the current one swings away the other way;
+   * the two crossfade mid-motion, so the depth parallax carries the eye across.
+   */
+  type Layer = { key: number; idx: number; dir: number; on: boolean }
+  const [layers, setLayers] = useState<Layer[]>([{ key: 0, idx: 0, dir: 0, on: true }])
+  const layerCtl = useRef(new Map<number, React.MutableRefObject<SceneControl | null>>([[0, { current: null }]]))
+  const activeKey = useRef(0)
+  const nextKey = useRef(1)
+  const revealed = useRef(new Set<number>())
+  const control = useMemo(
+    () => ({ get current() { return layerCtl.current.get(activeKey.current)?.current ?? null }, set current(_v: SceneControl | null) {} }),
+    [],
+  ) as React.MutableRefObject<SceneControl | null>
+
+  const reveal = (key: number, dir: number) => {
+    if (key === 0) {
+      const wait = Math.max(0, 900 - (Date.now() - switchedAt.current))
+      window.setTimeout(() => setPoster(null), wait)
+      return
+    }
+    if (revealed.current.has(key) || !layerCtl.current.has(key)) return
+    revealed.current.add(key)
+    setLayers((ls) => ls.map((l) => (l.key === key ? { ...l, on: true } : l)))
+    for (const [k, c] of layerCtl.current) if (k !== key) c.current?.swingOut(dir)
     window.setTimeout(() => {
-      setPoster(null)
-      setGlide((g) => (g && g.id === id ? null : g))
-    }, wait)
+      setLayers((ls) => ls.filter((l) => l.key >= key || l.key === activeKey.current))
+      for (const k of [...layerCtl.current.keys()]) if (k < key && k !== activeKey.current) layerCtl.current.delete(k)
+    }, 900)
   }
 
-  const control = useRef<SceneControl | null>(null)
-  const lastWalk = useRef(0)
   const switchTo = (i: number, dir?: number) => {
     if (!views || i === viewIdx) return
     const n = views.length
     const d = dir ?? (((i - viewIdx + n) % n) <= n / 2 ? 1 : -1)
-    const from = control.current?.snapshot() ?? null
+    const key = nextKey.current++
+    const prev = activeKey.current
+    layerCtl.current.set(key, { current: null })
+    activeKey.current = key
+    setLayers((ls) => [...ls.filter((l) => l.key === prev), { key, idx: i, dir: d, on: false }])
     setViewIdx(i)
     setHovered(null)
-    glideId.current += 1
-    setGlide({ id: glideId.current, from, to: views[i].source, dir: d })
     switchedAt.current = Date.now()
-    window.setTimeout(() => setShown(i), 80) // mount the new 3D view under the glide; onReady reveals it
-    const id = glideId.current
-    window.setTimeout(() => setGlide((g) => (g && g.id === id ? null : g)), 5000) // never leave a glide stuck
+    window.setTimeout(() => reveal(key, d), 4000) // never leave the next angle hidden
   }
   // Preload every angle's photo and depth map, so a glide never waits on the network.
   useEffect(() => {
@@ -131,7 +149,6 @@ export default function SocietyExplorer({
     window.setTimeout(() => navigate(`/society/${id}`), 450)
   }
   const buildings: BuildingSummary[] = society?.buildings ?? []
-  const meta = views?.[shown]
 
   /* ---------- walking round the society (orbit) ---------- */
   const walking = useRef(false)
@@ -245,37 +262,28 @@ export default function SocietyExplorer({
 
   return (
     <div ref={box} className={`relative overflow-hidden bg-black ${className}`}>
-      {meta && society && (
-        <Suspense fallback={null}>
-          <AerialScene meta={meta} intro={shown === 0 && viewIdx === 0} buildings={buildings} hovered={hovered} setHovered={setHovered} onEnter={onEnter} allowWheel={allowWheel} idleSway={idleSway} onReady={onReady} control={control} onEdge={orbit ? (d) => { stopTour(); walk(d) } : undefined} />
-        </Suspense>
-      )}
+      {views && society && layers.map((l) => (
+        <div key={l.key} className="absolute inset-0 transition-opacity ease-in-out"
+          style={{ opacity: l.on ? 1 : 0, transitionDuration: '700ms', pointerEvents: l.key === activeKey.current ? 'auto' : 'none' }}>
+          <Suspense fallback={null}>
+            <AerialScene meta={views[l.idx]} intro={l.key === 0 && l.idx === 0} enterFrom={l.key === 0 ? 0 : l.dir} buildings={buildings}
+              hovered={l.key === activeKey.current ? hovered : null} setHovered={setHovered} onEnter={onEnter} allowWheel={allowWheel} idleSway={idleSway}
+              onReady={() => reveal(l.key, l.dir)} control={layerCtl.current.get(l.key)} onEdge={orbit ? (d) => { stopTour(); walk(d) } : undefined} />
+          </Suspense>
+        </div>
+      ))}
       <AnimatePresence>
-        {(poster || !meta) && (
+        {poster && (
           <motion.img
-            key={poster ?? 'initial'}
-            src={poster ?? '/generated/society/aerial.jpg'}
+            key="poster"
+            src={poster}
             alt="Noor Vista Enclave — AI-generated visualisation of a fictional society"
             className="pointer-events-none absolute inset-0 h-full w-full scale-[1.05] object-cover"
-            initial={{ opacity: viewIdx === 0 && shown === 0 ? 1 : 0 }}
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.65 }}
           />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {glide && (
-          <motion.div key={glide.id} className="pointer-events-none absolute inset-0 overflow-hidden bg-black" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: 'easeInOut' }}>
-            <motion.img src={glide.to} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ willChange: 'transform, opacity' }}
-              initial={{ opacity: 0, x: `${glide.dir * 12}%`, scale: 1.3 }} animate={{ opacity: 1, x: '0%', scale: 1.05 }}
-              transition={{ duration: 1.05, ease: [0.4, 0, 0.2, 1] }} />
-            {glide.from && (
-              <motion.img src={glide.from} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ willChange: 'transform, opacity' }}
-                initial={{ opacity: 1, x: '0%', scale: 1 }} animate={{ opacity: 0, x: `${-glide.dir * 12}%`, scale: 1.3 }}
-                transition={{ x: { duration: 1.05, ease: [0.4, 0, 0.2, 1] }, scale: { duration: 1.05, ease: [0.4, 0, 0.2, 1] }, opacity: { duration: 0.85, ease: 'easeInOut' } }} />
-            )}
-          </motion.div>
         )}
       </AnimatePresence>
       <div className={`transition-opacity duration-500 ${touring ? 'pointer-events-none opacity-0' : ''}`}>{children}</div>
