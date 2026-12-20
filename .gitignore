@@ -20,3 +20,4 @@ backend/New Text Document.txt
 
 .vercel
 .env*
+!.env.example
