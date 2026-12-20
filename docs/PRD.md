@@ -11,6 +11,8 @@ Buying a home in Pakistan still means guesswork: buyers cannot see the real soci
 
 **Target users:** first-time home buyers, overseas Pakistanis buying from abroad, property investors, real-estate agents, and developers who want to present a project.
 
+**Sustainable Development Goals:** SDG 11, Sustainable Cities and Communities (fair, transparent access to housing, fewer wasted site visits, remote buying for overseas Pakistanis), and SDG 9, Industry, Innovation and Infrastructure (AI and 3D for a traditional industry).
+
 ## 2. Solution
 
 PropVision AI lets a buyer explore the whole society in 3D, step inside any of 152 homes, and ask an AI agent that plans its own steps and uses tools to answer with real numbers.
