@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PropVision AI: pitch deck</title>
+<style>
+  @page { size: 1600px 900px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #0b0b0c; --panel: #151517; --line: #2a2a2e; --gold: #d4b06a; --text: #ececec; --muted: #a1a1aa; }
+  body { background: var(--ink); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; }
+  .slide { width: 1600px; height: 900px; padding: 80px 96px; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.01em; }
+  h1 { font-size: 92px; line-height: 1; }
+  h2 { font-size: 56px; line-height: 1.05; margin-bottom: 36px; }
+  em { color: var(--gold); font-style: italic; }
+  .kicker { font-size: 15px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 20px; }
+  p, li { font-size: 24px; line-height: 1.5; color: #d4d4d8; }
+  .muted { color: var(--muted); }
+  .foot { position: absolute; left: 96px; right: 96px; bottom: 36px; display: flex; justify-content: space-between; font-size: 14px; color: #71717a; }
+  .grid { display: grid; gap: 28px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px 30px; }
+  .card h3 { font-size: 24px; color: #fff; margin-bottom: 10px; font-weight: 600; }
+  .card p { font-size: 19px; line-height: 1.45; }
+  .shot { border-radius: 14px; border: 1px solid var(--line); width: 100%; height: 100%; object-fit: cover; display: block; }
+  .num { font-family: Georgia, serif; font-size: 64px; color: var(--gold); line-height: 1; }
+  .label { font-size: 18px; color: var(--muted); margin-top: 10px; }
+  ul { list-style: none; }
+  ul li { padding-left: 28px; position: relative; margin-bottom: 12px; }
+  ul li::before { content: ""; position: absolute; left: 0; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
+  .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 17px; color: #e4e4e7; margin: 0 8px 10px 0; background: #111113; }
+  .arch { display: grid; grid-template-columns: 1fr 60px 1.25fr 60px 1fr; align-items: stretch; gap: 0; }
+  .arch .card { display: flex; flex-direction: column; justify-content: flex-start; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 40px; }
+  .tag { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; font-weight: 600; }
+  .cover { background: linear-gradient(90deg, rgba(11,11,12,0.96) 0%, rgba(11,11,12,0.75) 45%, rgba(11,11,12,0.15) 100%), url(img/cover.jpg) center/cover; justify-content: flex-end; padding-bottom: 110px; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 22px; }
+  td:first-child { color: #fff; width: 40%; }
+  td:last-child { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="slide cover">
+  <div class="kicker">Aspire Pakistan AI Hackathon · Agentic AI</div>
+  <h1>PropVision <em>AI</em></h1>
+  <p style="font-size:30px;max-width:900px;margin-top:26px;color:#e4e4e7">An agentic AI property advisor. Explore a whole society in 3D, walk through every home from its floor plan, and let an AI agent do the buying work, showing every step.</p>
+  <p class="muted" style="margin-top:34px;font-size:20px">Syed Hamza (team leader) · Zahish Raza · Dr. Zeelaf Shahid · Bibi Amna · Sohaib Ismail · Shiza Naveed</p>
+  <div class="foot"><span>Noor Vista Enclave is a fictional sample society · AI-generated visuals are labelled</span><span>1</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>Buying a home in Pakistan is <em>slow, opaque and manual</em></h2>
+  <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+    <div class="card"><h3>Endless site visits</h3><p>Buyers travel to see homes that don't fit, and overseas Pakistanis can't visit at all. Listings rarely include a floor plan.</p></div>
+    <div class="card"><h3>Is this price fair?</h3><p>Prices vary floor by floor and view by view. There is no easy way to check a quote against the rest of the society.</p></div>
+    <div class="card"><h3>Loan maths by hand</h3><p>Affordability, down payment, instalments and rental yield are worked out on calculators and WhatsApp.</p></div>
+    <div class="card"><h3>Inconsistent answers</h3><p>Every agent says something different, and follow-up questions take days.</p></div>
+  </div>
+  <div class="foot"><span>PropVision AI</span><span>2</span></div>
+</section>
+
+<!-- 3. Solution + users -->
+<section class="slide">
+  <div class="kicker">Our solution</div>
+  <h2>One AI-first buying journey, <em>from first look to booked viewing</em></h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card"><div class="tag">Agent</div><h3>AI agent that acts</h3><p>Plans and chains 14 real tools on the society's data, remembers context, and asks before booking.</p></div>
+    <div class="card"><div class="tag">Insight</div><h3>AI tools</h3><p>Trained price model, fair-price check, investment maths, vision-based interior designer.</p></div>
+    <div class="card"><div class="tag">See</div><h3>Explore in 3D</h3><p>Depth-mapped aerial scenes of the society; click any building, floor and home.</p></div>
+    <div class="card"><div class="tag">Walk</div><h3>Floor plan → 3D home</h3><p>Measured plans for 15 home types, built into furnished 3D walk-throughs and video tours.</p></div>
+  </div>
+  <div style="margin-top:44px">
+    <div class="tag">Target users</div>
+    <span class="pill">Home buyers</span><span class="pill">Overseas Pakistanis buying remotely</span><span class="pill">Developers selling off-plan inventory</span><span class="pill">Housing societies</span><span class="pill">Real-estate agents</span>
+  </div>
+  <div class="foot"><span>PropVision AI</span><span>3</span></div>
+</section>
+
+<!-- 4. Agent -->
+<section class="slide">
+  <div class="kicker">The core: Noor Vista AI Agent</div>
+  <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:48px;flex:1;min-height:0">
+    <div>
+      <h2 style="font-size:48px">Give it a goal, <em>not a filter</em></h2>
+      <p style="font-size:21px;margin-bottom:22px" class="muted">"I earn 12 lakh a month and have saved 3 crore. What 3-bed apartment can I afford with a lake view?"</p>
+      <ul>
+        <li>Plans its own steps with function calling and shows them ("Thought for 6s · 3 tools")</li>
+        <li>14 tools: search, compare, fair price, price model, instalments, ROI, affordability, distances, design ideas, shortlist, viewing, 3D map</li>
+        <li>Remembers results, handles follow-ups and Urdu / Roman Urdu</li>
+        <li>Human in the loop: a viewing is booked only after you press Confirm</li>
+      </ul>
+    </div>
+    <img class="shot" style="object-position:left top" src="img/agent.jpg" alt="Agent answering with affordability card">
+  </div>
+  <div class="foot"><span>Real output from the live agent (Gemini)</span><span>4</span></div>
+</section>
+
+<!-- 5. Architecture -->
+<section class="slide">
+  <div class="kicker">AI architecture &amp; stack</div>
+  <h2>Built to <em>keep working</em>, even when an AI provider doesn't</h2>
+  <div class="arch">
+    <div class="card"><div class="tag">Frontend</div><h3>React + TypeScript</h3><p>Vite, Tailwind, framer-motion, three.js (react-three-fiber). Streams each agent step live (NDJSON).</p><p class="muted" style="margin-top:14px">Hosted on Vercel</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><div class="tag">Agent backend (FastAPI)</div><h3>Tool-calling agent loop</h3><p>14 typed tools over the society's data · conversation memory · confirm-before-act</p>
+      <div style="margin-top:18px"><span class="pill">Gemini (function calling, vision)</span><span class="pill">→ Groq / Llama backup</span><span class="pill">→ offline planner</span></div>
+      <p class="muted" style="margin-top:6px;font-size:17px">If a free tier runs out mid-task, the next provider takes over with the tool results already gathered.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><div class="tag">Data &amp; models</div><h3>Society + ML</h3><p>152 units, 9 buildings · regression price model (≈0.7% held-out error) · floor-plan generator for 15 home types</p><p class="muted" style="margin-top:14px">Hosted on Render</p></div>
+  </div>
+  <div class="foot"><span>Keys live only in host settings · .env.example in the repo</span><span>5</span></div>
+</section>
+
+<!-- 6. AI tools -->
+<section class="slide">
+  <div class="kicker">AI tools on every home</div>
+  <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:48px;flex:1;min-height:0">
+    <img class="shot" style="object-position:left top" src="img/estimate.jpg" alt="Price estimator">
+    <div>
+      <h2 style="font-size:46px">Answers you can <em>check</em></h2>
+      <ul>
+        <li><b>Price estimator:</b> a model trained on all 152 units; the AI explains what drives the number</li>
+        <li><b>Fair-price check:</b> where a home sits against similar ones in the society</li>
+        <li><b>Investment maths:</b> instalments, ROI, rental yield and affordability from income</li>
+        <li><b>AI interior designer:</b> Gemini vision reads the real room photo, then plans changes with a PKR budget</li>
+        <li><b>Smart search &amp; listing Q&amp;A:</b> plain English or Urdu, grounded in the data</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>PropVision AI</span><span>6</span></div>
+</section>
+
+<!-- 7. See before you visit -->
+<section class="slide">
+  <div class="kicker">See before you visit</div>
+  <h2 style="margin-bottom:26px">From <em>floor plan</em> to a home you can walk through</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);grid-template-rows:1fr auto;flex:1;min-height:0;gap:22px">
+    <img class="shot" src="img/floorplan.jpg" alt="Measured floor plan">
+    <img class="shot" src="img/dollhouse.jpg" alt="3D dollhouse">
+    <img class="shot" src="img/walk.jpg" alt="3D walk-through">
+    <p style="font-size:19px"><b style="color:#fff">Measured floor plan</b><br><span class="muted">Rooms, walls, doors and windows to scale, for all 15 home types</span></p>
+    <p style="font-size:19px"><b style="color:#fff">Furnished 3D model</b><br><span class="muted">Built from the plan, in each building's own interior style</span></p>
+    <p style="font-size:19px"><b style="color:#fff">Walk-through + video tour</b><br><span class="muted">Walk room by room, or watch the filmed tour on every home page</span></p>
+  </div>
+  <div class="foot"><span>Villa, Terracotta Villas (fictional sample)</span><span>7</span></div>
+</section>
+
+<!-- 8. Results -->
+<section class="slide">
+  <div class="kicker">Live results</div>
+  <h2>What's working <em>today</em></h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:40px">
+    <div class="card"><div class="num">14</div><div class="label">agent tools, chained by the AI itself</div></div>
+    <div class="card"><div class="num">≈0.7%</div><div class="label">held-out error of the price model</div></div>
+    <div class="card"><div class="num">152</div><div class="label">homes across 9 buildings, all explorable</div></div>
+    <div class="card"><div class="num">15</div><div class="label">home types with floor plans, 3D walks and video tours</div></div>
+  </div>
+  <table>
+    <tr><td>Reliability</td><td>Gemini → Groq → offline planner, with failover mid-task</td></tr>
+    <tr><td>Human in the loop</td><td>Bookings are drafts until the buyer confirms</td></tr>
+    <tr><td>Languages</td><td>English, Urdu and Roman Urdu</td></tr>
+    <tr><td>Honesty</td><td>Sample data and AI visuals are always labelled; no financial advice</td></tr>
+  </table>
+  <div class="foot"><span>PropVision AI</span><span>8</span></div>
+</section>
+
+<!-- 9. Roadmap -->
+<section class="slide">
+  <div class="kicker">Roadmap to the final</div>
+  <h2>From demo society to <em>real inventory</em></h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><div class="tag">Next 2 weeks</div><h3>Real data</h3><p>Onboard a developer's inventory and price list; same agent, real homes.</p></div>
+    <div class="card"><div class="tag">Next month</div><h3>Agent actions</h3><p>Real calendars and WhatsApp for viewings and follow-ups; an Urdu voice agent.</p></div>
+    <div class="card"><div class="tag">Final round</div><h3>Photo-real tours &amp; finance</h3><p>AI video tours from our 3D camera paths (export kit built); mortgage pre-qualification with partner banks.</p></div>
+  </div>
+  <div class="card" style="margin-top:28px"><h3>For developers</h3><p>A dashboard of demand by building, price sensitivity and lead quality, learned from what buyers ask the agent.</p></div>
+  <div class="foot"><span>PropVision AI</span><span>9</span></div>
+</section>
+
+<!-- 10. Team -->
+<section class="slide">
+  <div class="kicker">Team</div>
+  <h2>Thank you</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:44px">
+    <div class="card"><h3>Syed Hamza</h3><p class="muted">Team leader</p></div>
+    <div class="card"><h3>Zahish Raza</h3></div>
+    <div class="card"><h3>Dr. Zeelaf Shahid</h3></div>
+    <div class="card"><h3>Bibi Amna</h3></div>
+    <div class="card"><h3>Sohaib Ismail</h3></div>
+    <div class="card"><h3>Shiza Naveed</h3></div>
+  </div>
+  <table>
+    <tr><td>Live app</td><td id="live">to be added after deployment</td></tr>
+    <tr><td>Source code</td><td id="repo">to be added: public GitHub repository</td></tr>
+  </table>
+  <div class="foot"><span>PropVision AI · Noor Vista Enclave is fictional sample data</span><span>10</span></div>
+</section>
+
+</body>
+</html>
