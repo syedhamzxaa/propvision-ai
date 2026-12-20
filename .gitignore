@@ -10,3 +10,6 @@ generated-originals/
 frontend/public/generated/**/*.png
 !frontend/public/generated/interiors/*/*-depth.png
 !frontend/public/generated/society/*-depth.png
+
+# Recorded tour frames and clips (made locally for AI video tools)
+exports/
