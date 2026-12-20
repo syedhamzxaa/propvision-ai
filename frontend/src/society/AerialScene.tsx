@@ -383,13 +383,13 @@ function Photo({
     v.zoom = spring('zoom', v.zoom, g.zoom, 4)
     v.pan.x = spring('px', v.pan.x, g.pan.x, 20)
     v.pan.y = spring('py', v.pan.y, g.pan.y, 12)
-    // The photo is one depth-displaced sheet, so a big turn (or a turn while zoomed in) smears the
-    // side walls of buildings into their neighbours. Keep the relief gentle, and flatten it and the
-    // turn as the camera moves in: close-ups stay sharp and undistorted.
-    const flat = 1 / (1 + Math.max(0, v.zoom - 1) * 1.1)
+    // The photo is one depth-displaced sheet, so a turn while zoomed in smears the side walls of
+    // buildings into their neighbours. Keep the relief gentle and flatten it as the camera moves in;
+    // the camera path itself is unchanged.
+    const flat = 1 / (1 + Math.max(0, v.zoom - 1) * 1.6)
     if (sheet.current) sheet.current.scale.z = 0.6 * flat
-    const yaw = v.yaw * (0.55 + 0.45 * flat)
-    const pitch = v.pitch * (0.55 + 0.45 * flat)
+    const yaw = v.yaw
+    const pitch = v.pitch
     // Orbiting reveals the photo's edges, so zoom in a touch as the angle grows.
     const coverZoom = 1 + Math.abs(yaw) * 0.6 + Math.abs(pitch) * 0.55
     let r = baseDistance() / (v.zoom * coverZoom)
