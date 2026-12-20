@@ -60,7 +60,7 @@ export default function Home3D() {
   if (!plan || !level) return <div className="grid h-[70vh] place-items-center"><Spinner /></div>
 
   if (recording) return (
-    <div className="min-h-dvh bg-[#0b0b0c] p-4 text-zinc-300">
+    <div className="dark-scope min-h-dvh bg-[#0b0b0c] p-4 text-zinc-300">
       <p className="mb-2 text-sm">Recording the AI tour kit for <b className="text-white">{title}</b>: {shots.length} shots, 1280 × 720. Keep this tab open and visible. <span className="text-gold">{tourStatus}</span></p>
       <div style={{ width: 1280, height: 720 }} className="overflow-hidden rounded-lg border border-white/10">
         <Canvas camera={{ fov: 65, near: 0.05, far: 200 }} dpr={1}
@@ -79,7 +79,7 @@ export default function Home3D() {
   const stairsHere = room?.type === 'stairs' && plan.levels.length > 1
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#0b0b0c]">
+    <div className="dark-scope relative h-dvh w-full overflow-hidden bg-[#0b0b0c]">
       {mode !== 'plan' && (
         <Canvas camera={{ fov: 70, near: 0.05, far: 200, position: [plan.width / 2, 18, plan.depth + 10] }} dpr={[1, 1.75]} style={{ touchAction: 'none' }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}>

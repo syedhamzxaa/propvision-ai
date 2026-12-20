@@ -191,7 +191,7 @@ function UnitCard({ unit: u, index }: { unit: ListedUnit; index: number }) {
         to={`/society/unit/${u.id}`}
         className="group block overflow-hidden rounded-2xl border border-white/5 bg-panel transition duration-500 hover:border-gold/40 hover:shadow-[0_30px_80px_-30px_rgba(217,178,111,0.35)]"
       >
-        <div className="relative aspect-[16/10] overflow-hidden bg-black">
+        <div className="dark-scope relative aspect-[16/10] overflow-hidden bg-black">
           <img {...imgSet(cover.src)} alt={`${cover.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-[1.06]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
           <span className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/55 to-transparent" />

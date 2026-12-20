@@ -65,7 +65,7 @@ export default function SocietyUnit() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
       {/* hero */}
-      <section className="relative -mt-16 h-[88svh] min-h-[560px] overflow-hidden bg-black">
+      <section className="dark-scope relative -mt-16 h-[88svh] min-h-[560px] overflow-hidden bg-black">
         <img src={rooms[0].src} alt={`${rooms[0].name} — ${AI_LABEL}`} className="animate-kenburns absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-black/30 to-black/60" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-14">
@@ -110,7 +110,7 @@ export default function SocietyUnit() {
               <h2 className="font-display text-3xl text-white">Interiors</h2>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {rooms.map((r, i) => (
-                  <button key={r.id} onClick={() => setGallery(r.id)} className={`group relative overflow-hidden rounded-xl border border-line text-left ${galleryTile(i, rooms.length)}`}>
+                  <button key={r.id} onClick={() => setGallery(r.id)} className={`dark-scope group relative overflow-hidden rounded-xl border border-line text-left ${galleryTile(i, rooms.length)}`}>
                     <img {...imgSet(r.src)} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                     <span className="font-display absolute bottom-3 left-3 text-lg text-white">{r.name}</span>
@@ -211,7 +211,7 @@ function PlanSection({ unitId, video }: { unitId: string; video: string }) {
         </div>
       )}
       {WALK_VIDEOS.includes(video) && (
-        <figure className="mt-5 overflow-hidden rounded-2xl border border-line bg-black">
+        <figure className="dark-scope mt-5 overflow-hidden rounded-2xl border border-line bg-black">
           <video src={`/walkthroughs/${video}.webm`} controls muted playsInline preload="metadata" className="aspect-video w-full" />
           <figcaption className="px-4 py-2 text-xs text-zinc-400">Video walk-through filmed from the 3D model of this floor plan · room by room, to scale</figcaption>
         </figure>

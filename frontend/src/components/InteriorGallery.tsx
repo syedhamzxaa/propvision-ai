@@ -58,7 +58,7 @@ export default function InteriorGallery({ rooms, startRoom, title, subtitle, wal
 
   return createPortal(
     <motion.div
-      className="fixed inset-0 z-[100] flex flex-col bg-black"
+      className="dark-scope fixed inset-0 z-[100] flex flex-col bg-black"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

@@ -173,7 +173,7 @@ export default function SocietyBuilding() {
 
   const { ref, size } = useFit(file ? ratio : 16 / 10)
 
-  if (loading) return <div className="h-[calc(100svh-4rem)] bg-black"><Spinner label="Opening building…" /></div>
+  if (loading) return <div className="dark-scope h-[calc(100svh-4rem)] bg-black"><Spinner label="Opening building…" /></div>
   if (error || !b) return <div className="mx-auto max-w-3xl px-5 py-16"><ErrorBox message={error ?? 'Building not found'} /></div>
 
   const activeUnit = active ? unitsById.get(active) : undefined
@@ -185,7 +185,7 @@ export default function SocietyBuilding() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="relative lg:flex lg:h-[calc(100svh-4rem)]">
       {/* image stage */}
       <div
-        className="relative h-[var(--stage-h)] overflow-hidden bg-black lg:h-auto lg:flex-1"
+        className="dark-scope relative h-[var(--stage-h)] overflow-hidden bg-black lg:h-auto lg:flex-1"
         // Below lg the stage hugs the photo (wide photos get a short stage) instead of a fixed tall box.
         style={{ '--stage-h': `max(300px, min(70svh, calc((100vw - 1rem) / ${file ? ratio : 16 / 10} + 4.5rem)))` } as React.CSSProperties}
       >
@@ -347,7 +347,7 @@ export default function SocietyBuilding() {
       </div>
 
       {/* floors & units */}
-      <aside className="flex flex-col border-l border-white/5 bg-black lg:w-[26rem]">
+      <aside className="flex flex-col border-l border-white/5 bg-ink lg:w-[26rem]">
         <div className="border-b border-white/5 p-5 sm:p-6">
           <div className="flex items-center gap-2"><SampleBadge /> <span className="text-[11px] text-zinc-500">Noor Vista Enclave (fictional)</span></div>
           <h1 className="font-display mt-3 text-3xl leading-tight text-white sm:text-4xl">{b.name}</h1>

@@ -8,6 +8,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <meta name="theme-color" content="#0b0b0c" />
+    <script>
+      // Apply the saved colour theme before the page paints (no flash).
+      try { if (localStorage.getItem('pv-theme') === 'light') document.documentElement.classList.add('light') } catch (e) {}
+    </script>
     <meta name="description" content="Explore Noor Vista Enclave (a fictional sample society) in immersive 3D: walk round the society, pick a building and a home, step inside every room and ask an AI assistant." />
     <meta property="og:title" content="PropVision AI — Step inside before you visit" />
     <meta property="og:description" content="Walk round a society, open any home and explore it room by room, from your phone. Hackathon prototype with AI-generated visuals." />

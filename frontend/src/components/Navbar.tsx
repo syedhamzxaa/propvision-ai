@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Menu, X } from 'lucide-react'
+import { ArrowRight, Menu, Moon, Sun, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useTheme } from '../lib/theme'
 
 const LINKS = [
   { to: '/', label: 'Home' },
@@ -52,12 +53,13 @@ export default function Navbar() {
     }
   }, [open])
 
+  const { theme, toggle } = useTheme()
   const clear = home && !scrolled && !open
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     `text-sm transition hover:text-white ${isActive ? 'text-white' : 'text-zinc-400'}`
 
   return (
-    <header className={`sticky top-0 z-50 border-b transition-colors duration-500 ${clear ? 'border-transparent bg-transparent' : 'border-white/5 bg-black/75 backdrop-blur-xl'}`}>
+    <header className={`sticky top-0 z-50 border-b transition-colors duration-500 ${clear ? 'dark-scope border-transparent bg-transparent max-md:bg-ink' : 'border-white/5 bg-ink/80 backdrop-blur-xl'}`}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-5">
         <Logo />
         <div className="hidden items-center gap-6 lg:flex xl:gap-7">
@@ -73,6 +75,16 @@ export default function Navbar() {
             ),
           )}
         </div>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          title={theme === 'light' ? 'Dark mode' : 'Light mode'}
+          className="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-zinc-200 transition hover:border-gold hover:text-gold"
+        >
+          {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+        </button>
         <Link
           to="/listings"
           className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:bg-[#e6c487] lg:inline-block"
@@ -87,6 +99,7 @@ export default function Navbar() {
         >
           {open ? <X size={24} /> : <Menu size={24} />}
         </button>
+        </div>
       </nav>
 
       {/* Portalled: the header's backdrop-filter would otherwise trap a fixed drawer inside it. */}

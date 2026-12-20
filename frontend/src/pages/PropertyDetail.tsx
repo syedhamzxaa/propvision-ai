@@ -56,7 +56,7 @@ export default function PropertyDetail() {
 
       {!visuals && (
       <div className="mt-6 overflow-hidden rounded-3xl border border-line">
-        <div className="relative">
+        <div className="dark-scope relative">
           <PropertyVisual property={p} className="aspect-[21/9] min-h-56 [&>span]:hidden" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
           <div className="absolute top-5 left-5"><SampleBadge className="px-3 py-1 text-xs" /></div>
@@ -162,7 +162,7 @@ function Interiors({ property }: { property: Property }) {
           <button
             key={r.id}
             onClick={() => setOpen(r.id)}
-            className={`group relative overflow-hidden rounded-xl border border-line text-left ${galleryTile(i, rooms.length)}`}
+            className={`dark-scope group relative overflow-hidden rounded-xl border border-line text-left ${galleryTile(i, rooms.length)}`}
           >
             <img {...imgSet(r.src)} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />

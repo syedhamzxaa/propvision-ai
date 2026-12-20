@@ -471,7 +471,7 @@ export default function Walk() {
   const btn = 'pointer-events-auto inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white backdrop-blur transition hover:border-gold'
 
   return (
-    <div className="fixed inset-0 bg-black select-none">
+    <div className="dark-scope fixed inset-0 bg-black select-none">
       <div
         ref={wrap}
         style={{ touchAction: 'none' }}

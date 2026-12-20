@@ -64,3 +64,63 @@ body {
 }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .shimmer { animation: none; color: #d4d4d8; background: none; } }
+
+/* ---------------------------------------------------------------- light mode
+ * The whole palette runs on CSS variables, so light mode swaps them: page colours go light,
+ * "white" text becomes near-black and the zinc greys flip. Photos, 3D views and videos sit in
+ * .dark-scope areas, which keep the dark values so text over a picture stays readable.
+ */
+html.light {
+  color-scheme: light;
+  --color-ink: #f6f3ec;
+  --color-panel: #ffffff;
+  --color-line: #e2dccf;
+  --color-white: #15161b;
+  --color-zinc-100: #18181b;
+  --color-zinc-200: #27272a;
+  --color-zinc-300: #3a3a41;
+  --color-zinc-400: #55555d;
+  --color-zinc-500: #6e6e77;
+  --color-zinc-600: #9a9aa3;
+  --color-zinc-700: #c9c9d0;
+  --color-zinc-800: #e6e6ea;
+  --color-zinc-900: #f2f2f4;
+}
+html.light .text-gold { color: #94681f; }
+html.light .text-ink { color: #07080b; }
+html.light .dark-scope {
+  color-scheme: dark;
+  --color-ink: #07080b;
+  --color-panel: #0e0f13;
+  --color-line: #23242b;
+  --color-white: #ffffff;
+  --color-zinc-100: oklch(96.7% 0.001 286.375);
+  --color-zinc-200: oklch(92% 0.004 286.32);
+  --color-zinc-300: oklch(87.1% 0.006 286.286);
+  --color-zinc-400: oklch(70.5% 0.015 286.067);
+  --color-zinc-500: oklch(55.2% 0.016 285.938);
+  --color-zinc-600: oklch(44.2% 0.017 285.786);
+  --color-zinc-700: oklch(37% 0.013 285.805);
+  --color-zinc-800: oklch(27.4% 0.006 286.033);
+  --color-zinc-900: oklch(21% 0.006 285.885);
+  color: var(--color-zinc-200);
+}
+html.light .dark-scope .text-gold { color: var(--color-gold); }
+html.light .shadow-2xl, html.light .shadow-xl { --tw-shadow-color: rgb(0 0 0 / 0.12); }
+
+/* Status colours (available / reserved / errors) need darker shades on a light page. */
+html.light :where(.text-emerald-200, .text-emerald-300, .text-emerald-400) { color: #047857; }
+html.light :where(.text-amber-100, .text-amber-200, .text-amber-300) { color: #a16207; }
+html.light :where(.text-red-200, .text-red-300) { color: #b91c1c; }
+html.light :where(.text-sky-300) { color: #0369a1; }
+html.light .dark-scope :where(.text-emerald-200) { color: var(--color-emerald-200); }
+html.light .dark-scope :where(.text-emerald-300) { color: var(--color-emerald-300); }
+html.light .dark-scope :where(.text-emerald-400) { color: var(--color-emerald-400); }
+html.light .dark-scope :where(.text-amber-100) { color: var(--color-amber-100); }
+html.light .dark-scope :where(.text-amber-200) { color: var(--color-amber-200); }
+html.light .dark-scope :where(.text-amber-300) { color: var(--color-amber-300); }
+html.light .dark-scope :where(.text-red-200) { color: var(--color-red-200); }
+html.light .dark-scope :where(.text-red-300) { color: var(--color-red-300); }
+html.light .dark-scope :where(.text-sky-300) { color: var(--color-sky-300); }
+/* Text shadows are for text over photos only. */
+html.light :is(.drop-shadow, .drop-shadow-lg):not(.dark-scope *) { filter: none; }

@@ -288,7 +288,7 @@ export default function SocietyExplorer({
   const stopNow = tourSteps[step]
 
   return (
-    <div ref={box} className={`relative overflow-hidden bg-black ${className}`}>
+    <div ref={box} className={`dark-scope relative overflow-hidden bg-black ${className}`}>
       {views && society && layers.map((l) => (
         <div key={l.key} className="absolute inset-0 transition-opacity ease-in-out"
           style={{ opacity: l.on ? 1 : 0, transitionDuration: '700ms', pointerEvents: l.key === activeKey.current ? 'auto' : 'none' }}>

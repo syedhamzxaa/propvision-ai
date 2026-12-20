@@ -19,7 +19,7 @@ type Phase = 'loading' | 'intro' | 'playing' | 'paused' | 'error'
 
 function LoadingScreen({ text }: { text: string }) {
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-ink text-zinc-300">
+    <div className="dark-scope fixed inset-0 z-[60] grid place-items-center bg-ink text-zinc-300">
       <div className="flex flex-col items-center gap-4">
         <span className="h-10 w-10 animate-spin rounded-full border-2 border-zinc-700 border-t-gold" />
         {text}
@@ -155,7 +155,7 @@ function TourView({ id, config, property }: { id: string; config: TourConfig; pr
   const btn = 'inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/55 px-3.5 py-2 text-sm text-white backdrop-blur transition hover:bg-black/75'
 
   return (
-    <div ref={container} className="fixed inset-0 z-[60] bg-ink select-none">
+    <div ref={container} className="dark-scope fixed inset-0 z-[60] bg-ink select-none">
       {mode === 'photo' && config.photoTour ? (
         <PhotoTour tour={config.photoTour} active={phase === 'playing'} onNode={setPano} onLoaded={onPhotoLoaded} onError={onError} />
       ) : (

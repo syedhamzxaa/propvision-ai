@@ -81,7 +81,7 @@ function HeroText() {
         <Link to="/society" className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
           Explore the society <ArrowRight size={16} />
         </Link>
-        <Link to="/listings" className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
+        <Link to="/listings" className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink/40 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
           Browse homes
         </Link>
       </motion.div>
@@ -179,7 +179,7 @@ export default function Home() {
             <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
               {featured.map((b, i) => (
                 <motion.div key={b.id} {...fade} transition={{ duration: 0.6, delay: (i % 3) * 0.08 }} className="w-[80vw] max-w-sm shrink-0 snap-start sm:w-auto sm:max-w-none">
-                  <Link to={`/society/${b.id}`} className="group relative block overflow-hidden rounded-2xl border border-white/5 transition duration-500 hover:border-gold/40 hover:shadow-[0_30px_80px_-30px_rgba(217,178,111,0.35)]">
+                  <Link to={`/society/${b.id}`} className="dark-scope group relative block overflow-hidden rounded-2xl border border-white/5 transition duration-500 hover:border-gold/40 hover:shadow-[0_30px_80px_-30px_rgba(217,178,111,0.35)]">
                     <img {...imgSet(b.image)} alt={`${b.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover transition duration-[1.6s] ease-out group-hover:scale-[1.06]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-6">
@@ -199,7 +199,7 @@ export default function Home() {
       </section>
 
       {/* INTERIORS FILM STRIP */}
-      <section className="overflow-hidden border-y border-white/5 bg-black py-14">
+      <section className="overflow-hidden border-y border-white/5 bg-panel py-14">
         <div className="mx-auto mb-8 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">Inside Margalla Crest</p>
@@ -209,7 +209,7 @@ export default function Home() {
         </div>
         <div className="animate-marquee flex w-max gap-4 hover:[animation-play-state:paused]">
           {[...STRIP, ...STRIP].map((r, i) => (
-            <Link key={i} to="/society/crest" className="group relative h-48 w-[20rem] shrink-0 overflow-hidden rounded-xl sm:h-72 sm:w-[34rem]">
+            <Link key={i} to="/society/crest" className="dark-scope group relative h-48 w-[20rem] shrink-0 overflow-hidden rounded-xl sm:h-72 sm:w-[34rem]">
               <img {...imgSet(r.src, '(min-width: 640px) 34rem, 20rem')} alt={`${r.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
               <span className="font-display absolute bottom-3 left-4 text-xl text-white">{r.name}</span>
@@ -221,7 +221,7 @@ export default function Home() {
 
       {/* 3D TOUR INTRO */}
       <section id="tours" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-5 sm:py-16">
-        <motion.div {...fade} className="grid items-center gap-10 overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-panel to-black p-8 md:grid-cols-2 md:p-14">
+        <motion.div {...fade} className="grid items-center gap-10 overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-panel to-ink p-8 md:grid-cols-2 md:p-14">
           <div>
             <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Virtual tours</p>
             <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">Walk through a home from your phone</h2>

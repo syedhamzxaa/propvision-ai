@@ -73,7 +73,7 @@ export default function BuildingViewer({ property, children }: { property: Prope
   const featured = hotspots.find((h) => h.featured)
 
   return (
-    <section className="relative isolate h-[calc(100svh-4rem)] min-h-[620px] overflow-hidden bg-black">
+    <section className="dark-scope relative isolate h-[calc(100svh-4rem)] min-h-[620px] overflow-hidden bg-black">
       {/* ambient backdrop */}
       <img src={backdrop(image) ?? image} alt="" aria-hidden className={`absolute inset-0 -z-10 h-full w-full object-cover ${backdrop(image) ? 'opacity-70' : 'opacity-25 blur-xl'}`} />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_30%,#000_85%)]" />

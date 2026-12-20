@@ -53,7 +53,7 @@ export default function SocietyPage() {
 
   return (
     <>
-      <div className="relative flex flex-col bg-black md:-mt-16 md:h-[100svh] md:min-h-[620px] md:flex-row">
+      <div className="relative flex flex-col bg-ink md:-mt-16 md:h-[100svh] md:min-h-[620px] md:flex-row">
       <SocietyExplorer hovered={hovered} setHovered={setHovered} onData={setSociety} className="aspect-[16/10] w-full md:aspect-auto md:h-full md:min-w-0 md:flex-1">
         <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-b from-black/70 via-transparent to-black/80 md:block" />
         <div className="pointer-events-none absolute inset-x-0 top-20 hidden px-5 sm:px-8 md:block">
@@ -112,7 +112,7 @@ export default function SocietyPage() {
           initial={false}
           animate={{ width: panelOpen ? 300 : 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 hidden h-full shrink-0 overflow-hidden border-l border-white/10 bg-[#0b0c10]/95 backdrop-blur-xl lg:block"
+          className="relative z-20 hidden h-full shrink-0 overflow-hidden border-l border-white/10 bg-panel/95 backdrop-blur-xl lg:block"
         >
           <div className="flex h-full w-[300px] flex-col pt-16">
             <div className="flex items-start justify-between px-5 pt-4 pb-3">
@@ -193,7 +193,7 @@ export default function SocietyPage() {
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.6 }}
               onDragEnd={(_, info) => info.offset.y > 90 && setSheet(false)}
-              className="absolute inset-x-0 bottom-0 flex max-h-[78svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#0b0c10]"
+              className="absolute inset-x-0 bottom-0 flex max-h-[78svh] flex-col rounded-t-3xl border-t border-white/10 bg-panel"
             >
               <span className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-white/20" />
               <div className="flex items-center justify-between px-5 pt-3 pb-2">
