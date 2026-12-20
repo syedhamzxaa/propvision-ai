@@ -8,7 +8,7 @@
     "api/index.py": {
       "maxDuration": 300,
       "includeFiles": "{backend/app/**,backend/data/**,frontend/public/generated/interiors/**/*.jpg}",
-      "excludeFiles": "{frontend/src/**,frontend/node_modules/**,frontend/dist/**,frontend/public/walkthroughs/**,frontend/public/tours/**,frontend/public/generated/society/**,frontend/public/generated/buildings/**,frontend/public/generated/hotspots/**,frontend/public/generated/*.jpg,frontend/public/generated/interiors/**/*.png,docs/**,deploy/**,exports/**,backend/.venv/**,**/*.webm,**/*.mp4}"
+      "excludeFiles": "{frontend/src/**,frontend/node_modules/**,frontend/public/walkthroughs/**,frontend/public/tours/**,frontend/public/generated/society/**,frontend/public/generated/buildings/**,docs/**,deploy/**,**/*.png,**/*.webm}"
     }
   },
   "rewrites": [
