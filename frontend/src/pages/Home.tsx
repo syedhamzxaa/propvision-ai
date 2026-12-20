@@ -45,6 +45,51 @@ const PROBLEMS = [
   { title: 'Questions nobody answers', text: 'Price per sqft, facilities, what is nearby: buyers wait days for simple answers.' },
 ]
 
+function HeroText() {
+  return (
+    <>
+      <motion.p
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="text-[11px] font-semibold tracking-[0.4em] text-gold uppercase"
+      >
+        Noor Vista Enclave · near Faisal Mosque, Islamabad
+      </motion.p>
+      <motion.h1
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+        className="font-display mt-4 max-w-3xl text-5xl leading-[0.95] text-white drop-shadow-lg sm:text-7xl"
+      >
+        Step inside <span className="italic text-gold">before</span> you visit.
+      </motion.h1>
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5, duration: 0.8 }}
+        className="mt-5 max-w-xl text-base text-zinc-200 drop-shadow sm:text-lg"
+      >
+        Pick a building in the society, choose a floor and walk into the home.
+      </motion.p>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7, duration: 0.8 }}
+        className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3"
+      >
+        <Link to="/society" className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
+          Explore the society <ArrowRight size={16} />
+        </Link>
+        <Link to="/listings" className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
+          Browse homes
+        </Link>
+      </motion.div>
+      <p className="mt-6 text-[11px] text-zinc-400">Fictional sample society · {AI_LABEL}</p>
+    </>
+  )
+}
+
 export default function Home() {
   useEffect(() => { document.title = 'PropVision AI — Step inside before you visit' }, [])
   const [hovered, setHovered] = useState<string | null>(null)
@@ -54,48 +99,12 @@ export default function Home() {
   return (
     <>
       {/* HERO: the interactive society */}
-      <SocietyExplorer hovered={hovered} setHovered={setHovered} allowWheel={false} idleSway autoCycle orbit showViews={false} className="-mt-16 h-[100svh] min-h-[640px]">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/10 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-7xl px-5 pb-16 sm:pb-36">
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-[11px] font-semibold tracking-[0.4em] text-gold uppercase"
-          >
-            Noor Vista Enclave · near Faisal Mosque, Islamabad
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display mt-4 max-w-3xl text-5xl leading-[0.95] text-white drop-shadow-lg sm:text-7xl"
-          >
-            Step inside <span className="italic text-gold">before</span> you visit.
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-            className="mt-5 max-w-xl text-base text-zinc-200 drop-shadow sm:text-lg"
-          >
-            Pick a building in the society, choose a floor and walk into the home.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.8 }}
-            className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3"
-          >
-            <Link to="/society" className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e6c487]">
-              Explore the society <ArrowRight size={16} />
-            </Link>
-            <Link to="/listings" className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-gold">
-              Browse homes
-            </Link>
-          </motion.div>
-          <p className="mt-6 text-[11px] text-zinc-400">Fictional sample society · {AI_LABEL}</p>
+      <SocietyExplorer hovered={hovered} setHovered={setHovered} allowWheel={false} idleSway autoCycle orbit showViews={false} className="aspect-[16/10] w-full sm:-mt-16 sm:aspect-auto sm:h-[100svh] sm:min-h-[640px]">
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-ink via-transparent to-black/50 sm:block" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-black/70 via-black/10 to-transparent sm:block" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-ink to-transparent sm:hidden" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto hidden w-full max-w-7xl px-5 pb-36 sm:block">
+          <HeroText />
         </div>
         {/* search, kept inside the first screen on tablets and desktops */}
         <div className="pointer-events-auto absolute inset-x-0 bottom-5 z-20 mx-auto hidden max-w-7xl px-5 sm:block">
@@ -103,8 +112,13 @@ export default function Home() {
         </div>
       </SocietyExplorer>
 
+      {/* On phones the whole aerial view fits the screen width; the headline sits below it. */}
+      <section className="mx-auto max-w-7xl px-5 pt-5 sm:hidden">
+        <HeroText />
+      </section>
+
       {/* SEARCH */}
-      <section className="relative z-10 mx-auto mt-4 max-w-7xl px-5 sm:hidden">
+      <section className="relative z-10 mx-auto mt-6 max-w-7xl px-5 sm:hidden">
         <SearchBar />
       </section>
 
