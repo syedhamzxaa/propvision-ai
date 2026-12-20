@@ -4,7 +4,7 @@
 Buyers explore every building and home in 3D, walk inside, and talk to an AI agent that plans its own
 steps, calls real tools on the society's data, does the maths, and books viewings, showing every step it took.
 
-**Live demo:** https://propvision-ai-rho.vercel.app · **Demo video:** _coming soon_ · **Slides:** [docs/PropVision-AI-pitch.pdf](docs/PropVision-AI-pitch.pdf)
+**Live demo:** https://propvision-ai-rho.vercel.app · **Slides:** [docs/PropVision-AI-pitch.pdf](docs/PropVision-AI-pitch.pdf)
 
 > All 152 homes, prices and the society itself are **fictional sample data** for a hackathon demo.
 > Money figures are illustrations, not financial advice. Asset sources: [ASSET_CREDITS.md](ASSET_CREDITS.md).
@@ -56,16 +56,11 @@ npm run dev -- --port 5173
 ```
 Open http://localhost:5173 and go to **AI Agent**.
 
-## Deploy (free, no card)
+## Deployment
 
-**One Vercel project runs everything** on the free Hobby plan: the website as static files and the FastAPI backend
-as a Python function on the same address ([`vercel.json`](vercel.json), [`api/index.py`](api/index.py)).
-1. vercel.com → sign up with GitHub → choose **Hobby**.
-2. Add New → Project → import this repo. Leave Root Directory as the repository root; the settings come from `vercel.json`.
-3. Environment Variables: `GEMINI_API_KEY` and `GROQ_API_KEY`. Deploy.
-4. Every `git push` redeploys.
-
-Keys live only in Vercel's settings and your local `backend/.env`; `.env.example` lists the names.
+The live demo runs as one Vercel project: the website as static files and the FastAPI backend as a Python
+function on the same address ([`vercel.json`](vercel.json), [`api/index.py`](api/index.py)). API keys are set as
+environment variables on the host and never committed; [`.env.example`](.env.example) lists their names.
 
 ## How it is built
 - **Frontend:** React + TypeScript + Vite, Tailwind, framer-motion, three.js (react-three-fiber) for the society
@@ -78,4 +73,6 @@ Keys live only in Vercel's settings and your local `backend/.env`; `.env.example
 - **Main endpoints:** `POST /api/agent` (streaming agent), `GET /api/agent/tools`, `POST /api/agent/visits/{id}/confirm`,
   `POST /api/tools/estimate/society`, `POST /api/tools/design`, `POST /api/tools/recommend`, `POST /api/properties/{id}/ask`.
 
-A 2–3 minute demo script is in [DEMO.md](DEMO.md).
+## Team
+
+**Syed Hamza** (team leader) · **Zahish Raza** · **Dr. Zeelaf Shahid** · **Bibi Amna** · **Sohaib Ismail** · **Shiza Naveed**
