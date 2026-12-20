@@ -153,3 +153,74 @@ export function TourRecorder({ plan, unit, shots, level, onLevel, onStatus }: {
   })
   return null
 }
+
+/**
+ * One continuous walk-through film: every shot in order, recorded into a single WebM with a short fade between
+ * rooms (the exposure dips to black). Recording pauses while the next room loads, so there are no stutters.
+ */
+export function FilmRecorder({ plan, unit, shots, level, onLevel, onStatus }: {
+  plan: Plan; unit: string; shots: Shot[]; level: Level; onLevel: (i: number) => void; onStatus: (s: string) => void
+}) {
+  const { camera, gl } = useThree()
+  const st = useRef({ i: 0, phase: 'settle' as 'settle' | 'move' | 'busy' | 'done', t: 0 })
+  const rec = useRef<{ r: MediaRecorder; chunks: Blob[] } | null>(null)
+  const levelRef = useRef(level.index)
+  levelRef.current = level.index
+  const place = (p: Pose) => {
+    camera.position.set(p.x, plan.levels[levelRef.current].z + EYE, p.z)
+    camera.rotation.set(0, 0, 0)
+    camera.rotateY(p.yaw)
+    camera.rotateX(p.pitch)
+  }
+  useFrame((_, dt) => {
+    const s = st.current
+    const shot = shots[s.i]
+    if (s.phase === 'busy' || s.phase === 'done' || !shot) return
+    ;(camera as THREE.PerspectiveCamera).fov = 65
+    camera.updateProjectionMatrix()
+    const secs = shot.secs + 1
+    if (s.phase === 'settle') {
+      gl.toneMappingExposure = 0
+      if (levelRef.current !== shot.level) { onLevel(shot.level); return }
+      place(shot.from)
+      s.t += dt
+      if (s.t > 0.8) {
+        if (!rec.current) {
+          const chunks: Blob[] = []
+          const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm'
+          const r = new MediaRecorder(gl.domElement.captureStream(30), { mimeType: mime, videoBitsPerSecond: 3_500_000 })
+          r.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+          r.start(1000)
+          rec.current = { r, chunks }
+        } else rec.current.r.resume()
+        onStatus(`Filming ${s.i + 1}/${shots.length}: ${shot.label}`)
+        s.t = 0
+        s.phase = 'move'
+      }
+      return
+    }
+    s.t += Math.min(dt, 0.1)
+    const k = ease(Math.min(1, s.t / secs))
+    const a = shot.from, b = shot.to
+    place({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, yaw: a.yaw + (b.yaw - a.yaw) * k, pitch: a.pitch + (b.pitch - a.pitch) * k })
+    const fade = Math.min(1, s.t / 0.5, (secs - s.t) / 0.5)
+    gl.toneMappingExposure = 1.05 * Math.max(0, fade)
+    if (s.t >= secs) {
+      gl.toneMappingExposure = 0
+      s.i += 1
+      s.t = 0
+      if (s.i < shots.length) { rec.current!.r.pause(); s.phase = 'settle'; return }
+      s.phase = 'busy'
+      const cur = rec.current!
+      cur.r.onstop = async () => {
+        try {
+          await post('upload', { unit, name: 'walkthrough', data: await toDataUrl(new Blob(cur.chunks, { type: 'video/webm' })) })
+          s.phase = 'done'
+          onStatus('Done: walkthrough.webm saved')
+        } catch (e) { onStatus(`Upload failed: ${(e as Error).message}`); s.phase = 'done' }
+      }
+      cur.r.stop()
+    }
+  })
+  return null
+}

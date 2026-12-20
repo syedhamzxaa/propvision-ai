@@ -182,6 +182,9 @@ export default function SocietyUnit() {
   )
 }
 
+/** Homes with a filmed walk-through in public/walkthroughs/ (recorded with /home3d/<id>?record=video). */
+const WALK_VIDEOS = ['nv-terracotta-v1', 'nv-crest-5A']
+
 /** Measured floor plan of this home, with the way into the 3D walk-through built from it. */
 function PlanSection({ unitId }: { unitId: string }) {
   const { data: plan } = useAsync(() => fetchPlan(unitId), [unitId])
@@ -205,6 +208,12 @@ function PlanSection({ unitId }: { unitId: string }) {
             <button key={l.index} onClick={() => setLi(l.index)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${li === l.index ? 'bg-white text-ink' : 'border border-line text-zinc-300'}`}>{l.name}</button>
           ))}
         </div>
+      )}
+      {WALK_VIDEOS.includes(unitId) && (
+        <figure className="mt-5 overflow-hidden rounded-2xl border border-line bg-black">
+          <video src={`/walkthroughs/${unitId}.webm`} controls muted playsInline preload="metadata" className="aspect-video w-full" />
+          <figcaption className="px-4 py-2 text-xs text-zinc-400">Video walk-through filmed from the 3D model of this floor plan · room by room, to scale</figcaption>
+        </figure>
       )}
       <Link to={`/home3d/${unitId}`} className="mt-4 block overflow-hidden rounded-2xl border border-line bg-[#f6f4ef] p-3 transition hover:border-gold/50 sm:p-5">
         <FloorPlan plan={plan} level={level} />

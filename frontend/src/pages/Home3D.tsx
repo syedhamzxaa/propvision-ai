@@ -12,7 +12,7 @@ import { useAsync } from '../lib/useAsync'
 import { useTitle } from '../lib/useTitle'
 import { LevelModel } from '../home3d/Building'
 import { Surroundings } from '../home3d/Outdoor'
-import { TourRecorder, tourShots, type Shot } from '../home3d/Tour'
+import { FilmRecorder, TourRecorder, tourShots, type Shot } from '../home3d/Tour'
 
 type Mode = 'walk' | 'dollhouse' | 'plan'
 type Pose = { x: number; z: number; yaw: number; pitch: number }
@@ -67,7 +67,7 @@ export default function Home3D() {
           gl={{ antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}>
           <Suspense fallback={null}>
             <Scene plan={plan} level={level} mode="walk" pose={pose} move={move} onRoom={setRoom}
-              tour={{ unit: unitId, shots, onLevel: setLi, onStatus: setTourStatus }} />
+              tour={{ unit: unitId, shots, onLevel: setLi, onStatus: setTourStatus, film: params.get('record') === 'video' }} />
           </Suspense>
         </Canvas>
       </div>
@@ -178,7 +178,7 @@ export default function Home3D() {
 
 /* ------------------------------------------------------------------ scene */
 function Scene({ plan, level, mode, pose, move, onRoom, tour }: {
-  tour?: { unit: string; shots: Shot[]; onLevel: (i: number) => void; onStatus: (s: string) => void }
+  tour?: { unit: string; shots: Shot[]; onLevel: (i: number) => void; onStatus: (s: string) => void; film?: boolean }
   plan: Plan; level: Level; mode: Mode; pose: React.MutableRefObject<Pose>; move: React.MutableRefObject<{ f: number; s: number }>; onRoom: (r: Room | null) => void
 }) {
   const others = plan.levels.filter((l) => l.index < level.index)
@@ -187,7 +187,7 @@ function Scene({ plan, level, mode, pose, move, onRoom, tour }: {
       <Surroundings plan={plan} apartment={plan.levels.length === 1} />
       {others.map((l) => <LevelModel key={l.index} plan={plan} level={l} showCeiling lights={false} />)}
       <LevelModel plan={plan} level={level} showCeiling={mode === 'walk'} />
-      {tour ? <TourRecorder plan={plan} level={level} {...tour} /> : mode === 'walk' ? <Walker level={level} pose={pose} move={move} onRoom={onRoom} /> : <Dollhouse plan={plan} level={level} />}
+      {tour ? (tour.film ? <FilmRecorder plan={plan} level={level} {...tour} /> : <TourRecorder plan={plan} level={level} {...tour} />) : mode === 'walk' ? <Walker level={level} pose={pose} move={move} onRoom={onRoom} /> : <Dollhouse plan={plan} level={level} />}
     </>
   )
 }
