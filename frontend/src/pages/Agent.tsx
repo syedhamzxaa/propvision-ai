@@ -615,7 +615,7 @@ function VisitCard({ v }: { v: any }) {
   const confirmed = status.startsWith('confirmed')
   async function confirm() {
     setBusy(true); setErr(null)
-    try { setStatus((await confirmVisit(v.id)).status) } catch (e) { setErr((e as Error).message) } finally { setBusy(false) }
+    try { setStatus((await confirmVisit(v.id, v.unit?.id ?? '', v.slot ?? '')).status) } catch (e) { setErr((e as Error).message) } finally { setBusy(false) }
   }
   return (
     <div className={`rounded-xl border p-4 ${confirmed ? 'border-emerald-400/40 bg-emerald-400/5' : 'border-gold/40 bg-gold/5'}`}>

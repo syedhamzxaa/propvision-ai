@@ -1217,8 +1217,12 @@ def run(message: str, history: list[dict] | None = None, session_id: str = "") -
 AI_NAMES = {"gemini": "Gemini", "groq": "Groq", "claude": "Claude"}
 
 
-def confirm_visit(vid: str) -> dict | None:
+def confirm_visit(vid: str, unit_id: str = "", slot: str = "") -> dict | None:
     v = VISITS.get(vid)
+    if not v and unit_id in society.UNIT_INDEX and slot:
+        # Serverless hosts may answer on a fresh instance: rebuild the draft from what the card showed.
+        v = VISITS[vid] = {"id": vid, "unit": card(society.UNIT_INDEX[unit_id]), "slot": slot[:16], "name": "", "notes": "",
+                           "status": "awaiting_user_confirmation"}
     if v:
         v["status"] = "confirmed (demo)"
     return v

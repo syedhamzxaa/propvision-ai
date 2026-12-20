@@ -58,16 +58,15 @@ Open http://localhost:5173 and go to **AI Agent**.
 
 ## Deploy (free, no card)
 
-**One Hugging Face Space runs everything** (the built website and the AI backend on one address):
-1. huggingface.co → New Space → SDK **Docker** → Blank → CPU basic (free).
-2. Settings → Variables and secrets: add `GEMINI_API_KEY` and `GROQ_API_KEY` as secrets.
-3. Upload the two files from [`deploy/huggingface/`](deploy/huggingface/) (`Dockerfile`, `README.md`). The Space clones
-   this repo, builds the site, and serves it from FastAPI at `https://<user>-<space>.hf.space`.
-4. After pushing new code, use **Settings → Factory rebuild** to update the Space.
+**One Vercel project runs everything** on the free Hobby plan: the website as static files and the FastAPI backend
+as a Python function on the same address ([`vercel.json`](vercel.json), [`api/index.py`](api/index.py)).
+1. vercel.com → sign up with GitHub → choose **Hobby**.
+2. Add New → Project → import this repo. Leave Root Directory as the repository root; the settings come from `vercel.json`.
+3. Environment Variables: `GEMINI_API_KEY` and `GROQ_API_KEY`. Deploy.
+4. Every `git push` redeploys.
 
-Alternatives: the site alone on Vercel ([`frontend/vercel.json`](frontend/vercel.json), set `VITE_API_URL`), and the
-API on Render ([`render.yaml`](render.yaml)). Keys live only in the hosts' settings and in your local `backend/.env`;
-`.env.example` lists the names.
+Alternatives: a Docker host such as a Hugging Face Space ([`deploy/huggingface/`](deploy/huggingface/)) or Render
+([`render.yaml`](render.yaml)). Keys live only in the host's settings and your local `backend/.env`; `.env.example` lists the names.
 
 ## How it is built
 - **Frontend:** React + TypeScript + Vite, Tailwind, framer-motion, three.js (react-three-fiber) for the society

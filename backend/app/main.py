@@ -28,7 +28,7 @@ app.add_middleware(
 )
 app.include_router(society.router)
 app.include_router(plans.router)
-if not os.getenv("SPACE_ID"):  # the video-kit export writes files; never on a public host (Hugging Face sets SPACE_ID)
+if not (os.getenv("SPACE_ID") or os.getenv("VERCEL")):  # the video-kit export writes files: never on a public host
     app.include_router(tour.router)
 
 @app.get("/api/health")
@@ -254,9 +254,14 @@ def agent_tools():
     return {"tools": agent.tool_catalog(), "mode": mode, "model": model, "chain": llm.chain()}
 
 
+class VisitConfirm(BaseModel):
+    unit_id: str = Field("", max_length=40)
+    slot: str = Field("", max_length=32)
+
+
 @app.post("/api/agent/visits/{vid}/confirm")
-def confirm_visit(vid: str):
-    v = agent.confirm_visit(vid)
+def confirm_visit(vid: str, body: VisitConfirm | None = None):
+    v = agent.confirm_visit(vid, body.unit_id if body else "", body.slot if body else "")
     if not v:
         raise HTTPException(404, "Visit draft not found")
     return v

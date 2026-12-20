@@ -75,8 +75,10 @@ export async function agentTools(): Promise<{ tools: ToolInfo[]; mode: 'claude' 
   return r.json()
 }
 
-export async function confirmVisit(id: string): Promise<{ status: string; slot: string }> {
-  const r = await fetch(`${API_BASE}/api/agent/visits/${encodeURIComponent(id)}/confirm`, { method: 'POST' })
+export async function confirmVisit(id: string, unitId = '', slot = ''): Promise<{ status: string; slot: string }> {
+  const r = await fetch(`${API_BASE}/api/agent/visits/${encodeURIComponent(id)}/confirm`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ unit_id: unitId, slot }),
+  })
   if (!r.ok) throw new Error('Could not confirm (the server may have restarted). Ask the agent again.')
   return r.json()
 }
