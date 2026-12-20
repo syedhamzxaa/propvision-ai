@@ -17,3 +17,6 @@ exports/
 # Local-only files
 frontend/public/images/
 backend/New Text Document.txt
+
+.vercel
+.env*
