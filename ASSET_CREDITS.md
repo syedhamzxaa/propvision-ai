@@ -1,56 +1,11 @@
 # Asset credits
 
-PropVision AI is a hackathon demo set in **Noor Vista Enclave, a fictional sample society**. All homes are **sample listings**. The 360° photos below are real
-photographs of real interiors elsewhere. They are **not** photos of any listed property and are used only
-to demonstrate the virtual tour.
-
-## 360° tour panoramas (`frontend/public/tours/p1/`)
-
-All from [Poly Haven](https://polyhaven.com), licensed **CC0 1.0** (public domain, no attribution required;
-credited anyway). We use Poly Haven's tonemapped JPG versions, resized to 4096×2048 for the web.
-
-| File | Room in the tour | Original asset | Author |
-|---|---|---|---|
-| `cayley_interior.jpg` | Living & Dining | [Cayley Interior](https://polyhaven.com/a/cayley_interior) | Greg Zaal |
-| `lythwood_lounge.jpg` | Family Lounge | [Lythwood Lounge](https://polyhaven.com/a/lythwood_lounge) | Greg Zaal |
-| `kiara_interior.jpg` | Kitchen & Breakfast Nook | [Kiara Interior](https://polyhaven.com/a/kiara_interior) | Greg Zaal |
-| `relax_inn_seaview_suite.jpg` | Master Bedroom | [Relax Inn Seaview Suite](https://polyhaven.com/a/relax_inn_seaview_suite) | Dario Barresi (photography), Jenelle van Heerden (processing) |
-| `en_suite.jpg` | Ensuite Bathroom | [En Suite](https://polyhaven.com/a/en_suite) | Greg Zaal |
-| `hotel_room.jpg` | Second Bedroom | [Hotel Room](https://polyhaven.com/a/hotel_room) | Greg Zaal |
-
-Licence: https://creativecommons.org/publicdomain/zero/1.0/
-
-## 360° tour panoramas for the other tours (`frontend/public/tours/p2` … `p8`)
-
-Also from Poly Haven, **CC0 1.0**, tonemapped JPGs resized to 4096×2048. The folder names are tour ids, not listings:
-the old standalone listings outside Noor Vista were removed, and each tour now serves the society units whose interior
-set maps to it (`TOUR_FOR_INTERIOR` in `backend/app/society.py`). The room column keeps the original room names.
-These are real photos of interiors elsewhere and the tour says so; they do not show the owner's interiors.
-
-| File | Listing — room | Original asset | Author |
-|---|---|---|---|
-| `p2/anniversary_lounge.jpg` | Tour p2 — Lounge | [Anniversary Lounge](https://polyhaven.com/a/anniversary_lounge) | Greg Zaal |
-| `p2/blinds.jpg` | Tour p2 — Kitchen | [Blinds](https://polyhaven.com/a/blinds) | Greg Zaal |
-| `p2/cabin.jpg` | Tour p2 — Bedroom | [Cabin](https://polyhaven.com/a/cabin) | Greg Zaal |
-| `p2/bathroom.jpg` | Tour p2 — Bathroom | [Bathroom](https://polyhaven.com/a/bathroom) | Greg Zaal |
-| `p3/wooden_lounge.jpg` | Tour p3 — Family Lounge | [Wooden Lounge](https://polyhaven.com/a/wooden_lounge) | Greg Zaal |
-| `p3/glasshouse_interior.jpg` | Tour p3 — Master Bedroom & Dining | [Glasshouse Interior](https://polyhaven.com/a/glasshouse_interior) | Dario Barresi |
-| `p3/modern_bathroom.jpg` | Tour p3 — Master Bathroom | [Modern Bathroom](https://polyhaven.com/a/modern_bathroom) | Adrian Kubasa |
-| `p4/combination_room.jpg` | Tour p4 — Drawing Room | [Combination Room](https://polyhaven.com/a/combination_room) | Sergej Majboroda |
-| `p4/reading_room.jpg` | Tour p4 — Family Lounge | [Reading Room](https://polyhaven.com/a/reading_room) | Greg Zaal |
-| `p4/lythwood_room.jpg` | Tour p4 — Bedroom Suite | [Lythwood Room](https://polyhaven.com/a/lythwood_room) | Greg Zaal |
-| `p5/photo_studio_loft_hall.jpg` | Tour p5 — Living Room | [Photo Studio Loft Hall](https://polyhaven.com/a/photo_studio_loft_hall) | Sergej Majboroda |
-| `p5/small_empty_house.jpg` | Tour p5 — Entrance Hall & Kitchen | [Small Empty House](https://polyhaven.com/a/small_empty_house) | Greg Zaal |
-| `p5/fireplace.jpg` | Tour p5 — Family Den | [Fireplace](https://polyhaven.com/a/fireplace) | Greg Zaal |
-| `p6/lebombo.jpg` | Tour p6 — Studio Room | [Lebombo](https://polyhaven.com/a/lebombo) | Greg Zaal |
-| `p7/brown_photostudio_04.jpg` | Tour p7 — Open-plan Living & Kitchen | [Brown Photostudio 04](https://polyhaven.com/a/brown_photostudio_04) | Sergej Majboroda |
-| `p8/photo_studio_london_hall.jpg` | Tour p8 — Living Room | [Photo Studio London Hall](https://polyhaven.com/a/photo_studio_london_hall) | Sergej Majboroda |
-| `p8/veranda.jpg` | Tour p8 — Veranda | [Veranda](https://polyhaven.com/a/veranda) | Greg Zaal |
-| `p8/lapa.jpg` | Tour p8 — Garden Gazebo | [Lapa](https://polyhaven.com/a/lapa) | Greg Zaal |
+PropVision AI is a hackathon demo set in **Noor Vista Enclave, a fictional sample society**. All homes are **sample listings**;
+no picture shows a real property.
 
 ## Software
 
-Three.js, React Three Fiber, drei (MIT); Spark (MIT); React, Vite, Tailwind CSS (MIT); FastAPI (MIT).
+Three.js, React Three Fiber, drei (MIT); React, Vite, Tailwind CSS, framer-motion, lucide-react (MIT/ISC); FastAPI (MIT).
 
 ## AI-generated visualisations (`frontend/public/generated/`)
 
@@ -61,8 +16,6 @@ the JPGs here were cropped from them (quality 82, small tiles upscaled to at lea
 
 | Files | Source image | What it shows |
 |---|---|---|
-| `b1.jpg`, `b5.jpg`, `b6.jpg` | 4×2 grid of building elevations | Building front for the featured listings p1, p5, p6 (the others were removed with their listings) |
-| `p1-tower.jpg`, `p1-living-hills.jpg` | Margalla Crest collage and a single room image | p1 hero and the home page tour card |
 | `interiors/<set>/{living,kitchen,bedroom,bath,lounge}.jpg` — sets `hills, city, garden, lavender` | Single full-size room images | Interiors of Faisal Courtyard, Garden Villas West and Orchid Square (sets `arches, pine, blush, navy` were retired) |
 | `interiors/{crest,pinewood,hillview,manor,terracotta,garden-east}/<room>.jpg` | Owner's `closeups/interiors/<building>/` folders (40 images), each matched to its building and room | Per-building interiors, with each building's own rooms (`BUILDING_INTERIORS` in `src/lib/visuals.ts`). Only the owner's images are used for these six buildings. Images under 2000 px were Real-ESRGAN 4× upscaled and saved at 2688 px only where the black-area check passed; the rest are the 1344 px originals |
 
@@ -70,17 +23,16 @@ the JPGs here were cropped from them (quality 82, small tiles upscaled to at lea
 
 | Files | Source | What it shows |
 |---|---|---|
-| `aerial.jpg`, `aerial-hd.jpg` | Owner's aerial society image (`aerial-hd` = 2× LANCZOS upscale + light sharpen) | Main view of the interactive society |
-| `view-gate.jpg`, `view-east.jpg`, `view-north.jpg`, `view-top.jpg` (+ `-hd`) | "building and sector" folder: main gate, east, north and overhead angles | Extra angles in the society viewer (crossfade) |
+| `aerial.jpg` (+ `.webp`, `-1600.webp`) | Owner's aerial society image | Main view of the interactive society |
+| `view-gate.jpg`, `view-east.jpg`, `view-north.jpg`, `view-top.jpg` (+ `.webp`, `-1600.webp`) | "building and sector" folder: main gate, east, north and overhead angles | Extra angles in the society viewer (crossfade) |
 | `aerial-depth.png`, `view-*-depth.png` | Generated by `frontend/scripts/society_depth.py` from the traced outlines (no ML model) | Depth for the 2.5D parallax |
 | `interiors/*/*-depth.png` | Generated offline by `frontend/scripts/interior_depth.py` with [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small) (Apache-2.0); the model is not shipped | Per-pixel depth for the WASD walk |
 | `buildings.json` | Hand-traced outlines, per view, in image percent | Hover/click areas of the 8 buildings |
 | `closeups/{crest,pinewood,hillview,courtyard,orchid,terracotta,manor,garden,garden-east}.jpg` + `closeups/hotspots/*.json` | Owner's "close ups" folder, each matched to its building in the aerial | Building front image on the building page, with traced floor/unit (or villa) hotspots |
-| `boulevard, hillside-block, pine-block, courtyard, white-block, classic-villa, spanish-villa, modern-villa, masterplan, glass-tower, villa-street, roundabout, entrance-gate, pool-villa, night-aerial, faisal-mosque`.jpg | 17 single society images | Building cards, the society page gallery and the "near Faisal Mosque" section |
+| `boulevard, courtyard, masterplan, villa-street, roundabout, entrance-gate, pool-villa, night-aerial, faisal-mosque`.jpg | Single society images | Building cards, the society page gallery and the "near Faisal Mosque" section |
 
 **Upscaling:** the aerial, the 4 extra angles and the 9 close-ups were upscaled 4× with Real-ESRGAN
-(realesrgan-ncnn-vulkan, model realesrgan-x4plus, BSD-3-Clause), then saved at 3840 px (`*-hd.jpg`, q90),
-2560 px (posters, q88) or 2688 px (close-ups, q90). Every upscale is checked for black rows before use (the GPU run can fail silently). The 1344 px originals and the full 4× PNGs stay outside the repo.
+(realesrgan-ncnn-vulkan, model realesrgan-x4plus, BSD-3-Clause), then saved at 2560 px (posters, q88; served to browsers as WebP) or 2688 px (close-ups, q90). Every upscale is checked for black rows before use (the GPU run can fail silently). The 1344 px originals and the full 4× PNGs stay outside the repo.
 
 Not used from "building and sector": the near-duplicate of the main aerial, the second copy of the north view and
 its darker variant, and the west road view (its buildings don't match the others' layout).

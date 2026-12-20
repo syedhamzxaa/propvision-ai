@@ -65,8 +65,7 @@ as a Python function on the same address ([`vercel.json`](vercel.json), [`api/in
 3. Environment Variables: `GEMINI_API_KEY` and `GROQ_API_KEY`. Deploy.
 4. Every `git push` redeploys.
 
-Alternatives: a Docker host such as a Hugging Face Space ([`deploy/huggingface/`](deploy/huggingface/)) or Render
-([`render.yaml`](render.yaml)). Keys live only in the host's settings and your local `backend/.env`; `.env.example` lists the names.
+Keys live only in Vercel's settings and your local `backend/.env`; `.env.example` lists the names.
 
 ## How it is built
 - **Frontend:** React + TypeScript + Vite, Tailwind, framer-motion, three.js (react-three-fiber) for the society

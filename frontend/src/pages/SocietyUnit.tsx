@@ -182,7 +182,7 @@ export default function SocietyUnit() {
   )
 }
 
-/** Home types (building-beds-sqft) with a filmed walk-through in public/walkthroughs/ (recorded with /home3d/<id>?record=video). */
+/** Home types (building-beds-sqft) with a filmed walk-through video in public/walkthroughs/ (filmed from the 3D model). */
 const WALK_VIDEOS = ['orchid-1-520', 'orchid-1-620', 'pinewood-1-700', 'hillview-1-780', 'orchid-2-900', 'hillview-2-1180', 'courtyard-2-1250',
   'pinewood-3-1600', 'courtyard-3-1700', 'crest-2-1300', 'crest-3-1850', 'garden-4-3400', 'garden-east-4-3400', 'terracotta-5-4200', 'manor-6-5200']
 

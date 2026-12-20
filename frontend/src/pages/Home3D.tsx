@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { ArrowLeft, Box, Footprints, LayoutGrid, Move, MousePointer2 } from 'lucide-react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import FloorPlan from '../components/FloorPlan'
 import { ErrorBox, Spinner } from '../components/ui'
 import { feet, fetchPlan, type Level, type Plan, type Room } from '../lib/plans'
@@ -12,7 +12,6 @@ import { useAsync } from '../lib/useAsync'
 import { useTitle } from '../lib/useTitle'
 import { LevelModel } from '../home3d/Building'
 import { Surroundings } from '../home3d/Outdoor'
-import { FilmRecorder, TourRecorder, tourShots, type Shot } from '../home3d/Tour'
 
 type Mode = 'walk' | 'dollhouse' | 'plan'
 type Pose = { x: number; z: number; yaw: number; pitch: number }
@@ -30,10 +29,6 @@ export default function Home3D() {
   const move = useRef({ f: 0, s: 0 })
   const [room, setRoom] = useState<Room | null>(null)
   const [started, setStarted] = useState(false)
-  const [params] = useSearchParams()
-  const recording = params.has('record')
-  const [tourStatus, setTourStatus] = useState('Starting…')
-  const shots = useMemo<Shot[]>(() => (plan && recording ? tourShots(plan) : []), [plan, recording])
 
   const level = plan?.levels[li]
   // start in the entrance hall, looking down the corridor
@@ -58,22 +53,6 @@ export default function Home3D() {
 
   if (error) return <div className="mx-auto max-w-3xl px-5 py-16"><ErrorBox message={error} /></div>
   if (!plan || !level) return <div className="grid h-[70vh] place-items-center"><Spinner /></div>
-
-  if (recording) return (
-    <div className="dark-scope min-h-dvh bg-[#0b0b0c] p-4 text-zinc-300">
-      <p className="mb-2 text-sm">Recording the AI tour kit for <b className="text-white">{title}</b>: {shots.length} shots, 1280 × 720. Keep this tab open and visible. <span className="text-gold">{tourStatus}</span></p>
-      <div style={{ width: 1280, height: 720 }} className="overflow-hidden rounded-lg border border-white/10">
-        <Canvas camera={{ fov: 65, near: 0.05, far: 200 }} dpr={1}
-          gl={{ antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}>
-          <Suspense fallback={null}>
-            <Scene plan={plan} level={level} mode="walk" pose={pose} move={move} onRoom={setRoom}
-              tour={{ unit: unitId, shots, onLevel: setLi, onStatus: setTourStatus, film: params.get('record') === 'video' }} />
-          </Suspense>
-        </Canvas>
-      </div>
-      <ol className="mt-3 grid grid-cols-2 gap-x-6 text-xs text-zinc-400 sm:grid-cols-3">{shots.map((s) => <li key={s.name}>{s.name} · {s.levelName}</li>)}</ol>
-    </div>
-  )
 
   const totalRooms = plan.levels.reduce((n, l) => n + l.rooms.filter((r) => r.type !== 'corridor').length, 0)
   const stairsHere = room?.type === 'stairs' && plan.levels.length > 1
@@ -104,9 +83,6 @@ export default function Home3D() {
           <p className="font-display text-xl text-white">{title}{unit && <span className="text-zinc-400"> · {unit.building.name}</span>}</p>
           <p className="text-xs text-zinc-400">{plan.bedrooms} bed · {plan.area_sqft.toLocaleString()} sqft · {totalRooms} rooms · {plan.width.toFixed(1)} × {plan.depth.toFixed(1)} m{plan.levels.length > 1 ? ' per floor' : ''}</p>
           {plan.style?.label && <p className="mt-1 hidden max-w-xs text-[11px] leading-snug text-gold/90 sm:block">Interior: {plan.style.label}</p>}
-          {['localhost', '127.0.0.1'].includes(window.location.hostname) && (
-            <a href="?record" className="mt-1 hidden text-[11px] text-zinc-500 underline hover:text-gold sm:inline-block">Record AI video kit (frames + prompts)</a>
-          )}
         </div>
         <div className="pointer-events-auto flex flex-col items-end gap-2">
           <div className="flex rounded-full border border-white/10 bg-black/60 p-1 backdrop-blur">
@@ -177,8 +153,7 @@ export default function Home3D() {
 }
 
 /* ------------------------------------------------------------------ scene */
-function Scene({ plan, level, mode, pose, move, onRoom, tour }: {
-  tour?: { unit: string; shots: Shot[]; onLevel: (i: number) => void; onStatus: (s: string) => void; film?: boolean }
+function Scene({ plan, level, mode, pose, move, onRoom }: {
   plan: Plan; level: Level; mode: Mode; pose: React.MutableRefObject<Pose>; move: React.MutableRefObject<{ f: number; s: number }>; onRoom: (r: Room | null) => void
 }) {
   const others = plan.levels.filter((l) => l.index < level.index)
@@ -187,7 +162,7 @@ function Scene({ plan, level, mode, pose, move, onRoom, tour }: {
       <Surroundings plan={plan} apartment={plan.levels.length === 1} />
       {others.map((l) => <LevelModel key={l.index} plan={plan} level={l} showCeiling lights={false} />)}
       <LevelModel plan={plan} level={level} showCeiling={mode === 'walk'} />
-      {tour ? (tour.film ? <FilmRecorder plan={plan} level={level} {...tour} /> : <TourRecorder plan={plan} level={level} {...tour} />) : mode === 'walk' ? <Walker level={level} pose={pose} move={move} onRoom={onRoom} /> : <Dollhouse plan={plan} level={level} />}
+      {mode === 'walk' ? <Walker level={level} pose={pose} move={move} onRoom={onRoom} /> : <Dollhouse plan={plan} level={level} />}
     </>
   )
 }

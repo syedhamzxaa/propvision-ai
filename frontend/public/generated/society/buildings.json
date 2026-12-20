@@ -4,7 +4,7 @@
   {
    "id": "aerial",
    "label": "Aerial",
-   "image": "/generated/society/aerial-hd.jpg",
+   "image": "/generated/society/aerial.jpg",
    "source": "/generated/society/aerial.jpg",
    "depth": "/generated/society/aerial-depth.png",
    "amp": 2.4,
@@ -633,7 +633,7 @@
   {
    "id": "gate",
    "label": "Main gate",
-   "image": "/generated/society/view-gate-hd.jpg",
+   "image": "/generated/society/view-gate.jpg",
    "source": "/generated/society/view-gate.jpg",
    "depth": "/generated/society/view-gate-depth.png",
    "amp": 3.0,
@@ -980,7 +980,7 @@
   {
    "id": "east",
    "label": "From the east",
-   "image": "/generated/society/view-east-hd.jpg",
+   "image": "/generated/society/view-east.jpg",
    "source": "/generated/society/view-east.jpg",
    "depth": "/generated/society/view-east-depth.png",
    "amp": 2.4,
@@ -1389,7 +1389,7 @@
   {
    "id": "north",
    "label": "From the north",
-   "image": "/generated/society/view-north-hd.jpg",
+   "image": "/generated/society/view-north.jpg",
    "source": "/generated/society/view-north.jpg",
    "depth": "/generated/society/view-north-depth.png",
    "amp": 2.4,
@@ -1806,7 +1806,7 @@
   {
    "id": "top",
    "label": "Overhead",
-   "image": "/generated/society/view-top-hd.jpg",
+   "image": "/generated/society/view-top.jpg",
    "source": "/generated/society/view-top.jpg",
    "depth": "/generated/society/view-top-depth.png",
    "amp": 1.6,
