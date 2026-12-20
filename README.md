@@ -4,7 +4,7 @@
 Buyers explore every building and home in 3D, walk inside, and talk to an AI agent that plans its own
 steps, calls real tools on the society's data, does the maths, and books viewings, showing every step it took.
 
-**Live demo:** _coming soon_ · **Demo video:** _coming soon_ · **Slides:** [docs/PropVision-AI-pitch.pdf](docs/PropVision-AI-pitch.pdf)
+**Live demo:** https://propvision-ai-rho.vercel.app · **Demo video:** _coming soon_ · **Slides:** [docs/PropVision-AI-pitch.pdf](docs/PropVision-AI-pitch.pdf)
 
 > All 152 homes, prices and the society itself are **fictional sample data** for a hackathon demo.
 > Money figures are illustrations, not financial advice. Asset sources: [ASSET_CREDITS.md](ASSET_CREDITS.md).
