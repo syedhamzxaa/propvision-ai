@@ -4,6 +4,8 @@
 Buyers explore every building and home in 3D, walk inside, and talk to an AI agent that plans its own
 steps, calls real tools on the society's data, does the maths, and books viewings, showing every step it took.
 
+**Live demo:** _coming soon_ · **Demo video:** _coming soon_ · **Slides:** [docs/PropVision-AI-pitch.pdf](docs/PropVision-AI-pitch.pdf)
+
 > All 152 homes, prices and the society itself are **fictional sample data** for a hackathon demo.
 > Money figures are illustrations, not financial advice. Asset sources: [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
@@ -18,7 +20,9 @@ steps, calls real tools on the society's data, does the maths, and books viewing
 | 3 | **AI interior designer** | `/tools/design` | Gemini vision looks at the actual room photo, says what it sees and what to keep, and plans changes to those items, with a palette and a PKR budget. |
 | 4 | **Smart search** | `/tools/recommend` | Describe what you want in English, Urdu or Roman Urdu; the AI turns it into filters and ranks homes with reasons and trade-offs. |
 | 5 | **Listing Q&A** | any home page | Ask questions about one home; answers come only from that listing's data. |
-| 6 | **3D society and interiors** | `/society`, any building, any unit | Interactive society map, a continuous orbit around every building, clickable units, and a walk-through of each home's rooms. |
+| 6 | **3D society and interiors** | home page, `/society`, any building | AI-generated aerial views turned into depth-mapped 3D scenes you can swipe round (real camera moves with parallax), clickable buildings and units, and a photo walk-through of each home's rooms. |
+| 7 | **Floor plans → 3D walk-through** | any home page, `/home3d/<unit>` | Every one of the 15 home types gets a measured floor plan (rooms, doors, windows to scale), built into a furnished, lit 3D home you can walk through, in that building's own interior style. |
+| 8 | **Video walk-throughs** | any home page | A room-by-room film of each home type, recorded from its 3D model along a planned camera path. |
 
 ### The agent's 14 tools
 Search units · Unit details · Compare units · Fair-price check · Price estimate (trained model) ·
@@ -52,12 +56,26 @@ npm run dev -- --port 5173
 ```
 Open http://localhost:5173 and go to **AI Agent**.
 
+## Deploy (free tiers)
+
+The site is static (Vercel); the AI backend is FastAPI (Render).
+1. **Backend on Render:** New → Blueprint → this repo (uses [`render.yaml`](render.yaml)). Paste `GEMINI_API_KEY`,
+   `GROQ_API_KEY`, and set `FRONTEND_ORIGINS` to the Vercel address. Note the backend URL, e.g. `https://propvision-api.onrender.com`.
+2. **Site on Vercel:** Add New → Project → this repo, **Root Directory `frontend`** (uses [`frontend/vercel.json`](frontend/vercel.json)).
+   Add the environment variable `VITE_API_URL` = the Render URL, then Deploy.
+3. Every `git push` redeploys both. The free Render instance sleeps when idle: the first request after a quiet spell
+   takes ~30–60 s.
+
+Keys live only in the hosts' settings and in your local `backend/.env`; `.env.example` lists the names.
+
 ## How it is built
-- **Frontend:** React + TypeScript + Vite, Tailwind, framer-motion. The agent page streams NDJSON events
+- **Frontend:** React + TypeScript + Vite, Tailwind, framer-motion, three.js (react-three-fiber) for the society
+  scenes and the 3D homes. The agent page streams NDJSON events
   (`start`, `thought`, `tool_call`, `tool_result`, `answer`, `done`) and renders each step live.
 - **Backend:** FastAPI. `app/agent.py` (tools, schemas, agent loops for Gemini / Groq / Claude, offline planner),
   `app/llm.py` (provider chain and model fallbacks), `app/valuation.py` (society price model),
-  `app/tools.py` (estimator, investment maths, search, designer), `app/society.py` (the 152 units).
+  `app/tools.py` (estimator, investment maths, search, designer), `app/society.py` (the 152 units),
+  `app/plans.py` (floor-plan generator: rooms, walls, doors, windows, styled furniture per building).
 - **Main endpoints:** `POST /api/agent` (streaming agent), `GET /api/agent/tools`, `POST /api/agent/visits/{id}/confirm`,
   `POST /api/tools/estimate/society`, `POST /api/tools/design`, `POST /api/tools/recommend`, `POST /api/properties/{id}/ask`.
 

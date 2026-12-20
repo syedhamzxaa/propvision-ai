@@ -13,3 +13,7 @@ frontend/public/generated/**/*.png
 
 # Recorded tour frames and clips (made locally for AI video tools)
 exports/
+
+# Local-only files
+frontend/public/images/
+backend/New Text Document.txt

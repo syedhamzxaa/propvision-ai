@@ -1,0 +1,20 @@
+# Render blueprint for the AI backend (FastAPI). New > Blueprint > pick this repo.
+# Paste the API keys in the Render dashboard when asked; they are never stored in the repo.
+services:
+  - type: web
+    name: propvision-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGINS   # the Vercel address, e.g. https://propvision-ai.vercel.app
+        sync: false
