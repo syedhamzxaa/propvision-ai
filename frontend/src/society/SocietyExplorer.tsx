@@ -359,7 +359,7 @@ function Compass({ views, current, onPick }: { views: SceneMeta[]; current: numb
   const R = 44
   const pos = (b: number) => [56 + Math.sin((b * Math.PI) / 180) * R, 56 - Math.cos((b * Math.PI) / 180) * R]
   return (
-    <div className="absolute right-4 bottom-24 z-20 hidden items-end gap-3 sm:flex lg:right-6 lg:bottom-16">
+    <div className="absolute right-4 bottom-32 z-20 hidden items-end gap-3 sm:flex lg:right-6 lg:bottom-32">
       <svg viewBox="0 0 112 112" className="h-28 w-28 drop-shadow-lg">
         <defs>
           <clipPath id="mp"><circle cx="56" cy="56" r="34" /></clipPath>

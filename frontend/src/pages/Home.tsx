@@ -57,7 +57,7 @@ export default function Home() {
       <SocietyExplorer hovered={hovered} setHovered={setHovered} allowWheel={false} idleSway autoCycle orbit showViews={false} className="-mt-16 h-[100svh] min-h-[640px]">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/10 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-7xl px-5 pb-16 sm:pb-20">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-7xl px-5 pb-16 sm:pb-36">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -97,10 +97,14 @@ export default function Home() {
           </motion.div>
           <p className="mt-6 text-[11px] text-zinc-400">Fictional sample society · {AI_LABEL}</p>
         </div>
+        {/* search, kept inside the first screen on tablets and desktops */}
+        <div className="pointer-events-auto absolute inset-x-0 bottom-5 z-20 mx-auto hidden max-w-7xl px-5 sm:block">
+          <SearchBar />
+        </div>
       </SocietyExplorer>
 
       {/* SEARCH */}
-      <section className="relative z-10 mx-auto -mt-8 max-w-7xl px-5">
+      <section className="relative z-10 mx-auto mt-4 max-w-7xl px-5 sm:hidden">
         <SearchBar />
       </section>
 
