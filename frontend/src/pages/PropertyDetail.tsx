@@ -81,7 +81,7 @@ export default function PropertyDetail() {
           to={`/society/${p.society_unit.building_id}`}
           className="group mt-4 flex items-center gap-4 overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-r from-gold/10 to-transparent p-3 pr-5 transition hover:border-gold/60"
         >
-          <img src="/generated/society/aerial.jpg" alt="" className="h-16 w-28 rounded-lg object-cover" />
+          <img src="/generated/society/aerial-1600.webp" alt="" className="h-16 w-28 rounded-lg object-cover" />
           <span className="flex-1">
             <span className="block text-[10px] font-semibold tracking-[0.25em] text-gold uppercase">Part of Noor Vista Enclave · fictional society</span>
             <span className="font-display block text-xl text-white">Residence {p.society_unit.floor}{p.society_unit.unit}, {p.society_unit.building}</span>

@@ -9,11 +9,30 @@ import { formatPKR } from '../lib/api'
 const AerialScene = lazy(() => import('./AerialScene'))
 
 let metaCache: Promise<SceneMeta[]> | null = null
+
+/** Phones, small screens, low-memory devices and slow connections get the lighter photo set. */
+export function lightPhotos() {
+  if (typeof window === 'undefined') return false
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } }
+  const c = nav.connection
+  return (
+    window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) <= 1700 ||
+    (nav.deviceMemory ?? 8) <= 4 ||
+    !!c?.saveData ||
+    /(^|-)(2g|3g)$/.test(c?.effectiveType ?? '')
+  )
+}
+
+/** The web-sized WebP of a society photo (2560 px, or 1600 px for light devices). */
+export function webPhoto(jpg: string, light = lightPhotos()) {
+  return jpg.replace(/(-hd)?\.jpg$/, light ? '-1600.webp' : '.webp')
+}
+
 /** All camera angles; the first one is the main aerial view. */
 export function fetchSceneViews(): Promise<SceneMeta[]> {
   metaCache ??= fetch('/generated/society/buildings.json')
     .then((r) => r.json())
-    .then((j: { views: SceneMeta[] }) => j.views)
+    .then((j: { views: SceneMeta[] }) => j.views.map((v) => ({ ...v, image: webPhoto(v.image), source: webPhoto(v.source, true) })))
   return metaCache
 }
 
@@ -66,7 +85,7 @@ export default function SocietyExplorer({
 }) {
   const { society, views } = useSociety()
   const [viewIdx, setViewIdx] = useState(0)
-  const [poster, setPoster] = useState<string | null>('/generated/society/aerial.jpg')
+  const [poster, setPoster] = useState<string | null>('/generated/society/aerial-1600.webp')
   const [leaving, setLeaving] = useState(false)
   const navigate = useNavigate()
   const lastHover = useRef(0)
@@ -125,11 +144,19 @@ export default function SocietyExplorer({
     switchedAt.current = Date.now()
     window.setTimeout(() => reveal(key, d), 4000) // never leave the next angle hidden
   }
-  // Preload every angle's photo and depth map, so a glide never waits on the network.
+  // Once the first view is on screen, fetch the other angles one at a time in the background,
+  // so a glide never waits on the network but the first paint never competes with them.
   useEffect(() => {
     if (!views) return
-    const t = window.setTimeout(() => views.forEach((v) => { new Image().src = v.source; new Image().src = v.depth }), 1500)
-    return () => clearTimeout(t)
+    let stop = false
+    const t = window.setTimeout(async () => {
+      for (const v of views.slice(1)) {
+        if (stop) return
+        await Promise.all([v.image, v.depth].map((src) => new Promise((done) => { const im = new Image(); im.onload = im.onerror = done; im.src = src })))
+      }
+    }, poster ? 4000 : 2500)
+    return () => { stop = true; clearTimeout(t) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [views])
 
   useEffect(() => {
@@ -365,7 +392,7 @@ function Compass({ views, current, onPick }: { views: SceneMeta[]; current: numb
           <clipPath id="mp"><circle cx="56" cy="56" r="34" /></clipPath>
         </defs>
         <circle cx="56" cy="56" r="52" className="fill-black/60 stroke-white/15" />
-        <image href="/generated/society/view-top.jpg" x="22" y="22" width="68" height="68" preserveAspectRatio="xMidYMid slice" clipPath="url(#mp)" opacity="0.85" />
+        <image href="/generated/society/view-top-thumb.webp" x="22" y="22" width="68" height="68" preserveAspectRatio="xMidYMid slice" clipPath="url(#mp)" opacity="0.85" />
         <circle cx="56" cy="56" r="34" fill="none" className="stroke-white/25" />
         {['N', 'E', 'S', 'W'].map((d, i) => {
           const [x, y] = pos(i * 90)

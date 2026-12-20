@@ -27,6 +27,8 @@ const PLANE_H = 9
 const FOV = 32
 const SEG_X = 192
 const SEG_Y = 108
+/** Lighter rendering on phones and low-end devices (same rule as the photo size). */
+const LIGHT = typeof window !== 'undefined' && (window.innerWidth <= 900 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4)
 const YAW_MAX = THREE.MathUtils.degToRad(20)
 const PITCH_MAX = THREE.MathUtils.degToRad(10)
 
@@ -177,7 +179,7 @@ function Photo({
   useEffect(() => {
     new THREE.TextureLoader().load(meta.image, (t) => {
       t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = gl.capabilities.getMaxAnisotropy()
+      t.anisotropy = Math.min(LIGHT ? 4 : 8, gl.capabilities.getMaxAnisotropy())
       setTex(t)
     })
   }, [meta.image, gl])
@@ -663,10 +665,10 @@ export default function AerialScene({
   const summaries = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings])
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={LIGHT ? [1, 1.25] : [1, 1.75]}
       flat
       camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 0, 30] }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: !LIGHT, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0 }}
     >
       <Photo

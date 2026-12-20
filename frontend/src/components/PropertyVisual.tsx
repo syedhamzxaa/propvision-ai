@@ -3,7 +3,7 @@ import { AI_LABEL, visualsFor } from '../lib/visuals'
 
 /** Cover image: the listing's AI-generated building visualisation (the society aerial as a fallback). */
 export default function PropertyVisual({ property, className = '', imgClassName = '' }: { property: Property; className?: string; imgClassName?: string }) {
-  const src = visualsFor(property.id)?.building ?? '/generated/society/aerial.jpg'
+  const src = visualsFor(property.id)?.building ?? '/generated/society/aerial-1600.webp'
   return (
     <div className={`relative overflow-hidden bg-black ${className}`}>
       <img src={src} alt={`${property.name} — ${AI_LABEL}`} loading="lazy" decoding="async" className={`h-full w-full object-cover object-[50%_35%] ${imgClassName}`} />

@@ -28,7 +28,7 @@ function SocietyLocator({ buildingId, unitId }: { buildingId: string; unitId: st
   const b = meta?.buildings.find((x) => x.id === buildingId)
   return (
     <Link to={`/society/${buildingId}?unit=${unitId}`} className="group relative block overflow-hidden rounded-2xl border border-line">
-      <img src="/generated/society/aerial.jpg" alt={`Noor Vista Enclave — ${AI_LABEL}`} className="aspect-[16/9] w-full object-cover opacity-80 transition group-hover:opacity-100" />
+      <img src="/generated/society/aerial-1600.webp" alt={`Noor Vista Enclave — ${AI_LABEL}`} className="aspect-[16/9] w-full object-cover opacity-80 transition group-hover:opacity-100" />
       {b && (
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           {b.polygons.map((poly, i) => (
