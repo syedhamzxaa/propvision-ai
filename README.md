@@ -56,20 +56,18 @@ npm run dev -- --port 5173
 ```
 Open http://localhost:5173 and go to **AI Agent**.
 
-## Deploy (free tiers)
+## Deploy (free, no card)
 
-The site is static (Vercel); the AI backend is FastAPI (Render).
-1. **Backend on Hugging Face Spaces (free, no card):** New Space → SDK **Docker** → Blank, then add the two files from
-   [`deploy/huggingface/`](deploy/huggingface/) (`README.md` and `Dockerfile`). In Settings → Variables and secrets add
-   `GEMINI_API_KEY`, `GROQ_API_KEY` and `FRONTEND_ORIGINS`. The API is then at `https://<user>-<space>.hf.space`.
-   *Or* **Render:** New → Blueprint → this repo (uses [`render.yaml`](render.yaml)). Paste `GEMINI_API_KEY`,
-   `GROQ_API_KEY`, and set `FRONTEND_ORIGINS` to the Vercel address. Note the backend URL, e.g. `https://propvision-api.onrender.com`.
-2. **Site on Vercel:** Add New → Project → this repo, **Root Directory `frontend`** (uses [`frontend/vercel.json`](frontend/vercel.json)).
-   Add the environment variable `VITE_API_URL` = the Render URL, then Deploy.
-3. Every `git push` redeploys both. The free Render instance sleeps when idle: the first request after a quiet spell
-   takes ~30–60 s.
+**One Hugging Face Space runs everything** (the built website and the AI backend on one address):
+1. huggingface.co → New Space → SDK **Docker** → Blank → CPU basic (free).
+2. Settings → Variables and secrets: add `GEMINI_API_KEY` and `GROQ_API_KEY` as secrets.
+3. Upload the two files from [`deploy/huggingface/`](deploy/huggingface/) (`Dockerfile`, `README.md`). The Space clones
+   this repo, builds the site, and serves it from FastAPI at `https://<user>-<space>.hf.space`.
+4. After pushing new code, use **Settings → Factory rebuild** to update the Space.
 
-Keys live only in the hosts' settings and in your local `backend/.env`; `.env.example` lists the names.
+Alternatives: the site alone on Vercel ([`frontend/vercel.json`](frontend/vercel.json), set `VITE_API_URL`), and the
+API on Render ([`render.yaml`](render.yaml)). Keys live only in the hosts' settings and in your local `backend/.env`;
+`.env.example` lists the names.
 
 ## How it is built
 - **Frontend:** React + TypeScript + Vite, Tailwind, framer-motion, three.js (react-three-fiber) for the society

@@ -28,7 +28,8 @@ app.add_middleware(
 )
 app.include_router(society.router)
 app.include_router(plans.router)
-app.include_router(tour.router)
+if not os.getenv("SPACE_ID"):  # the video-kit export writes files; never on a public host (Hugging Face sets SPACE_ID)
+    app.include_router(tour.router)
 
 @app.get("/api/health")
 def health():
@@ -264,3 +265,23 @@ def confirm_visit(vid: str):
 @app.get("/api/agent/shortlist")
 def get_shortlist(session_id: str = ""):
     return {"homes": agent.shortlist(session_id)}
+
+
+# ---------------------------------------------------------------------------
+# One-host deployment: when the built website is present (frontend/dist), serve it too, so the site and the
+# API share one address (a Hugging Face Space). Locally the Vite dev server serves the site instead.
+from fastapi.responses import FileResponse  # noqa: E402
+
+_DIST = Path(os.getenv("FRONTEND_DIST", Path(__file__).resolve().parents[2] / "frontend" / "dist")).resolve()
+
+if (_DIST / "index.html").exists():
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def site(path: str):
+        if path.startswith("api/"):
+            raise HTTPException(404, "Not found")
+        f = (_DIST / path).resolve()
+        if path and f.is_file() and _DIST in f.parents:
+            immutable = path.startswith(("assets/", "generated/", "walkthroughs/"))
+            return FileResponse(f, headers={"Cache-Control": "public, max-age=31536000, immutable" if immutable else "no-cache"})
+        return FileResponse(_DIST / "index.html", headers={"Cache-Control": "no-cache"})
