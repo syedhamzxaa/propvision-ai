@@ -6,6 +6,10 @@ steps, calls real tools on the society's data, does the maths, and books viewing
 
 **Live demo:** https://propvision-ai-rho.vercel.app · **Slides:** [docs/PropVision-AI-pitch.pdf](docs/PropVision-AI-pitch.pdf)
 
+**Demo video:** https://drive.google.com/file/d/12QdxRfHis191cG05Skn3NNzY_GhvESb0/view?usp=sharing
+
+**Product Requirements Document (PRD):** https://claude.ai/artifact/TvLEjVnzxarQFpEC9QW3hM
+
 > All 152 homes, prices and the society itself are **fictional sample data** for a hackathon demo.
 > Money figures are illustrations, not financial advice. Asset sources: [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
@@ -75,4 +79,11 @@ environment variables on the host and never committed; [`.env.example`](.env.exa
 
 ## Team
 
-**Syed Hamza** (team leader) · **Zahish Raza** · **Dr. Zeelaf Shahid** · **Bibi Amna** · **Sohaib Ismail** · **Shiza Naveed**
+| Member | Contribution |
+|---|---|
+| **Syed Hamza** (team lead) | Led the project, designed the agentic AI system, built and deployed the site, ran the repo. |
+| **Zahish Raza** | Market and user research, problem statement. |
+| **Dr. Zeelaf Shahid** | Advisor: AI approach and responsible-use review. |
+| **Bibi Amna** | Testing and quality. |
+| **Sohaib Ismail** | Demo and pitch preparation. |
+| **Shiza Naveed** | 3D modelling, floor plans and documentation. |
