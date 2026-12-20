@@ -7,14 +7,29 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 300,
-      "includeFiles": "{backend/app/**,backend/data/**,frontend/public/generated/interiors/**/*.jpg}"
+      "includeFiles": "{backend/app/**,backend/data/**,frontend/public/generated/interiors/**/*.jpg}",
+      "excludeFiles": "{frontend/src/**,frontend/node_modules/**,frontend/dist/**,frontend/public/walkthroughs/**,frontend/public/tours/**,frontend/public/generated/society/**,frontend/public/generated/buildings/**,frontend/public/generated/hotspots/**,frontend/public/generated/*.jpg,frontend/public/generated/interiors/**/*.png,docs/**,deploy/**,exports/**,backend/.venv/**,**/*.webm,**/*.mp4}"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
-    { "source": "/(assets|generated|walkthroughs)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    {
+      "source": "/(assets|generated|walkthroughs)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }
