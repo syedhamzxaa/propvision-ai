@@ -59,7 +59,10 @@ Open http://localhost:5173 and go to **AI Agent**.
 ## Deploy (free tiers)
 
 The site is static (Vercel); the AI backend is FastAPI (Render).
-1. **Backend on Render:** New → Blueprint → this repo (uses [`render.yaml`](render.yaml)). Paste `GEMINI_API_KEY`,
+1. **Backend on Hugging Face Spaces (free, no card):** New Space → SDK **Docker** → Blank, then add the two files from
+   [`deploy/huggingface/`](deploy/huggingface/) (`README.md` and `Dockerfile`). In Settings → Variables and secrets add
+   `GEMINI_API_KEY`, `GROQ_API_KEY` and `FRONTEND_ORIGINS`. The API is then at `https://<user>-<space>.hf.space`.
+   *Or* **Render:** New → Blueprint → this repo (uses [`render.yaml`](render.yaml)). Paste `GEMINI_API_KEY`,
    `GROQ_API_KEY`, and set `FRONTEND_ORIGINS` to the Vercel address. Note the backend URL, e.g. `https://propvision-api.onrender.com`.
 2. **Site on Vercel:** Add New → Project → this repo, **Root Directory `frontend`** (uses [`frontend/vercel.json`](frontend/vercel.json)).
    Add the environment variable `VITE_API_URL` = the Render URL, then Deploy.
