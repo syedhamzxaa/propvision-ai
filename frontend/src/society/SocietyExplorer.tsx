@@ -295,7 +295,7 @@ export default function SocietyExplorer({
           <Suspense fallback={null}>
             <AerialScene meta={views[l.idx]} intro={l.key === 0 && l.idx === 0} enterFrom={l.key === 0 ? 0 : l.dir} buildings={buildings}
               hovered={l.key === activeKey.current ? hovered : null} setHovered={setHovered} onEnter={onEnter} allowWheel={allowWheel} idleSway={idleSway}
-              onReady={() => reveal(l.key, l.dir)} control={layerCtl.current.get(l.key)} onEdge={orbit ? (d) => { stopTour(); walk(d) } : undefined} />
+              onReady={() => reveal(l.key, l.dir)} control={layerCtl.current.get(l.key)} onEdge={orbit ? (d) => { stopTour(); walk(d) } : undefined} onSwipe={(d) => { stopTour(); walk(d) }} />
           </Suspense>
         </div>
       ))}
@@ -320,12 +320,12 @@ export default function SocietyExplorer({
           {!touring ? (
             <button
               onClick={startTour}
-              className="absolute top-20 right-4 z-20 inline-flex items-center gap-2 rounded-full border border-gold/60 bg-black/55 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-gold hover:text-ink sm:top-24 sm:right-6"
+              className="absolute top-3 right-3 z-20 inline-flex items-center gap-2 rounded-full border border-gold/60 bg-black/55 px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm font-semibold text-white backdrop-blur-md transition hover:bg-gold hover:text-ink sm:top-24 sm:right-6"
             >
               <Route size={16} /> Take the tour
             </button>
           ) : (
-            <div className="absolute top-20 right-4 z-20 flex gap-2 sm:top-24 sm:right-6">
+            <div className="absolute top-3 right-3 z-20 flex gap-2 sm:top-24 sm:right-6">
               <button onClick={() => setPaused((p) => !p)} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-4 py-2 text-sm text-white backdrop-blur-md hover:border-gold">
                 {paused ? <Play size={15} /> : <Pause size={15} />} {paused ? 'Resume' : 'Pause'}
               </button>
@@ -342,11 +342,11 @@ export default function SocietyExplorer({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.6 }}
-                className="pointer-events-none absolute bottom-24 left-4 z-20 max-w-sm rounded-2xl border border-white/10 bg-black/65 p-5 backdrop-blur-md sm:bottom-16 sm:left-8"
+                className="pointer-events-none absolute right-2 bottom-2 left-2 z-20 max-w-sm rounded-xl border border-white/10 bg-black/70 p-3 backdrop-blur-md sm:right-auto sm:bottom-16 sm:left-8 sm:rounded-2xl sm:p-5"
               >
                 <p className="text-[10px] font-semibold tracking-[0.3em] text-gold uppercase">Society tour · {step + 1}/{tourSteps.length}</p>
-                <p className="font-display mt-2 text-3xl leading-tight text-white">{stopNow.title}</p>
-                <p className="mt-1 text-sm text-zinc-300">{stopNow.text}</p>
+                <p className="font-display mt-1 text-xl leading-tight text-white sm:mt-2 sm:text-3xl">{stopNow.title}</p>
+                <p className="mt-1 hidden text-sm text-zinc-300 sm:block">{stopNow.text}</p>
                 {stopNow.building && <p className="mt-2 text-xs text-gold">Click the building to step inside</p>}
                 <div className="mt-3 h-0.5 overflow-hidden rounded bg-white/10">
                   <motion.div key={`${step}-${paused}`} className="h-full bg-gold" initial={{ width: '0%' }} animate={{ width: paused ? undefined : '100%' }} transition={{ duration: 4.6, ease: 'linear' }} />
@@ -356,8 +356,8 @@ export default function SocietyExplorer({
           </AnimatePresence>
         </>
       )}
-      {showViews && views && views.length > 1 && (
-        <div className="absolute bottom-24 left-1/2 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-white/10 bg-black/55 p-1 backdrop-blur-md [scrollbar-width:none] sm:bottom-16 lg:bottom-16">
+      {showViews && !touring && views && views.length > 1 && (
+        <div className="absolute bottom-2 left-1/2 z-20 flex max-w-[calc(100%-1rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-white/10 bg-black/55 p-1 backdrop-blur-md [scrollbar-width:none] md:bottom-24 lg:bottom-16">
           {views.map((v, i) => (
             <button
               key={v.id}

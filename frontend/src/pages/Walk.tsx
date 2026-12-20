@@ -634,9 +634,15 @@ export default function Walk() {
       <AnimatePresence>
         {help && ready && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-0 grid place-items-center p-6">
-            <div className="max-w-md rounded-3xl border border-line bg-panel/95 p-6 text-sm text-zinc-300 shadow-2xl">
+            <div className="max-w-md rounded-3xl border border-line bg-panel/95 p-5 text-sm text-zinc-300 shadow-2xl md:p-6">
               <p className="font-display text-2xl text-white">Explore inside</p>
-              <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+              <ul className="mt-4 space-y-2 text-sm md:hidden">
+                <li><b className="text-white">Drag</b> with one finger to look around</li>
+                <li><b className="text-white">Pinch</b> to zoom in and out</li>
+                <li><b className="text-white">Tap a glowing doorway</b> or a room button to walk there</li>
+                <li><b className="text-white">Swipe with two fingers</b>, or use the arrows, for the next room</li>
+              </ul>
+              <div className="mt-4 hidden grid-cols-2 gap-3 text-xs md:grid">
                 <div className="rounded-xl border border-line bg-ink p-3">
                   <Keyboard size={16} className="mb-2 text-gold" />
                   <b className="text-white">A / D</b> turn · <b className="text-white">W / S</b> look up / down · <b className="text-white">Click a glowing doorway</b> to walk through · <b className="text-white">Space</b> / <b className="text-white">E</b> next room · <b className="text-white">Shift+Space</b> / <b className="text-white">Q</b> previous · <b className="text-white">1–{rooms.length}</b> or the floor plan: walk there · <b className="text-white">+ / −</b> zoom · <b className="text-white">R</b> reset view

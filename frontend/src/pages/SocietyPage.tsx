@@ -53,10 +53,10 @@ export default function SocietyPage() {
 
   return (
     <>
-      <div className="relative -mt-16 flex h-[100svh] min-h-[620px] bg-black">
-      <SocietyExplorer hovered={hovered} setHovered={setHovered} onData={setSociety} className="h-full min-w-0 flex-1">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/80" />
-        <div className="pointer-events-none absolute inset-x-0 top-20 px-5 sm:px-8">
+      <div className="relative flex flex-col bg-black md:-mt-16 md:h-[100svh] md:min-h-[620px] md:flex-row">
+      <SocietyExplorer hovered={hovered} setHovered={setHovered} onData={setSociety} className="aspect-[16/10] w-full md:aspect-auto md:h-full md:min-w-0 md:flex-1">
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-b from-black/70 via-transparent to-black/80 md:block" />
+        <div className="pointer-events-none absolute inset-x-0 top-20 hidden px-5 sm:px-8 md:block">
           <div className="flex items-center gap-2">
             <SampleBadge />
             <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] text-zinc-300 backdrop-blur">Fictional society · {AI_LABEL}</span>
@@ -80,7 +80,7 @@ export default function SocietyPage() {
           <span className="flex items-center gap-1.5"><MousePointerClick size={14} className="text-gold" /> Click a building to step inside</span>
         </div>
         {/* phones and tablets: touch hint + the buildings as a bottom sheet */}
-        <div className="absolute inset-x-0 bottom-4 z-20 flex flex-col items-center gap-2 px-4 lg:hidden">
+        <div className="absolute inset-x-0 bottom-4 z-20 hidden flex-col items-center gap-2 px-4 md:flex lg:hidden">
           <p className="pointer-events-none flex items-center gap-1.5 text-[11px] text-zinc-300"><Hand size={13} className="text-gold" /> Drag to look · pinch to zoom · tap a building</p>
           {society && (
             <button onClick={() => setSheet(true)} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/70 px-5 py-2.5 text-sm text-white backdrop-blur-md">
@@ -89,6 +89,22 @@ export default function SocietyPage() {
           )}
         </div>
       </SocietyExplorer>
+
+      {/* phones: the whole picture fits the width; title, hint and buildings sit below it */}
+      <div className="px-5 pt-4 pb-6 md:hidden">
+        <div className="flex items-center gap-2">
+          <SampleBadge />
+          <span className="text-[11px] text-zinc-400">Fictional society · {AI_LABEL}</span>
+        </div>
+        <h1 className="font-display mt-2 text-4xl leading-none text-white">Noor Vista Enclave</h1>
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-zinc-300"><MapPin size={14} className="text-gold" /> Near Faisal Mosque, Islamabad · fictional concept</p>
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-400"><Hand size={13} className="text-gold" /> Swipe the picture to change side · drag to look · pinch to zoom · tap a building</p>
+        {society && (
+          <button onClick={() => setSheet(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-panel px-5 py-3 text-sm text-white">
+            <List size={16} className="text-gold" /> {society.buildings.length} buildings · <span className="text-emerald-300">{society.buildings.reduce((n, b) => n + b.available_units, 0)} available</span>
+          </button>
+        )}
+      </div>
 
       {/* building sidebar (desktop): the photo viewer takes the remaining width */}
       {society && (

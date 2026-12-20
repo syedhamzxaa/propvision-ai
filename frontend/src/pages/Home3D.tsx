@@ -81,7 +81,7 @@ export default function Home3D() {
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#0b0b0c]">
       {mode !== 'plan' && (
-        <Canvas camera={{ fov: 70, near: 0.05, far: 200, position: [plan.width / 2, 18, plan.depth + 10] }} dpr={[1, 1.75]}
+        <Canvas camera={{ fov: 70, near: 0.05, far: 200, position: [plan.width / 2, 18, plan.depth + 10] }} dpr={[1, 1.75]} style={{ touchAction: 'none' }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}>
           <Suspense fallback={null}>
             <Scene plan={plan} level={level} mode={mode} pose={pose} move={move} onRoom={setRoom} />
@@ -164,7 +164,7 @@ export default function Home3D() {
               <span className="flex items-center gap-1.5"><Move size={14} className="text-gold" /> W A S D or arrows to walk</span>
               <span className="flex items-center gap-1.5"><MousePointer2 size={14} className="text-gold" /> drag to look</span>
             </span>
-            <span className="mt-1 block text-xs text-zinc-400">On a phone: left thumb to walk, right thumb to look.</span>
+            <span className="mt-1 block text-xs text-zinc-400">On a phone: the round pad to walk, drag the screen to look.</span>
             <span className="mt-4 inline-block rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink">Start</span>
           </span>
         </button>
@@ -192,20 +192,32 @@ function Scene({ plan, level, mode, pose, move, onRoom, tour }: {
   )
 }
 
+/** Vertical field of view that keeps about `h` degrees across, so a tall phone screen still sees the room. */
+function fovFor(aspect: number, h: number, min: number, max: number) {
+  const v = (2 * Math.atan(Math.tan((h * Math.PI) / 360) / aspect) * 180) / Math.PI
+  return Math.max(min, Math.min(max, v))
+}
+
 function Dollhouse({ plan, level }: { plan: Plan; level: Level }) {
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   useEffect(() => {
-    camera.position.set(plan.width / 2, level.z + Math.max(plan.width, plan.depth) * 1.05, plan.depth + plan.depth * 0.9)
-    ;(camera as THREE.PerspectiveCamera).fov = 50
+    const aspect = size.width / size.height
+    const far = aspect < 1 ? 1 + (1 - aspect) * 0.9 : 1
+    camera.position.set(plan.width / 2, level.z + Math.max(plan.width, plan.depth) * 1.05 * far, plan.depth + plan.depth * 0.9 * far)
+    ;(camera as THREE.PerspectiveCamera).fov = fovFor(aspect, 62, 50, 80)
     camera.updateProjectionMatrix()
-  }, [camera, plan, level])
+  }, [camera, plan, level, size])
   return <OrbitControls target={[plan.width / 2, level.z, plan.depth / 2]} maxPolarAngle={Math.PI / 2.15} minDistance={4} maxDistance={60} enableDamping />
 }
 
 /** First-person walking with wall collisions (doors and openings let you through). */
 function Walker({ level, pose, move, onRoom }: { level: Level; pose: React.MutableRefObject<Pose>; move: React.MutableRefObject<{ f: number; s: number }>; onRoom: (r: Room | null) => void }) {
-  const { camera, gl } = useThree()
+  const { camera, gl, size } = useThree()
   const keys = useRef(new Set<string>())
+  useEffect(() => {
+    ;(camera as THREE.PerspectiveCamera).fov = fovFor(size.width / size.height, 82, 72, 100)
+    camera.updateProjectionMatrix()
+  }, [camera, size])
   const last = useRef<string | null>(null)
   const segs = useMemo(() => level.walls.map((w) => {
     const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1)
@@ -213,23 +225,22 @@ function Walker({ level, pose, move, onRoom }: { level: Level; pose: React.Mutab
   }), [level])
 
   useEffect(() => {
-    ;(camera as THREE.PerspectiveCamera).fov = 72
-    camera.updateProjectionMatrix()
     const down = (e: KeyboardEvent) => { if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) { keys.current.add(e.code); e.preventDefault() } }
     const up = (e: KeyboardEvent) => keys.current.delete(e.code)
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
-    // drag to look (mouse, and right half of the screen on touch)
+    // drag to look: mouse, or one finger anywhere on a touchscreen (the joystick has its own pad)
     const el = gl.domElement
     let drag: { x: number; y: number; id: number } | null = null
-    const pd = (e: PointerEvent) => { if (e.pointerType === 'touch' && e.clientX < window.innerWidth / 2) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; el.setPointerCapture(e.pointerId) }
+    let k = 1
+    const pd = (e: PointerEvent) => { if (drag) return; k = e.pointerType === 'touch' ? 1.5 : 1; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; el.setPointerCapture(e.pointerId) }
     const pm = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
-      pose.current.yaw -= (e.clientX - drag.x) * 0.0042
-      pose.current.pitch = Math.max(-1.1, Math.min(1.1, pose.current.pitch - (e.clientY - drag.y) * 0.0035))
+      pose.current.yaw -= (e.clientX - drag.x) * 0.0042 * k
+      pose.current.pitch = Math.max(-1.1, Math.min(1.1, pose.current.pitch - (e.clientY - drag.y) * 0.0035 * k))
       drag.x = e.clientX; drag.y = e.clientY
     }
-    const pu = () => { drag = null }
+    const pu = (e: PointerEvent) => { if (drag?.id === e.pointerId) drag = null }
     el.addEventListener('pointerdown', pd)
     el.addEventListener('pointermove', pm)
     el.addEventListener('pointerup', pu)

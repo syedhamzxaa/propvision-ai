@@ -152,10 +152,13 @@ function Photo({
   onReady,
   control,
   onEdge,
+  onSwipe,
 }: {
   onReady?: () => void
   control?: React.MutableRefObject<SceneControl | null>
   onEdge?: (dir: number) => void
+  /** A quick one-finger flick sideways on a touchscreen (changes the angle). */
+  onSwipe?: (dir: number) => void
   intro: boolean
   enterFrom?: number
   meta: SceneMeta
@@ -424,8 +427,11 @@ function Photo({
     let vx = 0
     let vy = 0
     let lastMove = 0
+    let flick: { x: number; y: number; t: number; id: number } | null = null
     const down = (e: PointerEvent) => {
       inertia.current = { x: 0, y: 0 }
+      flick = e.pointerType === 'touch' && pointers.size === 0 ? { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId } : null
+      if (pointers.size > 0) flick = null
       vx = vy = 0
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       panning = e.button === 2 || e.shiftKey
@@ -446,7 +452,8 @@ function Photo({
         pinch = dist
         g.pan.x -= (dx / size.width) * (PLANE_W / g.zoom) * 0.5
         g.pan.y += (dy / size.height) * (PLANE_H / g.zoom) * 0.5
-      } else if (panning) {
+      } else if (panning || (e.pointerType === 'touch' && g.zoom > 1.2)) {
+        // touch: once zoomed in, one finger moves the picture instead of turning it
         g.pan.x -= (dx / size.width) * (PLANE_W / g.zoom) * 0.9
         g.pan.y += (dy / size.height) * (PLANE_H / g.zoom) * 0.9
       } else {
@@ -468,6 +475,18 @@ function Photo({
       clampGoal()
     }
     const up = (e: PointerEvent) => {
+      if (flick && flick.id === e.pointerId && onSwipe && pointers.size === 1 && goal.current.zoom <= 1.2) {
+        const dx = e.clientX - flick.x
+        const dy = e.clientY - flick.y
+        if (performance.now() - flick.t < 450 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          flick = null
+          pointers.delete(e.pointerId)
+          inertia.current = { x: 0, y: 0 }
+          onSwipe(dx < 0 ? 1 : -1)
+          return
+        }
+      }
+      flick = null
       if (pointers.has(e.pointerId) && pointers.size === 1 && !panning && performance.now() - lastMove < 80 && !reduceMotion) {
         inertia.current = { x: THREE.MathUtils.clamp(vx, -1.2, 1.2), y: THREE.MathUtils.clamp(vy, -0.8, 0.8) }
       }
@@ -500,7 +519,7 @@ function Photo({
       el.removeEventListener('wheel', wheel)
       el.removeEventListener('contextmenu', ctx)
     }
-  }, [interactive, allowWheel, gl, size, onEdge])
+  }, [interactive, allowWheel, gl, size, onEdge, onSwipe])
 
   useEffect(() => {
     if (!control) return
@@ -647,11 +666,13 @@ export default function AerialScene({
   onReady,
   control,
   onEdge,
+  onSwipe,
 }: {
   enterFrom?: number
   onReady?: () => void
   control?: React.MutableRefObject<SceneControl | null>
   onEdge?: (dir: number) => void
+  onSwipe?: (dir: number) => void
   intro?: boolean
   meta: SceneMeta
   buildings: BuildingSummary[]
@@ -686,6 +707,7 @@ export default function AerialScene({
         idleSway={idleSway}
         control={control}
         onEdge={onEdge}
+        onSwipe={onSwipe}
       />
     </Canvas>
   )
