@@ -386,14 +386,14 @@ function Photo({
     // The photo is one depth-displaced sheet, so a turn while zoomed in smears the side walls of
     // buildings into their neighbours. Keep the relief gentle and flatten it as the camera moves in;
     // the camera path itself is unchanged.
-    const flat = 1 / (1 + Math.max(0, v.zoom - 1) * 1.6)
-    if (sheet.current) sheet.current.scale.z = 0.6 * flat
+    const flat = 1 / ((1 + Math.max(0, v.zoom - 1) * 2.2) * (1 + (Math.abs(v.yaw) / YAW_MAX) * 1.6 + (Math.abs(v.pitch) / PITCH_MAX) * 0.6))
+    if (sheet.current) sheet.current.scale.z = 0.5 * flat
     const yaw = v.yaw
     const pitch = v.pitch
     // Orbiting reveals the photo's edges, so zoom in a touch as the angle grows.
     const coverZoom = 1 + Math.abs(yaw) * 0.6 + Math.abs(pitch) * 0.55
     let r = baseDistance() / (v.zoom * coverZoom)
-    const target = new THREE.Vector3(v.pan.x, v.pan.y, AMP * 0.55 * 0.6 * flat)
+    const target = new THREE.Vector3(v.pan.x, v.pan.y, AMP * 0.55 * 0.5 * flat)
     const place = (dist: number) => {
       camera.position.set(
         target.x + dist * Math.sin(yaw) * Math.cos(pitch),
@@ -615,7 +615,7 @@ function Photo({
     if (!b) return null
     const top = b.polygons.flat().reduce((a, p) => (p[1] < a[1] ? p : a))
     const xs = b.polygons[0].map((p) => p[0])
-    return toWorld(depth, (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(0, top[1] - 1), AMP * 0.6)
+    return toWorld(depth, (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(0, top[1] - 1), AMP * 0.5)
   }, [hovered, depth, meta.buildings, AMP])
   const info = hovered ? summaries.get(hovered) : undefined
 
