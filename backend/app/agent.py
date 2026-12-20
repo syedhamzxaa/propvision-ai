@@ -1067,11 +1067,18 @@ def _gemini_run(message: str, history: list[dict], session_id: str) -> Iterator[
             contents.append({"role": "user", "parts": responses})
             continue
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
-        yield _event(type="answer", text=text or "Done.")
+        yield _event(type="answer", text=_real_answer(text, message, history, found))
         break
     else:
         yield _event(type="answer", text="I ran out of steps for this request. Try asking for one thing at a time.")
     yield _event(type="usage", **usage)
+
+
+def _real_answer(text: str, message: str, history: list[dict], found: list[tuple[str, dict, bool]]) -> str:
+    """Models sometimes sign off with a bare "Done." after the last tool: then write the answer from the tool results."""
+    if found and len(text) < 60:
+        return _finish_with_backup(message, history, found, exclude="")[0]
+    return text or "Done."
 
 
 def _finish_with_backup(message: str, history: list[dict], found: list[tuple[str, dict, bool]], exclude: str = "gemini") -> tuple[str, str]:
@@ -1167,7 +1174,7 @@ def _groq_run(message: str, history: list[dict], session_id: str) -> Iterator[st
                 found.append((c["function"]["name"], res, bool(out[0].get("is_error"))))
                 msgs.append({"role": "tool", "tool_call_id": c["id"], "content": json.dumps(_compact(res), ensure_ascii=False, default=str)})
             continue
-        yield _event(type="answer", text=(msg.get("content") or "").strip() or "Done.")
+        yield _event(type="answer", text=_real_answer((msg.get("content") or "").strip(), message, history, found))
         break
     else:
         yield _event(type="answer", text="I ran out of steps for this request. Try asking for one thing at a time.")
