@@ -1,1 +1,5 @@
--r backend/requirements.txt
+# Python packages for the Vercel function (same as backend/requirements.txt)
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+python-dotenv==1.0.*
+anthropic==2.22.*
