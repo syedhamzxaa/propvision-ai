@@ -8,7 +8,7 @@ steps, calls real tools on the society's data, does the maths, and books viewing
 
 **Demo video:** https://drive.google.com/file/d/12QdxRfHis191cG05Skn3NNzY_GhvESb0/view?usp=sharing
 
-**Product Requirements Document (PRD):** https://claude.ai/artifact/TvLEjVnzxarQFpEC9QW3hM
+**Product Requirements Document (PRD):** [docs/PRD.md](docs/PRD.md) · https://claude.ai/artifact/TvLEjVnzxarQFpEC9QW3hM
 
 > All 152 homes, prices and the society itself are **fictional sample data** for a hackathon demo.
 > Money figures are illustrations, not financial advice. Asset sources: [ASSET_CREDITS.md](ASSET_CREDITS.md).
