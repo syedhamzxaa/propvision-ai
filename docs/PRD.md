@@ -134,3 +134,5 @@ Prices for these plans are not set yet. We would set them after interviews with 
 - Live app: https://propvision-ai-rho.vercel.app
 - Code: https://github.com/syedhamzxaa/propvision-ai
 - Demo video: https://drive.google.com/file/d/12QdxRfHis191cG05Skn3NNzY_GhvESb0/view?usp=sharing
+- Presentation video: https://drive.google.com/file/d/1vHLzcTIm5u6Vd5PvTge0K2-jyPDjcici/view?usp=sharing
+- Slides: https://propvision-ai-rho.vercel.app/pitch.pdf
